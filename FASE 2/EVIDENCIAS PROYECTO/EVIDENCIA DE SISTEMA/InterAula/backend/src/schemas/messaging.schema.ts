@@ -2,9 +2,9 @@ import { z } from 'zod';
 
 export const createConversationSchema = z
   .object({
-    recipient_id: z.string().uuid('ID de destinatario inválido'),
+    recipient_id: z.string().guid('ID de destinatario inválido'),
     context_type: z.enum(['general', 'tutoring', 'project']).default('general'),
-    context_id: z.string().uuid().optional().nullable(),
+    context_id: z.string().guid().optional().nullable(),
     context_label: z.string().trim().max(120).optional().nullable(),
     initial_message: z.string().trim().min(1).max(2000).optional(),
   })
@@ -18,7 +18,7 @@ export const sendMessageSchema = z
 
 export const conversationParamsSchema = z
   .object({
-    id: z.string().uuid('ID de conversación inválido'),
+    id: z.string().guid('ID de conversación inválido'),
   })
   .strict();
 

@@ -10,7 +10,10 @@ WORKDIR /app
 
 # Copiar manifiestos e instalar todas las dependencias para compilar
 COPY package*.json ./
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm,sharing=locked --mount=type=bind,source=npm-cache,target=/verified-npm-cache \
+    if [ -f /verified-npm-cache/manifest.json ]; then \
+      mkdir -p /root/.npm/_cacache && cp -Rn /verified-npm-cache/_cacache/. /root/.npm/_cacache/ && npm ci --offline; \
+    else npm ci; fi
 
 # Copiar configuración TypeScript y código fuente
 COPY tsconfig.json ./
@@ -32,7 +35,10 @@ RUN apk add --no-cache wget
 
 # Copiar manifiestos e instalar exclusivamente dependencias de producción
 COPY package*.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+RUN --mount=type=cache,target=/root/.npm,sharing=locked --mount=type=bind,source=npm-cache,target=/verified-npm-cache \
+    if [ -f /verified-npm-cache/manifest.json ]; then \
+      mkdir -p /root/.npm/_cacache && cp -Rn /verified-npm-cache/_cacache/. /root/.npm/_cacache/ && npm ci --offline --omit=dev; \
+    else npm ci --omit=dev; fi
 
 # Copiar artefactos JavaScript compilados desde el builder
 COPY --from=builder /app/dist ./dist

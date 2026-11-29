@@ -12,7 +12,7 @@ export interface InterestMatchingMetadata {
 }
 const descriptions:Record<InterestModelStatus,string>={
  ready:'Combinamos tus temas, grupos de intereses similares y la comunidad que elegiste.',
- insufficient_data:'Usamos tus temas y tu comunidad. Aún faltan perfiles con temas públicos para formar grupos.',
+ insufficient_data:'Buscamos coincidencias por tus temas y tu comunidad. La agrupación por intereses se activará cuando haya suficientes perfiles; no necesitas esperar para recibir sugerencias.',
  homogeneous_data:'Los temas públicos son muy parecidos. Usamos afinidad directa y tu comunidad.',
  weak_structure:'Todavía no hay grupos claros. Usamos tus temas y tu comunidad.',
  disabled:'La personalización está desactivada: mostramos novedades de la comunidad elegida.',

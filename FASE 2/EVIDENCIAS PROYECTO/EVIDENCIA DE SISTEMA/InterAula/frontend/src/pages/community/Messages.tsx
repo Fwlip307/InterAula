@@ -332,8 +332,8 @@ export default function Messages() {
           ) : filteredConversations.length === 0 ? (
             <div className="ia-messages-empty">
               <MessageSquareIcon size={28} />
-              <h3>Sin conversaciones aún</h3>
-              <p>Inicia un chat con un tutor, estudiante o integrante de proyecto.</p>
+              <h3>{error ? 'Conversaciones no disponibles' : 'Sin conversaciones aún'}</h3>
+              <p>{error ? 'Reintenta cargar la bandeja para consultar tus conversaciones.' : 'Inicia un chat con un tutor, estudiante o integrante de proyecto.'}</p>
             </div>
           ) : (
             <ul className="ia-messages-list">

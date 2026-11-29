@@ -28,9 +28,11 @@ export const tutorRecommendationsService={
    .map(row=>({id:row.profile_id,reviews:row.total_reviews_received,scores:[row.avg_communication,row.avg_knowledge,row.avg_punctuality]}));
   const visible=pool.filter(t=>t.id!==userId&&matchesTutor(t,{...filters,onlyInclusive:filters.onlyInclusive==='true'}))
    .map(t=>({...t,statistics:byId.get(t.id)||null,recommendation:null}));
+  const subjectPool=pool.filter(t=>t.id!==userId&&matchesTutor(t,{...filters,subjectId:undefined,search:undefined,onlyInclusive:filters.onlyInclusive==='true'}));
+  const availableSubjects=[...new Map(subjectPool.flatMap(t=>(t.profile_offered_subjects||[]).filter((s:any)=>s.is_verified&&s.subject).map((s:any)=>[s.subject_id,{...s.subject,id:s.subject_id}] as const))).values()];
   const model=filters.priority==='none'?{status:'not_requested' as const,trainingCount:vectors.length}
    :stats===null?{status:'unavailable' as const,trainingCount:0}:await tutorClusteringService.fit(vectors);
-  return {tutors:model.status==='not_requested'?visible:rankClusteredTutors(visible,vectors,model,filters.priority),model:metadata(model,'community')};
+  return {tutors:model.status==='not_requested'?visible:rankClusteredTutors(visible,vectors,model,filters.priority),model:metadata(model,'community'),availableSubjects};
  },
  async demo(priority:TutorPriority){
   const groups=[{name:'Comunicación',scores:[9.3,6.5,6.2]},{name:'Dominio',scores:[6.3,9.4,6.4]},{name:'Puntualidad',scores:[6.5,6.3,9.5]}];

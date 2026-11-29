@@ -96,13 +96,13 @@ test('DEMO: cambia temas y alcance sin escribir datos; no devuelve enlaces para 
  assert.ok(nearby.items.every(item=>['Misma institución y sede','Sede en la misma comuna'].includes(item.communityReason||'')));
 });
 
-test('DEMO: API autenticada, parámetros limitados y rechazo de datos de ubicación o identidad inyectados',async t=>{
+test('DEMO HTTP retirado: requiere sesión y no devuelve perfiles ficticios',async t=>{
  fixture(t);
  assert.equal((await request(app).get('/api/recommendations/demo')).status,401);
  t.mock.method(supabasePublic.auth,'getUser',async()=>({data:{user:{id:'00000000-0000-4000-8000-000000000222'}},error:null}));
  for(const query of ['focus=unknown','scope=city','focus=data&userId=another','focus=data&latitude=1']){
-  assert.equal((await request(app).get('/api/recommendations/demo?'+query).set('Authorization','Bearer fixture')).status,400);
+  assert.equal((await request(app).get('/api/recommendations/demo?'+query).set('Authorization','Bearer fixture')).status,404);
  }
  const reply=await request(app).get('/api/recommendations/demo?focus=web&scope=campus').set('Authorization','Bearer fixture');
- assert.equal(reply.status,200);assert.equal(reply.body.data.matching.method,'hybrid-kmeans');
+ assert.equal(reply.status,404);assert.equal(reply.body.data,undefined);
 });

@@ -159,7 +159,8 @@ export const verificationService = {
    */
   async assignPracticalExercise(
     requestId: string,
-    practicalExerciseTitle: string
+    practicalExerciseTitle: string,
+    expectedUpdatedAt:string
   ): Promise<TutorVerificationRequest> {
     const trimmedTitle = practicalExerciseTitle?.trim();
     if (!trimmedTitle) {
@@ -169,7 +170,7 @@ export const verificationService = {
     try {
       const data = await apiClient.post<TutorVerificationRequest>(
         API_ENDPOINTS.VERIFICATION.PRACTICAL_EXERCISE(requestId),
-        { practical_exercise_title: trimmedTitle }
+        { practical_exercise_title: trimmedTitle,expected_updated_at:expectedUpdatedAt }
       );
       return data;
     } catch (apiErr: any) {

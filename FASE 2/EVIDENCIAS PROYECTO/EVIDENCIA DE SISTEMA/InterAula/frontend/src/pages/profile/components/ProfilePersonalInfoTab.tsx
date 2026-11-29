@@ -79,17 +79,17 @@ export default function ProfilePersonalInfoTab({
 
   // Sincronizar estado local al cambiar el perfil
   useEffect(() => {
-    if (profile) {
-      setFirstName(profile.first_name || '');
-      setLastName(profile.last_name || '');
-      setLocation(profile.location || '');
-      setBio(profile.bio || '');
-      setPhone(profile.phone || '');
-      setShowPhone(Boolean(profile.show_phone));
-      setGithubUrl(profile.github_url || '');
-      setLinkedinUrl(profile.linkedin_url || '');
+    if (!isEditing) {
+      setFirstName(profile?.first_name || '');
+      setLastName(profile?.last_name || '');
+      setLocation(profile?.location || '');
+      setBio(profile?.bio || '');
+      setPhone(profile?.phone || '');
+      setShowPhone(Boolean(profile?.show_phone));
+      setGithubUrl(profile?.github_url || '');
+      setLinkedinUrl(profile?.linkedin_url || '');
     }
-  }, [profile]);
+  }, [profile, isEditing]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

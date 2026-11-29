@@ -1,7 +1,7 @@
 import {z} from 'zod';
 import {getAdminSupabase} from '../lib/supabase.js';
 
-const statistic=z.object({profile_id:z.string().uuid(),total_completed_tutorings:z.coerce.number().int().min(0),
+const statistic=z.object({profile_id:z.string().guid(),total_completed_tutorings:z.coerce.number().int().min(0),
  total_reviews_received:z.coerce.number().int().min(0),avg_communication:z.coerce.number().min(0).max(10),
  avg_knowledge:z.coerce.number().min(0).max(10),avg_punctuality:z.coerce.number().min(0).max(10),overall_rating:z.coerce.number().min(0).max(10)}).strict();
 export type TutorStatistic=z.infer<typeof statistic>;

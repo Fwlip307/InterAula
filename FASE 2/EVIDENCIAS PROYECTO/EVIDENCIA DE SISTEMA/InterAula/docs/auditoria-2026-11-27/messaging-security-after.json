@@ -1,0 +1,5 @@
+{
+  "recipientCouldRewriteMessage": false,
+  "outsiderCouldJoinAnotherChat": false,
+  "scope": "PostgreSQL temporal; sin acceso a mensajes reales."
+}

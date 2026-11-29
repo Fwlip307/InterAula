@@ -77,7 +77,8 @@ export const verificationController = {
         req.user!,
         req.token!,
         id,
-        practical_exercise_title
+        practical_exercise_title,
+        req.body.expected_updated_at
       );
       res.json({ success: true, data: updated });
     } catch (err) {

@@ -7,6 +7,7 @@
 
 import { supabase } from './supabase';
 import { frontendEnv } from '../config/env';
+import {announceInventoryChange} from '../utils/inventoryUpdates';
 
 const API_BASE_URL = frontendEnv.apiUrl;
 
@@ -114,6 +115,7 @@ async function request<T>(
   }
 
   // Si la respuesta del backend sigue el estándar { success: true, data: ... }, desempaquetar data
+  if(method!=='GET')announceInventoryChange(cleanPath);
   if (json && typeof json === 'object' && 'success' in json && 'data' in json) {
     return json.data as T;
   }

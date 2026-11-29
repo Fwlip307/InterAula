@@ -1,0 +1,22 @@
+[
+  {
+    "check": "backend-tests-final",
+    "exitCode": 0
+  },
+  {
+    "check": "backend-build-final",
+    "exitCode": 0
+  },
+  {
+    "check": "frontend-build-final",
+    "exitCode": 0
+  },
+  {
+    "check": "frontend-tests-final",
+    "exitCode": 0
+  },
+  {
+    "check": "backend-dependencies-final",
+    "exitCode": 0
+  }
+]

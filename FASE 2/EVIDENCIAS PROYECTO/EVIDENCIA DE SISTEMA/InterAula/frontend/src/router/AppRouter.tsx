@@ -4,6 +4,8 @@ import AuthLayout from '../layouts/AuthLayout';
 import ProtectedRoute from '../components/routing/ProtectedRoute';
 import PublicOnlyRoute from '../components/routing/PublicOnlyRoute';
 import AppLayout from '../components/layout/AppLayout';
+import AdminLayout from '../components/layout/AdminLayout';
+import WorkspaceRoute from '../components/routing/WorkspaceRoute';
 
 // Carga diferida (lazy loading) para reducir el tamaño del bundle inicial
 const Home = lazy(() => import('../pages/Home'));
@@ -28,6 +30,7 @@ const ProjectsHub = lazy(() => import('../pages/projects/ProjectsHub'));
 const AcademicCommunity = lazy(() => import('../pages/AcademicCommunity'));
 const SupportCenter=lazy(()=>import('../pages/SupportCenter'));
 const LearningSpace = lazy(() => import('../pages/learning/LearningSpace'));
+const Administration=lazy(()=>import('../pages/admin/Administration'));
 
 function RouteLoadingFallback() {
   return (
@@ -100,7 +103,7 @@ export default function AppRouter() {
         <Route
           element={
             <ProtectedRoute>
-              <AppLayout />
+              <WorkspaceRoute workspace="student"><AppLayout /></WorkspaceRoute>
             </ProtectedRoute>
           }
         >
@@ -123,6 +126,12 @@ export default function AppRouter() {
           <Route path="/messages" element={<Messages />} />
           <Route path="/resources" element={<Resources />} />
           <Route path="/settings" element={<Settings />} />
+        </Route>
+
+        <Route path="/admin" element={<ProtectedRoute><WorkspaceRoute workspace="admin"><AdminLayout/></WorkspaceRoute></ProtectedRoute>}>
+          <Route index element={<Administration/>}/>
+          <Route path=":section" element={<Administration/>}/>
+          <Route path="*" element={<Navigate to="/admin" replace/>}/>
         </Route>
 
         {/* Aula Virtual de Tutoría (experiencia full-screen dedicada y abierta a invitados) */}

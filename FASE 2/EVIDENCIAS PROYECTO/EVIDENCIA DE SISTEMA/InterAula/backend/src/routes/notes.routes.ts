@@ -1,10 +1,11 @@
 import { Router } from 'express';
 import { notesController } from '../controllers/notes.controller.js';
 import { requireAuth, optionalAuth } from '../middlewares/auth.middleware.js';
-import { validateRequest } from '../middlewares/validate.middleware.js';
+import { validateRequest, validateUuidParams } from '../middlewares/validate.middleware.js';
 import { createNoteSchema, updateNoteSchema } from '../schemas/notes.schema.js';
 
 const router = Router();
+validateUuidParams(router);
 
 // Explorar apuntes accesibles (públicos, compartidos con sesión, y propios)
 router.get('/', optionalAuth, notesController.getNotes);

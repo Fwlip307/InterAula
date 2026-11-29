@@ -1,10 +1,12 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
+import { authRedirectTarget } from '../../utils/authRedirect';
 import type { ReactNode } from 'react';
 import { useAuth } from '../../context/AuthContext';
 
 // Evita que usuarios con sesión activa ingresen a /login o /register, redirigiéndolos al dashboard
 export default function PublicOnlyRoute({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
+  const location = useLocation();
 
   if (loading) {
     return (
@@ -16,7 +18,7 @@ export default function PublicOnlyRoute({ children }: { children: ReactNode }) {
   }
 
   if (user) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={authRedirectTarget(location.state?.from)} replace />;
   }
 
   return <>{children}</>;

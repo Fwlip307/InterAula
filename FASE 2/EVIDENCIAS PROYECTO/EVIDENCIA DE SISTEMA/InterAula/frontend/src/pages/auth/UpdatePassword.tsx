@@ -65,11 +65,14 @@ export default function UpdatePassword() {
 
     const checkRecoverySession = async () => {
       for (let i = 0; i < 10; i++) {
-        const { data } = await supabase.auth.getSession();
-        if (data.session) {
-          if (mounted) setReady(true);
-          return;
-        }
+        if (!mounted) return;
+        try {
+          const { data } = await supabase.auth.getSession();
+          if (data.session) {
+            if (mounted) setReady(true);
+            return;
+          }
+        } catch { /* Retry a temporary failure before returning to the recovery form. */ }
         await new Promise((resolve) => setTimeout(resolve, 300));
       }
 
@@ -91,6 +94,7 @@ export default function UpdatePassword() {
 
   const handleUpdate = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (loading || !ready || successMsg) return;
     setErrorMsg('');
     setSuccessMsg('');
 
@@ -107,21 +111,27 @@ export default function UpdatePassword() {
 
     setLoading(true);
 
-    const { error } = await supabase.auth.updateUser({ password });
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
 
-    setLoading(false);
+      setLoading(false);
 
-    if (error) {
-      setErrorMsg(error.message || 'Error al actualizar la contraseña.');
-      return;
+      if (error) {
+        setErrorMsg(error.message || 'Error al actualizar la contraseña.');
+        return;
+      }
+
+      setSuccessMsg('¡Contraseña actualizada correctamente! Redirigiendo a tu cuenta...');
+
+      // Redirige al dashboard o login tras actualizar la clave
+      setTimeout(() => {
+        navigate('/dashboard', { replace: true });
+      }, 2000);
+    } catch {
+      setErrorMsg('No pudimos confirmar el cambio de contraseña. Revisa tu conexión y vuelve a intentarlo.');
+    } finally {
+      setLoading(false);
     }
-
-    setSuccessMsg('¡Contraseña actualizada correctamente! Redirigiendo a tu cuenta...');
-
-    // Redirige al dashboard o login tras actualizar la clave
-    setTimeout(() => {
-      navigate('/dashboard', { replace: true });
-    }, 2000);
   };
 
   if (!ready) {
@@ -263,7 +273,7 @@ export default function UpdatePassword() {
             )}
           </div>
 
-          {errorMsg && <div className="auth-error-alert">{errorMsg}</div>}
+          {errorMsg && <div className="auth-error-alert" role="alert">{errorMsg}</div>}
           {successMsg && <div className="auth-success-alert">{successMsg}</div>}
 
           <button

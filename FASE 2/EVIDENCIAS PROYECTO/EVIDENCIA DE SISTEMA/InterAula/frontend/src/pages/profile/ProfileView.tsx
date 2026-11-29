@@ -43,6 +43,8 @@ import TutorValidationBotModal from './components/TutorValidationBotModal';
 import TeacherEndorsementModal from './components/TeacherEndorsementModal';
 import OfferedSubjectsSection from './components/OfferedSubjectsSection';
 import InclusiveAccreditationSection from './components/InclusiveAccreditationSection';
+import VerificationRequestsSection from './components/VerificationRequestsSection';
+import {useInventoryRevision} from '../../hooks/useInventoryRevision';
 import ProfilePersonalInfoTab, { type PersonalInfoFormData } from './components/ProfilePersonalInfoTab';
 import ProfileLearningTab from './components/ProfileLearningTab';
 import InterestPreferences from '../../components/recommendations/InterestPreferences';
@@ -56,6 +58,9 @@ import { getSuggestedSubjectsForCareer } from '../../services/catalogResolver';
 
 export default function ProfileView() {
   const { user } = useAuth();
+  const userId = user?.id;
+  const inventoryRevision=useInventoryRevision();
+  useEffect(()=>{if(!inventoryRevision)return;let live=true;profileService.getSubjects().then(rows=>{if(live)setCatalogSubjects(rows);}).catch(()=>{});return()=>{live=false;};},[inventoryRevision]);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const tabParam = searchParams.get('tab');
@@ -80,9 +85,9 @@ export default function ProfileView() {
 
   // Estados para Apartado 1: Información Personal y Académica
   const [isEditingPersonal, setIsEditingPersonal] = useState(searchParams.get('edit') === 'true');
-  const [selectedInstitution, setSelectedInstitution] = useState('Duoc UC');
-  const [selectedCareer, setSelectedCareer] = useState('Ingeniería en Informática');
-  const [availableForTutoring, setAvailableForTutoring] = useState(true);
+  const [selectedInstitution, setSelectedInstitution] = useState('');
+  const [selectedCareer, setSelectedCareer] = useState('');
+  const [availableForTutoring, setAvailableForTutoring] = useState(false);
   const [savingPersonal, setSavingPersonal] = useState(false);
   const [personalSuccessMsg, setPersonalSuccessMsg] = useState<string | null>(null);
   const [personalErrorMsg, setPersonalErrorMsg] = useState<string | null>(null);
@@ -90,6 +95,8 @@ export default function ProfileView() {
   // Estados de Apartado 3: Preferencias de Aprendizaje
   const [learningPreferences, setLearningPreferences] = useState<LearningPreference[]>([]);
   const [preferencesSuccessMsg, setPreferencesSuccessMsg] = useState<string | null>(null);
+  const [preferencesErrorMsg, setPreferencesErrorMsg] = useState<string | null>(null);
+  const [savingPreference, setSavingPreference] = useState(false);
 
   // Acreditación en acompañamiento inclusivo
 
@@ -102,11 +109,14 @@ export default function ProfileView() {
   const [botSuccessToast, setBotSuccessToast] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadWarnings, setLoadWarnings] = useState<string[]>([]);
+  const [loadRevision, setLoadRevision] = useState(0);
 
   // Catálogos memoizados para el SearchableCombobox
-  const allInstitutions = getAllInstitutions();
-  const availableCareers = selectedInstitution ? getCareersForInstitution(selectedInstitution) : [];
-  const availableSedes = selectedInstitution ? getSedesForInstitution(selectedInstitution) : [];
+  const allInstitutions = useMemo(() => getAllInstitutions(), []);
+  const availableCareers = useMemo(() => selectedInstitution ? getCareersForInstitution(selectedInstitution) : [], [selectedInstitution]);
+  const availableSedes = useMemo(() => selectedInstitution ? getSedesForInstitution(selectedInstitution) : [], [selectedInstitution]);
 
   const institutionOptions = useMemo(() => {
     return allInstitutions.map((i) => ({
@@ -173,33 +183,39 @@ export default function ProfileView() {
     }
 
     return resolvedList;
-  }, [profile?.career, selectedCareer, catalogSubjects, offeredSubjects]);
+  }, [profile?.career, profile?.institution, selectedCareer, selectedInstitution, catalogSubjects, offeredSubjects]);
 
   // Cargar todos los datos del usuario
   useEffect(() => {
     let isMounted = true;
 
     async function loadData() {
-      if (!user) return;
+      if (!userId) return;
       try {
         setLoading(true);
+        setLoadError(null);
+        setLoadWarnings([]);
+        const warnings: string[] = [];
+        function optional<T>(promise: Promise<T>, label: string, fallback: T): Promise<T> {
+          return promise.catch(() => { warnings.push(label); return fallback; });
+        }
         const [p, subs, offered, needed, stats, uBadges, verifReqs, userProjs, userNotes] = await Promise.all([
           profileService.getMyProfile(),
           profileService.getSubjects(),
-          profileService.getOfferedSubjects(user.id),
-          profileService.getNeededSubjects(user.id),
-          tutoringService.getTutorStats(user.id),
-          tutoringService.getUserBadges(user.id),
-          verificationService.getMyVerificationRequests().catch((e) => {
-            console.error('[ProfileView] Error al cargar solicitudes de verificación:', e);
-            return [];
-          }),
-          projectService.getMyProjects().catch(() => []),
-          notesService.getMyNotes().catch(() => []),
+          profileService.getOfferedSubjects(userId),
+          profileService.getNeededSubjects(userId),
+          optional<TutorStatistics | null>(tutoringService.getTutorStats(userId), 'estadísticas', null),
+          optional(tutoringService.getUserBadges(userId), 'insignias', []),
+          optional(verificationService.getMyVerificationRequests(), 'solicitudes de acreditación', []),
+          optional(projectService.getMyProjects(), 'proyectos', []),
+          optional(notesService.getMyNotes(), 'materiales', []),
         ]);
+
+        if (!p || p.id !== userId) throw new Error('Perfil no disponible para la cuenta activa.');
 
         if (isMounted) {
           setProfile(p);
+          setLoadWarnings(warnings);
           setCatalogSubjects(subs);
           setOfferedSubjects(offered);
           setNeededSubjects(needed);
@@ -210,14 +226,15 @@ export default function ProfileView() {
           setMyNotes(userNotes);
 
           if (p) {
-            setSelectedInstitution(p.institution || 'Duoc UC');
-            setSelectedCareer(p.career || 'Ingeniería en Informática');
+            setSelectedInstitution(p.institution || '');
+            setSelectedCareer(p.career || '');
             setAvailableForTutoring(offered.some(subject=>subject.is_verified===true) ? (p.available_for_tutoring ?? true) : false);
             setLearningPreferences(p.learning_preferences || []);
           }
         }
       } catch (err) {
         console.error('[ProfileView] Error al cargar perfil:', err);
+        if (isMounted) setLoadError('No pudimos cargar tu perfil completo. Revisa tu conexión y vuelve a intentarlo.');
       } finally {
         if (isMounted) {
           setLoading(false);
@@ -230,7 +247,7 @@ export default function ProfileView() {
     return () => {
       isMounted = false;
     };
-  }, [user]);
+  }, [userId, loadRevision]);
 
   // Sincronizar estado cuando los parámetros de la URL cambien
   useEffect(() => {
@@ -260,6 +277,8 @@ export default function ProfileView() {
   };
 
   const handleCancelEditPersonal = () => {
+    setSelectedInstitution(profile?.institution || '');
+    setSelectedCareer(profile?.career || '');
     setIsEditingPersonal(false);
     setSearchParams({ tab: 'personal' });
   };
@@ -356,6 +375,11 @@ export default function ProfileView() {
 
   // Alternar preferencias pedagógicas (Apartado 3)
   const handleTogglePreference = async (prefId: LearningPreference) => {
+    if (savingPreference) return;
+    setSavingPreference(true);
+    setPreferencesSuccessMsg(null);
+    setPreferencesErrorMsg(null);
+    const previousPrefs = learningPreferences;
     const updatedPrefs = learningPreferences.includes(prefId)
       ? learningPreferences.filter((p) => p !== prefId)
       : [...learningPreferences, prefId];
@@ -365,6 +389,7 @@ export default function ProfileView() {
       const updated = await profileService.updateMyProfile({
         learning_preferences: updatedPrefs,
       });
+      if (!updated) throw new Error('No se pudo confirmar el guardado.');
       if (updated) {
         setProfile(updated);
         setPreferencesSuccessMsg('Preferencia pedagógica guardada para el Aula Virtual.');
@@ -372,6 +397,10 @@ export default function ProfileView() {
       }
     } catch (err) {
       console.error('Error al guardar preferencia:', err);
+      setLearningPreferences(previousPrefs);
+      setPreferencesErrorMsg('No pudimos guardar esta preferencia. Conservamos tu selección anterior; vuelve a intentarlo.');
+    } finally {
+      setSavingPreference(false);
     }
   };
 
@@ -437,8 +466,17 @@ export default function ProfileView() {
   const initial = getUserInitial(fullName);
   const avatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture;
 
+  if (loadError) return <div className="ia-card" role="alert">
+    <h1>No pudimos cargar tu perfil</h1><p>{loadError}</p>
+    <button type="button" className="ia-btn-primary" onClick={() => setLoadRevision(value => value + 1)}>Reintentar carga</button>
+  </div>;
+
   return (
     <div style={{ maxWidth: '1380px', margin: '0 auto', paddingBottom: '40px' }}>
+      {loadWarnings.length > 0 && <div className="ia-card" role="alert" style={{marginBottom:16}}>
+        <p>No pudimos cargar: {loadWarnings.join(', ')}. Sus datos no están disponibles en esta vista.</p>
+        <button type="button" className="ia-btn-secondary" onClick={() => setLoadRevision(value => value + 1)}>Reintentar carga</button>
+      </div>}
       {/* Toast de Acreditación exitosa */}
       {botSuccessToast && (
         <div
@@ -918,6 +956,7 @@ export default function ProfileView() {
           {user&&<InclusiveAccreditationSection userId={user.id}/>}
 
           {/* Subcomponente: Materias habilitadas para impartir */}
+          <VerificationRequestsSection/>
           <OfferedSubjectsSection offeredSubjects={offeredSubjects}/>
 
           {/* Acreditación y Habilitación: Tarjeta 1 (Habilitación Técnica Comunitaria) */}
@@ -1141,6 +1180,8 @@ export default function ProfileView() {
       {activeTab === 'learning' && (
         <ProfileLearningTab
           preferencesSuccessMsg={preferencesSuccessMsg}
+          preferencesErrorMsg={preferencesErrorMsg}
+          savingPreference={savingPreference}
           neededSubjects={neededSubjects}
           catalogSubjects={catalogSubjects}
           onAddNeededSubject={handleAddNeededSubject}

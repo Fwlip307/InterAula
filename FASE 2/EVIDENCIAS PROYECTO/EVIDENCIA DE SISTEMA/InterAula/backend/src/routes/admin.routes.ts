@@ -1,0 +1,16 @@
+import {Router} from 'express';
+import {z} from 'zod';
+import {requireAuth} from '../middlewares/auth.middleware.js';
+import {validateRequest} from '../middlewares/validate.middleware.js';
+import {createRateLimiter} from '../middlewares/rateLimit.middleware.js';
+import type {AuthenticatedRequest} from '../types/index.js';
+import {adminService,catalogQuerySchema,catalogDocumentSchema,validatorDesignationSchema} from '../services/admin.service.js';
+const router=Router();
+router.use(requireAuth,createRateLimiter(60));
+router.get('/context',async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await adminService.context(req.user!,req.token!)});}catch(e){next(e);}});
+router.get('/overview',async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await adminService.overview(req.user!)});}catch(e){next(e);}});
+router.get('/catalog',validateRequest({query:catalogQuerySchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await adminService.catalog(req.user!,catalogQuerySchema.parse(req.query))});}catch(e){next(e);}});
+router.post('/catalog/:kind',validateRequest({params:z.object({kind:z.enum(['subjects','topics'])}),body:catalogDocumentSchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await adminService.save(req.user!,req.params.kind as 'subjects'|'topics',req.body)});}catch(e){next(e);}});
+router.post('/validators',validateRequest({body:validatorDesignationSchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await adminService.designate(req.user!,req.body)});}catch(e){next(e);}});
+router.get('/audit',async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await adminService.audit(req.user!)});}catch(e){next(e);}});
+export default router;

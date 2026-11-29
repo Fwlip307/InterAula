@@ -1,0 +1,88 @@
+{
+  "clientDate": "2026-11-28",
+  "passed": true,
+  "checks": [
+    {
+      "name": "Settings load failure is explicit and blocks overwriting remote preferences",
+      "passed": true
+    },
+    {
+      "name": "Settings retry restores account saving",
+      "passed": true
+    },
+    {
+      "name": "Settings save failure remains visible and allows retry",
+      "passed": true
+    },
+    {
+      "name": "Settings retry confirms an acknowledged save",
+      "passed": true
+    },
+    {
+      "name": "Settings fits at 320 pixels",
+      "passed": true
+    },
+    {
+      "name": "Profile load failure offers retry without inventing academic affiliation",
+      "passed": true
+    },
+    {
+      "name": "A failed statistics request does not hide the profile",
+      "passed": true
+    },
+    {
+      "name": "One label click creates exactly one preference update",
+      "passed": true
+    },
+    {
+      "name": "Failed preference update restores the last saved selection",
+      "passed": true
+    },
+    {
+      "name": "Preference controls prevent concurrent writes while saving",
+      "passed": true
+    },
+    {
+      "name": "Profile learning preferences fit at 320 pixels",
+      "passed": true
+    },
+    {
+      "name": "Cancelling profile editing discards unsaved personal fields",
+      "passed": true
+    },
+    {
+      "name": "A stale initial session cannot restore the user after SIGNED_OUT",
+      "passed": true
+    },
+    {
+      "name": "Switching accounts clears private component drafts",
+      "passed": true
+    },
+    {
+      "name": "Login transport failure releases loading and shows a useful error",
+      "passed": true
+    },
+    {
+      "name": "Google transport failure also allows retry",
+      "passed": true
+    },
+    {
+      "name": "Login returns to the requested tab and section",
+      "passed": true
+    },
+    {
+      "name": "PublicOnlyRoute preserves the destination after the session event",
+      "passed": true
+    },
+    {
+      "name": "Registration transport failure keeps the form available",
+      "passed": true
+    },
+    {
+      "name": "Password update transport failure does not claim success",
+      "passed": true
+    }
+  ],
+  "exceptions": [],
+  "scope": "React components in isolated browser services; external requests blocked; no real account writes."
+}

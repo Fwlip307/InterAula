@@ -10,7 +10,6 @@ import {
 } from '../schemas/recommendation.schema.js';
 
 import {communitySchema} from '../services/community.service.js';
-import {interestDemoQuery,interestDemoService,type InterestDemoQuery} from '../services/interestDemo.service.js';
 const router = Router();
 
 // Consulta pública del catálogo de temas de recomendación
@@ -19,10 +18,8 @@ router.get('/topics', recommendationController.getTopics);
 // Endpoints autenticados con limitador de tasa
 router.use(requireAuth, createRateLimiter(60));
 
-router.get('/demo',validateRequest({query:interestDemoQuery}),async(req,res,next)=>{
- try{res.json({success:true,data:await interestDemoService.run(req.query as unknown as InterestDemoQuery)});}
- catch(error){next(error);}
-});
+router.get('/demo',(_req,res)=>res.status(404).json({success:false,error:'La demostración fue retirada.'}));
+router.get('/available-topics',recommendationController.getAvailableTopics);
 
 router.get('/community',recommendationController.getCommunity);
 router.put('/community',validateRequest({body:communitySchema}),recommendationController.saveCommunity);

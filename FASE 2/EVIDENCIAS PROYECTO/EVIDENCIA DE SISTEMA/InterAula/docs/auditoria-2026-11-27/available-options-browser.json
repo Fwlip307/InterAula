@@ -1,0 +1,61 @@
+{
+  "clientDate": "2026-11-28",
+  "passed": true,
+  "checks": [
+    {
+      "name": "Interests offers only available topics, not the full catalog",
+      "passed": true
+    },
+    {
+      "name": "An unavailable saved topic remains visible separately and is preserved",
+      "passed": true
+    },
+    {
+      "name": "Saving available selections does not silently delete older interests",
+      "passed": true
+    },
+    {
+      "name": "A catalog failure never falls back to unavailable choices",
+      "passed": true
+    },
+    {
+      "name": "Library subjects, categories and source types come from its actual notes",
+      "passed": true
+    },
+    {
+      "name": "Filtering notes keeps the other available subjects reachable",
+      "passed": true
+    },
+    {
+      "name": "Draft filters use only the owner draft inventory and clear unavailable selections",
+      "passed": true
+    },
+    {
+      "name": "Forum lists only existing categories, publication types and states",
+      "passed": true
+    },
+    {
+      "name": "Project filters reflect existing values and normalize recruiting to open",
+      "passed": true
+    },
+    {
+      "name": "Tutor subjects come from actual verified offers rather than the full catalog",
+      "passed": true
+    },
+    {
+      "name": "Workshop subjects are independent of tutor subjects",
+      "passed": true
+    },
+    {
+      "name": "Material subjects work even when notes use a name without a catalog ID",
+      "passed": true
+    },
+    {
+      "name": "All module selector checks completed at current viewport",
+      "passed": true
+    }
+  ],
+  "exceptions": [],
+  "mobileOverflow": false,
+  "scope": "Isolated services with external traffic blocked; no real account writes"
+}

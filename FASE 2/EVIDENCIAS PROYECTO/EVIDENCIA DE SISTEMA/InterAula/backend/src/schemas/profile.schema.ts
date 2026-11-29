@@ -74,9 +74,9 @@ export const updateProfileSchema = z
 
 export const addOfferedSubjectSchema = z
   .object({
-    subject_id: z.string().uuid('Selecciona una asignatura del catálogo oficial'),
+    subject_id: z.string().guid('Selecciona una asignatura del catálogo oficial'),
     level: z.enum(['basic', 'intermediate', 'advanced'], {
-      errorMap: () => ({ message: 'Nivel académico inválido. Valores permitidos: basic, intermediate, advanced' }),
+      error: () => ({ message: 'Nivel académico inválido. Valores permitidos: basic, intermediate, advanced' }),
     }),
     description: z.string().trim().max(500, 'La descripción no puede exceder 500 caracteres').optional(),
   })
@@ -84,9 +84,9 @@ export const addOfferedSubjectSchema = z
 
 export const addNeededSubjectSchema = z
   .object({
-    subject_id: z.string().uuid('Selecciona una asignatura del catálogo oficial'),
+    subject_id: z.string().guid('Selecciona una asignatura del catálogo oficial'),
     current_level: z.enum(['basic', 'intermediate', 'advanced'], {
-      errorMap: () => ({ message: 'Nivel académico inválido. Valores permitidos: basic, intermediate, advanced' }),
+      error: () => ({ message: 'Nivel académico inválido. Valores permitidos: basic, intermediate, advanced' }),
     }).default('basic'),
     notes: z.string().trim().max(500, 'Las notas no pueden exceder 500 caracteres').optional(),
   })

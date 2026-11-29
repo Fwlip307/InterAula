@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { profileController } from '../controllers/profile.controller.js';
 import { requireAuth, optionalAuth } from '../middlewares/auth.middleware.js';
-import { validateRequest } from '../middlewares/validate.middleware.js';
+import { validateRequest, validateUuidParams } from '../middlewares/validate.middleware.js';
 import {
   updateProfileSchema,
   addOfferedSubjectSchema,
@@ -9,6 +9,7 @@ import {
 } from '../schemas/profile.schema.js';
 
 const router = Router();
+validateUuidParams(router);
 
 // Perfil propio del usuario autenticado
 router.get('/me', requireAuth, profileController.getMe);

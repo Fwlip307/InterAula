@@ -1,0 +1,64 @@
+{
+  "clientDate": "2026-11-28",
+  "passed": true,
+  "checks": [
+    {
+      "name": "Interest count distinguishes selected availability from the limit of 12",
+      "passed": true
+    },
+    {
+      "name": "Toggling an interest immediately changes the selected count",
+      "passed": true
+    },
+    {
+      "name": "Adding an available topic refreshes counts without losing unsaved selections",
+      "passed": true
+    },
+    {
+      "name": "Removing availability preserves the selected topic separately",
+      "passed": true
+    },
+    {
+      "name": "Removing a preserved topic is explicit and persists only when saved",
+      "passed": true
+    },
+    {
+      "name": "An ordinary account cannot load administrative totals or forms",
+      "passed": true
+    },
+    {
+      "name": "Missing SQL activation prevents catalog edits with a clear state",
+      "passed": true
+    },
+    {
+      "name": "Creating a subject refreshes the database total and list count",
+      "passed": true
+    },
+    {
+      "name": "Catalog save errors preserve the unsaved form",
+      "passed": true
+    },
+    {
+      "name": "Academic approval stays disabled until evidence, delivery and defense are reviewed",
+      "passed": true
+    },
+    {
+      "name": "The applicant submits a practical solution and defense for review",
+      "passed": true
+    },
+    {
+      "name": "A justified independent review uses the version read and clears the pending count",
+      "passed": true
+    },
+    {
+      "name": "The review screen excludes self-approval",
+      "passed": true
+    },
+    {
+      "name": "Administration remains readable at 320 pixels",
+      "passed": true
+    }
+  ],
+  "exceptions": [],
+  "scope": "Isolated browser services; external traffic blocked; no real account reviews or catalog writes"
+}

@@ -1,0 +1,72 @@
+{
+  "clientDate": "2026-11-29",
+  "passed": true,
+  "checks": [
+    {
+      "name": "Role loading never flashes or fetches the student portal for an administrator",
+      "passed": true
+    },
+    {
+      "name": "Administrators land directly in the dedicated layout without student navigation or assistant",
+      "passed": true
+    },
+    {
+      "name": "Catalog administrators see only their management destinations and no academic approval tools",
+      "passed": true
+    },
+    {
+      "name": "Subjects open in their own route with the existing catalog controls",
+      "passed": true
+    },
+    {
+      "name": "Creating a subject refreshes the separate summary from the isolated database service",
+      "passed": true
+    },
+    {
+      "name": "A catalog administrator opening a student URL returns to management before personal data loads",
+      "passed": true
+    },
+    {
+      "name": "Direct review URLs do not grant approval access to a catalog administrator",
+      "passed": true
+    },
+    {
+      "name": "An incomplete database activation blocks catalog forms without losing the dedicated layout",
+      "passed": true
+    },
+    {
+      "name": "Normal accounts keep the student navbar and do not receive administration menu entries",
+      "passed": true
+    },
+    {
+      "name": "A normal account cannot obtain management data even with editable admin metadata",
+      "passed": true
+    },
+    {
+      "name": "Permission failures have a retry state and never fall back to an incorrect workspace",
+      "passed": true
+    },
+    {
+      "name": "Academic validators see review queues and cannot manage the catalog",
+      "passed": true
+    },
+    {
+      "name": "Inclusive review is a dedicated queue without the reviewer own application form",
+      "passed": true
+    },
+    {
+      "name": "At 320 pixels all administration destinations remain visible without horizontal scrolling",
+      "passed": true
+    },
+    {
+      "name": "Revoking catalog access removes the management layout on the next permission refresh",
+      "passed": true
+    },
+    {
+      "name": "Signing out clears the management layout and returns to authentication",
+      "passed": true
+    }
+  ],
+  "exceptions": [],
+  "scope": "Real application routes, isolated services, external traffic blocked; no account or catalog writes"
+}

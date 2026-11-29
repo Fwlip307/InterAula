@@ -96,12 +96,30 @@ test('Servicio del feed: usa metadatos autorizados, filtra borradores y conserva
   });
   const feed=await recommendationService.feed('me','fixture-token');
   assert.equal(feed.items[0].href,'/resources?note=note-id');
+  assert.equal(feed.matching.status,'insufficient_data');
+  assert.equal(feed.items.length,1,'La afinidad directa funciona aunque K-Means no tenga perfiles suficientes');
   assert.ok(calls.some(call=>call.table==='academic_notes'&&call.method==='eq'&&call.args[0]==='is_draft'&&call.args[1]===false));
   assert.ok(calls.some(call=>call.table==='projects'&&call.method==='eq'&&call.args[0]==='visibility'&&call.args[1]==='public'));
   assert.ok(calls.some(call=>call.table==='workshop_summary'&&call.method==='or'&&call.args[0].includes('scheduled_at.gte.')));
   assert.ok(calls.some(call=>call.table==='profiles'&&call.method==='eq'&&call.args[0]==='id'&&call.args[1]==='me'));
   assert.ok(calls.filter(call=>call.table==='profiles'&&call.method==='select').every(call=>call.args[0]==='institution,location,community_preferences'));
   assert.ok(calls.filter(call=>call.method==='select').every(call=>!/(?:email|phone|learning_preferences|accessibility_preferences|content_html|file_url)/.test(call.args[0])));
+});
+
+test('Un apunte con título genérico también coincide por su asignatura vinculada',async(t)=>{
+  t.mock.method(recommendationService,'topics',async()=>topics);
+  t.mock.method(recommendationService,'preferences',async()=>({...defaultRecommendationPreferences(),interest:['python'],discoverable:false}));
+  t.mock.method(Object.getPrototypeOf(supabasePublic),'from',(table:string)=>{
+    const rows=table==='academic_notes'?[{id:'subject-note',author_id:'other',title:'Guía de ejercicios',summary:'Repaso de esta semana',subject_id:'python-id',subject_name:null,tags:[],created_at:'2026-01-01'}]
+      :table==='subjects'?[{id:'python-id',name:'Python'}]:[];
+    const query:any=Promise.resolve({data:rows,error:null});
+    for(const method of ['select','eq','in','or','neq','order','limit','maybeSingle'])query[method]=()=>query;
+    return query;
+  });
+  const feed=await recommendationService.feed('me','fixture-token');
+  assert.equal(feed.items[0]?.id,'subject-note');
+  assert.equal(feed.items[0]?.reason,'Te interesa Python');
+  assert.equal(feed.matching.status,'insufficient_data');
 });
 test('Servicio del feed: un error de persistencia no se convierte en una lista vacía',async(t)=>{
   t.mock.method(recommendationService,'topics',async()=>topics);
@@ -112,6 +130,34 @@ test('Servicio del feed: un error de persistencia no se convierte en una lista v
     return query;
   });
   await assert.rejects(recommendationService.feed('me','fixture-token'),(error:any)=>error.status===503&&!error.message.includes('internal-table-details'));
+});
+
+test('Temas disponibles: solo metadatos visibles, sin contenido propio ni requisito de K-Means',async t=>{
+  t.mock.method(recommendationService,'topics',async()=>topics);
+  t.mock.method(recommendationService,'preferences',async()=>{throw Error('Availability does not need private preferences');});
+  const calls:any[]=[];
+  t.mock.method(Object.getPrototypeOf(supabasePublic),'from',(table:string)=>{
+    const rows=table==='academic_notes'?[
+      {id:'visible-python',author_id:'other',title:'Ejercicios',summary:'',subject_id:'python-id',tags:[],created_at:'2026-01-01'},
+      {id:'own-java',author_id:'me',title:'Java',summary:'',tags:[],created_at:'2026-01-01'}
+    ]:table==='subjects'?[{id:'python-id',name:'Python'}]:[];
+    const query:any=Promise.resolve({data:rows,error:null});
+    for(const method of ['select','eq','in','or','neq','order','limit','maybeSingle'])query[method]=(...args:any[])=>{calls.push({table,method,args});return query;};
+    return query;
+  });
+  assert.deepEqual((await recommendationService.availableTopics('me','isolated-token')).map(t=>t.id),['python']);
+  assert.ok(calls.some(c=>c.table==='academic_notes'&&c.method==='eq'&&c.args[0]==='is_draft'&&c.args[1]===false));
+  assert.ok(calls.filter(c=>c.method==='select').every(c=>!/(?:email|phone|learning_preferences|accessibility_preferences|content_html|file_url)/.test(c.args[0])));
+});
+
+test('API de disponibilidad exige sesión y usa la cuenta validada, sin aceptar otra identidad',async t=>{
+  assert.equal((await request(app).get('/api/recommendations/available-topics')).status,401);
+  const owner='00000000-0000-4000-8000-000000000101';
+  t.mock.method(supabasePublic.auth,'getUser',async()=>({data:{user:{id:owner}},error:null}));
+  let seen:any[]=[];t.mock.method(recommendationService,'availableTopics',async(...args:any[])=>{seen=args;return [topics[0]];});
+  const response=await request(app).get('/api/recommendations/available-topics?user_id=someone-else').set('Authorization','Bearer isolated-token');
+  assert.equal(response.status,200);assert.deepEqual(seen,[owner,'isolated-token']);
+  assert.deepEqual(response.body.data.map((t:any)=>t.id),['python']);
 });
 
 test('Configuración pendiente: API distingue tablas faltantes de una selección vacía y oculta detalles internos',async(t)=>{

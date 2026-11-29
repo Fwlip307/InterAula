@@ -23,6 +23,7 @@ import {
 
 export default function Settings() {
   const { user } = useAuth();
+  const userId = user?.id;
   const {hash}=useLocation();
   useEffect(()=>{
     const id=hash.slice(1);
@@ -38,17 +39,22 @@ export default function Settings() {
   const [saving, setSaving] = useState<boolean>(false);
   const [saveSuccess, setSaveSuccess] = useState<string>('');
   const [saveError, setSaveError] = useState<string>('');
+  const [loadError, setLoadError] = useState('');
+  const [loadRevision, setLoadRevision] = useState(0);
 
   useEffect(() => {
     let active = true;
     async function loadUserSettings() {
-      if (!user) {
+      setLoadingProfile(true);
+      setLoadError('');
+      if (!userId) {
         setLoadingProfile(false);
         return;
       }
       try {
         const profile = await profileService.getMyProfile();
-        if (!active || !profile) return;
+        if (!active) return;
+        if (!profile || profile.id !== userId) throw new Error('Perfil no disponible.');
 
         if (Array.isArray(profile.learning_preferences)) {
           setLearningPrefs(profile.learning_preferences);
@@ -58,6 +64,7 @@ export default function Settings() {
         }
       } catch (err) {
         console.warn('[Settings] No se pudieron cargar preferencias remotas:', err);
+        if (active) setLoadError('No pudimos cargar tus preferencias guardadas. Puedes ajustar la apariencia en este dispositivo; reintenta la carga antes de guardar en tu cuenta.');
       } finally {
         if (active) setLoadingProfile(false);
       }
@@ -66,24 +73,26 @@ export default function Settings() {
     return () => {
       active = false;
     };
-  }, [user, updatePreferences]);
+  }, [userId, updatePreferences, loadRevision]);
 
   const toggleLearningPref = (prefId: LearningPreference) => {
+    if (loadingProfile || loadError || saving) return;
     setLearningPrefs((prev) =>
       prev.includes(prefId) ? prev.filter((id) => id !== prefId) : [...prev, prefId]
     );
   };
 
   const handleSaveAll = async () => {
-    if (!user) return;
+    if (!user || saving || loadingProfile || loadError) return;
     setSaving(true);
     setSaveSuccess('');
     setSaveError('');
     try {
-      await profileService.updateMyProfile({
+      const updated = await profileService.updateMyProfile({
         learning_preferences: learningPrefs,
         accessibility_preferences: preferences,
       });
+      if (!updated || updated.id !== user.id) throw new Error('No pudimos confirmar el guardado. Reintenta.');
       setSaveSuccess('Tus preferencias de accesibilidad, aprendizaje y notificaciones se han guardado en tu cuenta.');
       setTimeout(() => setSaveSuccess(''), 5000);
     } catch (err: any) {
@@ -132,13 +141,19 @@ export default function Settings() {
             type="button"
             className="ia-btn-primary"
             onClick={handleSaveAll}
-            disabled={saving || loadingProfile}
+            disabled={saving || loadingProfile || !!loadError}
           >
             <CheckIcon size={16} color="#ffffff" />
             <span>{saving ? 'Guardando...' : 'Guardar en mi cuenta'}</span>
           </button>
         </div>
       </div>
+
+      {loadingProfile && <p role="status">Cargando tus preferencias guardadas…</p>}
+      {loadError && <div className="ia-card" role="alert" style={{marginBottom:18}}>
+        <p>{loadError}</p>
+        <button type="button" className="ia-btn-secondary" onClick={() => setLoadRevision(value => value + 1)}>Reintentar carga</button>
+      </div>}
 
       {saveSuccess && (
         <div
@@ -206,7 +221,7 @@ export default function Settings() {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
               gap: '12px',
             }}
           >
@@ -391,7 +406,7 @@ export default function Settings() {
         </div>
 
         {/* Interruptores sensoriales */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '12px' }}>
           <label
             style={{
               display: 'flex',
@@ -550,7 +565,7 @@ export default function Settings() {
           para preconfigurar tus solicitudes de tutoría y adaptar tus herramientas de estudio, sin exponer datos personales en tu perfil público.
         </p>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))', gap: '10px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 270px), 1fr))', gap: '10px' }}>
           {LEARNING_PREFERENCES.map((pref) => {
             const selected = learningPrefs.includes(pref.id);
             return (
@@ -570,6 +585,7 @@ export default function Settings() {
                 <input
                   type="checkbox"
                   checked={selected}
+                  disabled={loadingProfile || !!loadError || saving}
                   onChange={() => toggleLearningPref(pref.id)}
                   style={{ width: '17px', height: '17px', marginTop: '2px' }}
                 />
@@ -597,7 +613,7 @@ export default function Settings() {
         </p>
 
         <ClassNotificationInfo />
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '12px' }}>
           <label
             style={{
               display: 'flex',

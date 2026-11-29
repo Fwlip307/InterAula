@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
+import { authRedirectTarget } from '../../utils/authRedirect';
 
 // Maneja los retornos de Google OAuth, confirmación de correo electrónico y recuperación de contraseña en InterAula
 export default function AuthCallback() {
@@ -9,6 +10,7 @@ export default function AuthCallback() {
   useEffect(() => {
     let mounted = true;
     let handled = false;
+    let retryTimer: ReturnType<typeof setTimeout>;
 
     // Detecta si la URL corresponde a un flujo de recuperación de contraseña
     const isRecovery = window.location.href.includes('type=recovery');
@@ -23,7 +25,7 @@ export default function AuthCallback() {
       }
 
       // Redirige al dashboard tras autenticación exitosa (Google OAuth o confirmación de email)
-      navigate('/dashboard', { replace: true });
+      navigate(authRedirectTarget(new URLSearchParams(window.location.search).get('next')), { replace: true });
     };
 
     // Escucha el evento emitido por Supabase al procesar el retorno de OAuth o token de enlace
@@ -47,16 +49,18 @@ export default function AuthCallback() {
     const checkSession = async (attempt = 1) => {
       if (!mounted || handled) return;
 
-      const { data } = await supabase.auth.getSession();
+      try {
+        const { data } = await supabase.auth.getSession();
 
-      if (data.session) {
-        handleSuccess('SESSION_FOUND');
-        return;
-      }
+        if (data.session) {
+          handleSuccess('SESSION_FOUND');
+          return;
+        }
+      } catch { /* Retry a temporary connection failure, then show the login message. */ }
 
       // Permite hasta 12 intentos (aprox. 5 segundos) para intercambios de código OAuth
       if (attempt < 12) {
-        setTimeout(() => checkSession(attempt + 1), 400);
+        retryTimer = setTimeout(() => checkSession(attempt + 1), 400);
       } else if (!handled && mounted) {
         navigate('/login', {
           replace: true,
@@ -66,10 +70,11 @@ export default function AuthCallback() {
     };
 
     // Inicia la verificación tras breve espera para permitir que Supabase lea el fragmento de la URL o el código PKCE
-    setTimeout(() => checkSession(1), 300);
+    retryTimer = setTimeout(() => checkSession(1), 300);
 
     return () => {
       mounted = false;
+      clearTimeout(retryTimer);
       listener.subscription.unsubscribe();
     };
   }, [navigate]);

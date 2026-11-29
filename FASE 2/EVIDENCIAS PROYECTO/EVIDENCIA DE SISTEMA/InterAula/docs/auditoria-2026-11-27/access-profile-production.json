@@ -1,0 +1,24 @@
+{
+  "clientDate": "2026-11-28",
+  "passed": true,
+  "checks": [
+    {
+      "route": "/login",
+      "passed": true
+    },
+    {
+      "route": "/register",
+      "passed": true
+    },
+    {
+      "route": "/forgot-password",
+      "passed": true
+    },
+    {
+      "route": "/profile?tab=interests",
+      "passed": true
+    }
+  ],
+  "exceptions": [],
+  "scope": "Docker public routes and unauthenticated redirect; external auth blocked; no writes"
+}

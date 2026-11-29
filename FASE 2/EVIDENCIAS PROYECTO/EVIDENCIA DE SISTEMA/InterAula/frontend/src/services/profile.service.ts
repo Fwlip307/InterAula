@@ -80,11 +80,13 @@ export const profileService = {
     const user = await getOptionalAuthUser();
     if (!user) return null;
 
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('profiles')
       .select('*')
       .eq('id', user.id)
       .maybeSingle();
+
+    if (error) throw new Error('No se pudo cargar tu perfil. Revisa tu conexión y vuelve a intentarlo.');
 
     if (data) {
       return data as Profile;

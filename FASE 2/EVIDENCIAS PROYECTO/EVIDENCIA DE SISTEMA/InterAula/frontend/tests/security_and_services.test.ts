@@ -21,6 +21,82 @@ import {
 import { API_ENDPOINTS } from '../src/constants/apiEndpoints.ts';
 import { BUSINESS_RULES } from '../src/constants/businessRules.ts';
 import { NAVIGATION_DESTINATIONS, searchNavigation } from '../src/navigation/navigationSearch.ts';
+import { authRedirectTarget } from '../src/utils/authRedirect.ts';
+import {availableValues,availableSelection} from '../src/utils/availableOptions.ts';
+import {interestCounts} from '../src/utils/interestCounts.ts';
+import {announceInventoryChange} from '../src/utils/inventoryUpdates.ts';
+
+describe('Contadores de intereses y actualización del inventario',()=>{
+  it('separa selección disponible, selección conservada y límite por apartado',()=>{
+    assert.deepEqual(interestCounts(['python','java'],['python','biology','mathematics']),{selected:1,available:3,unavailable:1,totalSaved:2,limit:12});
+    assert.equal(interestCounts(['python'],['python','biology','mathematics']).selected,1);
+    assert.equal(interestCounts([],[]).available,0);
+  });
+  it('recalcula al agregarse o desaparecer una opción sin perder la selección guardada',()=>{
+    const chosen=['python','java'];
+    assert.equal(interestCounts(chosen,['python','biology','mathematics','java']).selected,2);
+    assert.equal(interestCounts(chosen,['biology']).unavailable,2);
+    assert.deepEqual(chosen,['python','java']);
+  });
+  it('notifica cambios de inventario sin propagar contenido privado y omite conversación y lecturas',()=>{
+    const previous=(globalThis as any).window;const events:string[]=[];const stored:string[]=[];
+    (globalThis as any).window={dispatchEvent:(event:Event)=>events.push(event.type),localStorage:{setItem:(_key:string,value:string)=>stored.push(value)}};
+    try{
+      announceInventoryChange('/notes/private-record');announceInventoryChange('/admin/catalog/topics');announceInventoryChange('/ai/orientation-chat');
+      assert.equal(events.length,2);assert.equal(stored.length,2);assert.ok(stored.every(value=>!value.includes('private-record')));
+    }finally{if(previous===undefined)delete (globalThis as any).window;else(globalThis as any).window=previous;}
+  });
+});
+
+describe('Opciones de búsqueda según inventario visible',()=>{
+  it('omite vacíos y duplicados, sin añadir opciones de un catálogo fijo',()=>{
+    assert.deepEqual(availableValues([{subject:'Python'},{subject:null},{subject:'Biología'},{subject:'Python'},{subject:''}],row=>row.subject),['Biología','Python']);
+    assert.deepEqual(availableValues([],()=>''),[]);
+  });
+  it('recupera Todos cuando una selección desaparece al cambiar de sección o datos',()=>{
+    assert.equal(availableSelection('Python',['Python','Biología']),'Python');
+    assert.equal(availableSelection('Java',['Python','Biología']),'all');
+    assert.equal(availableSelection('Programación',[],'Todas'),'Todas');
+  });
+});
+import { profileService } from '../src/services/profile.service.ts';
+import { apiClient } from '../src/lib/apiClient.ts';
+import { supabase } from '../src/lib/supabase.ts';
+
+describe('Recuperación de perfil sin ocultar fallos de lectura', () => {
+  it('no construye un perfil vacío cuando fallan API y base de datos', async context => {
+    context.mock.method(console, 'warn', () => {});
+    context.mock.method(apiClient, 'get', async () => { throw new Error('Offline API'); });
+    context.mock.method(supabase.auth, 'getUser', async () => ({data:{user:{id:'isolated-user',email:'isolated@example.test',user_metadata:{}}},error:null}));
+    const query = {select:()=>query,eq:()=>query,maybeSingle:async()=>({data:null,error:{code:'connection-failed'}})};
+    context.mock.method(supabase, 'from', () => query);
+    await assert.rejects(profileService.getMyProfile(), /No se pudo cargar tu perfil/);
+  });
+  it('un perfil nuevo realmente ausente conserva vacías la institución y carrera', async context => {
+    context.mock.method(console, 'warn', () => {});
+    context.mock.method(apiClient, 'get', async () => { throw new Error('Offline API'); });
+    context.mock.method(supabase.auth, 'getUser', async () => ({data:{user:{id:'isolated-user',email:'isolated@example.test',user_metadata:{}}},error:null}));
+    const query = {select:()=>query,eq:()=>query,maybeSingle:async()=>({data:null,error:null})};
+    context.mock.method(supabase, 'from', () => query);
+    const profile = await profileService.getMyProfile();
+    assert.equal(profile?.institution, '');
+    assert.equal(profile?.career, '');
+    assert.equal(profile?.available_for_tutoring, false);
+  });
+});
+
+describe('Regreso seguro al módulo solicitado tras iniciar sesión', () => {
+  it('conserva filtros y sección desde la ubicación guardada por ProtectedRoute', () => {
+    assert.equal(authRedirectTarget({pathname:'/profile',search:'?tab=interests&intent=learn',hash:'#topics'}), '/profile?tab=interests&intent=learn#topics');
+    assert.equal(authRedirectTarget('/tutoring?tab=workshops#agenda'), '/tutoring?tab=workshops#agenda');
+  });
+  it('rechaza destinos externos o interpretables como otra autoridad', () => {
+    for (const target of ['https://example.test','//example.test','/\\example.test','/\n/evil.test']) assert.equal(authRedirectTarget(target), '/dashboard');
+  });
+  it('evita regresar a formularios de autenticación o estados inválidos', () => {
+    for (const target of [undefined,null,{}, {pathname:42},'/login?next=x','/auth/callback/','/UPDATE-PASSWORD']) assert.equal(authRedirectTarget(target), '/dashboard');
+  });
+});
 
 describe('Buscador global de módulos y opciones',()=>{
   it('lleva directamente a Quiero aprender y Puedo compartir en intereses',()=>{

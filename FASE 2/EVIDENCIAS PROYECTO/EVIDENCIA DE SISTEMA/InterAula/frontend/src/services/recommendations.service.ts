@@ -7,6 +7,7 @@ export const recommendationsService = {
   getCommunity:()=>apiClient.get<AcademicCommunity>(endpoints.COMMUNITY),
   saveCommunity:(preferences:CommunityPreferences)=>apiClient.put<AcademicCommunity>(endpoints.COMMUNITY,preferences),
   getTopics:()=>apiClient.get<InterestTopic[]>(endpoints.TOPICS),
+  getAvailableTopics:()=>apiClient.get<InterestTopic[]>(endpoints.AVAILABLE_TOPICS),
   getPreferences:()=>apiClient.get<InterestPreferences>(endpoints.PREFERENCES),
   savePreferences:(preferences:InterestPreferences)=>apiClient.put<InterestPreferences>(endpoints.PREFERENCES,preferences),
   getFeed:(limit=9)=>apiClient.get<RecommendationFeed>(endpoints.FEED,{params:{limit}}),

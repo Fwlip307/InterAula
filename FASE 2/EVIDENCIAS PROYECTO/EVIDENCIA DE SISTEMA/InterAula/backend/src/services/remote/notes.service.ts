@@ -23,9 +23,13 @@ async function dto(row: any, token?: string): Promise<any> {
   if (note.fileUrl?.startsWith('storage://academic-notes/')) {
     const storagePath = note.fileUrl.slice('storage://academic-notes/'.length);
     // RLS on Storage checks the parent note, including visibility and draft status.
-    const signed = await result(clientFor(token).storage.from('academic-notes').createSignedUrl(storagePath, 300),
-      'No fue posible abrir el archivo del apunte.');
-    note.fileUrl = signed.signedUrl;
+    // A missing or temporarily unavailable file must not make every other note disappear.
+    try {
+      const signed = await clientFor(token).storage.from('academic-notes').createSignedUrl(storagePath, 300);
+      return { ...note, fileUrl: signed.data?.signedUrl || null, fileUnavailable: !!signed.error || !signed.data?.signedUrl };
+    } catch {
+      return { ...note, fileUrl: null, fileUnavailable: true };
+    }
   } else if (note.fileUrl) {
     // Legacy public/blob/data URLs must be re-uploaded instead of bypassing note privacy.
     note.fileUrl = null;

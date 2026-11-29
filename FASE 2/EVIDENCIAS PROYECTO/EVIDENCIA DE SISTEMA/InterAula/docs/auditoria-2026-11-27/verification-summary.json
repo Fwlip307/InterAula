@@ -1,0 +1,275 @@
+{
+  "date": "2026-11-27",
+  "automatedTests": {
+    "backend": 164,
+    "frontend": 71,
+    "ml": 15,
+    "total": 250
+  },
+  "liveApi": {
+    "passed": true,
+    "checks": 22,
+    "latestCheckedAt": "2026-11-29T00:30:00.129Z"
+  },
+  "browser": {
+    "checks": 23,
+    "passed": true,
+    "exceptions": [],
+    "scope": "Public screens use Docker. Edited components use current React code with in-tab services and an isolated identity; no real user records are written."
+  },
+  "manualRoute": {
+    "cases": 35,
+    "phases": 12,
+    "initialStatus": "Pendiente"
+  },
+  "demoCleanup": {
+    "identifiedProfiles": 75,
+    "filesRemoved": 1,
+    "privateBackup": true,
+    "realApplicationRemovalAuthorized": true,
+    "remoteStatus": "Confirmed through live read-only verification: zero demo profiles and linked content",
+    "remainingProfiles": 0,
+    "remainingSubjectsWithRealReferences": 4,
+    "approvedApplicationRemoved": true,
+    "verifiedAt": "2026-11-28T03:04:39.535Z",
+    "sqlResultConfirmedByUser": {
+      "clientDate": "2026-11-28",
+      "remainingProfiles": 0,
+      "retainedSubjects": 4,
+      "protectionActive": true
+    }
+  },
+  "messagingSecurity": {
+    "temporaryDatabaseBefore": {
+      "recipientCouldRewriteMessage": true,
+      "outsiderCouldJoinAnotherChat": true,
+      "scope": "PostgreSQL temporal; sin acceso a mensajes reales."
+    },
+    "temporaryDatabaseAfter": {
+      "recipientCouldRewriteMessage": false,
+      "outsiderCouldJoinAnotherChat": false,
+      "scope": "PostgreSQL temporal; sin acceso a mensajes reales."
+    },
+    "remoteStatus": "Confirmed by user-provided SQL result screenshot on 2026-11-28: proteccion_activada=true",
+    "activationConfirmed": true
+  },
+  "ai": {
+    "provider": "google_gemini",
+    "genericQuestionSucceeded": true
+  },
+  "email": {
+    "enabled": false,
+    "providerConfigured": false
+  },
+  "productionDependencies": {
+    "frontendKnownVulnerabilities": 0,
+    "backendKnownVulnerabilities": 0,
+    "zod": "4.6.7"
+  },
+  "docker": {
+    "buildSucceeded": true,
+    "verifiedNpmPackages": 147,
+    "allThreeContainersHealthy": true
+  },
+  "cleanupScriptRegression": {
+    "exactActivatorPassed": true,
+    "repeatPassed": true,
+    "separateRequestsPassed": true,
+    "temporaryTablesRequired": false
+  },
+  "followupVerification": {
+    "clientDate": "2026-11-28",
+    "liveApiChecks": 22,
+    "isolatedSqlTests": 2,
+    "passed": true,
+    "dockerServicesHealthy": [
+      "frontend",
+      "backend",
+      "ml"
+    ]
+  },
+  "accessProfileRound": {
+    "clientDate": "2026-11-28",
+    "frontendTests": 76,
+    "browserChecks": 20,
+    "browserServices": "isolated; external requests blocked; no real account writes",
+    "buildPassed": true,
+    "lintErrors": 0,
+    "sqlMigrationRequired": false,
+    "manualCases": "V01-V06 pending user validation",
+    "dockerFrontendUpdated": true,
+    "dockerServicesHealthy": true,
+    "productionBrowserChecks": 4
+  },
+  "recommendationsRound": {
+    "clientDate": "2026-11-28",
+    "backendTests": 22,
+    "isolatedBrowserChecks": 6,
+    "publicInventory": {
+      "publishedNotes": 0,
+      "forumPosts": 1,
+      "openProjects": 1,
+      "upcomingWorkshops": 0,
+      "profilesWithSharedTopics": 0
+    },
+    "scope": "Aggregate inventory only; not a personalized feed",
+    "fixes": [
+      "Clarify empty-state navigation and scope",
+      "Distinguish a type filter from an entirely empty feed",
+      "Optional topic sharing does not block suggestions",
+      "Use the linked subject name when matching notes"
+    ],
+    "requiresSql": false
+  },
+  "smallSample": {
+    "clientDate": "2026-11-28",
+    "dataset": "interaula-muestra-breve-v1",
+    "active": true,
+    "profiles": 3,
+    "notes": 3,
+    "forumPosts": 1,
+    "projects": 1,
+    "positions": 1,
+    "topics": [
+      "python",
+      "biology",
+      "mathematics"
+    ],
+    "subjectsCreated": 0,
+    "credentialsGranted": 0,
+    "emailsSent": 0,
+    "isolatedSqlTests": 1,
+    "browserChecks": 9,
+    "publicSampleNotesVerified": 3,
+    "isolatedViewerMatches": {
+      "python": 4,
+      "biology": 2,
+      "mathematics": 3,
+      "java": 0
+    },
+    "privateManifest": "muestra-breve.local",
+    "cleanupScript": "supabase/RETIRAR_MUESTRA_BREVE.sql"
+  },
+  "availabilityRound": {
+    "clientDate": "2026-11-28",
+    "backendTests": 32,
+    "frontendTests": 78,
+    "browserChecks": 13,
+    "browserScope": "Isolated services; external traffic blocked; no real account writes",
+    "modules": [
+      "interests",
+      "resources",
+      "forum",
+      "projects",
+      "tutors",
+      "workshops",
+      "materials"
+    ],
+    "preserveSavedTopics": true,
+    "fullCatalogForCreationAndAccreditation": true,
+    "newEndpoint": "GET /api/recommendations/available-topics (authenticated)",
+    "sqlRequired": false
+  },
+  "administrationRound": {
+    "clientDate": "2026-11-28",
+    "backendTests": 171,
+    "frontendTests": 81,
+    "browserChecks": 14,
+    "deployedApiChecks": 5,
+    "frontendBuild": true,
+    "backendBuild": true,
+    "dockerServicesHealthy": 3,
+    "catalogAdminBootstrapped": true,
+    "academicValidatorGranted": false,
+    "passwordChanged": false,
+    "realCatalogWritesInTests": 0,
+    "realReviewDecisionsInTests": 0,
+    "remoteSchemaConfirmed": true,
+    "sqlRequired": null,
+    "privateBootstrapBackupIgnored": true,
+    "browserEvidence": "admin-counters-browser.json",
+    "postReadinessCorrectionTests": 3,
+    "remoteCatalogAdminPermissionVerified": true,
+    "remoteCatalogVersionAvailable": false,
+    "deployedApiEvidence": [
+      {
+        "path": "/api/health",
+        "status": 200,
+        "passed": true
+      },
+      {
+        "path": "/api/admin/context",
+        "status": 401,
+        "passed": true
+      },
+      {
+        "path": "/api/admin/catalog",
+        "status": 401,
+        "passed": true
+      },
+      {
+        "path": "/api/admin/overview",
+        "status": 401,
+        "passed": true
+      },
+      {
+        "path": "/api/admin/audit",
+        "status": 401,
+        "passed": true
+      }
+    ],
+    "sqlActivationConfirmedByUser": true,
+    "remoteVerification": "remote-administration-verification.json",
+    "remoteAcademicValidatorEnabled": false
+  },
+  "adminWorkspaceRound": {
+    "clientDate": "2026-11-29",
+    "frontendTests": 81,
+    "browserChecks": 16,
+    "frontendBuild": true,
+    "browserEvidence": "admin-workspace-browser.json",
+    "sqlRequired": false,
+    "accountChanges": false,
+    "separateAdminLayout": true,
+    "redirectCatalogAdminTo": "/admin",
+    "normalAccountsRetainStudentPortal": true,
+    "academicValidatorHasSeparateReviewNavigation": true,
+    "privateMetadataUsedForPermissions": false,
+    "realCatalogWritesInTests": 0,
+    "realReviewWritesInTests": 0,
+    "minimumViewportWidth": 320,
+    "dockerUpdated": true,
+    "deployedChecks": [
+      {
+        "path": "/admin",
+        "status": 200,
+        "passed": true
+      },
+      {
+        "path": "/admin/subjects",
+        "status": 200,
+        "passed": true
+      },
+      {
+        "path": "/dashboard",
+        "status": 200,
+        "passed": true
+      },
+      {
+        "path": "/api/health",
+        "status": 200,
+        "passed": true
+      },
+      {
+        "path": "/api/admin/context",
+        "status": 401,
+        "passed": true
+      },
+      {
+        "path": "/api/admin/catalog",
+        "status": 401,
+        "passed": true
+      }
+    ]
+  }
+}

@@ -1,3 +1,4 @@
+import {useInventoryRevision} from '../../hooks/useInventoryRevision';
 import TutorRecommendationPanel from './components/TutorRecommendationPanel';
 import type {TutorPriority,TutorModelMetadata} from '../../types/tutorRecommendations';
 import {useLatestRequest} from '../../hooks/useLatestRequest';
@@ -7,6 +8,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useModuleTab } from '../../hooks/useModuleTab';
 import { useAuth } from '../../context/AuthContext';
 import { profileService } from '../../services/profile.service';
+import {notesService} from '../../services/notes.service';
 import { tutoringService, type AvailableTutor } from '../../services/tutoring.service';
 import type { Subject, OfferedSubject } from '../../types/profile';
 import type { TutoringWorkshop } from '../../types/tutoring';
@@ -37,18 +39,9 @@ import AdaptiveQuizHub from '../learning/components/AdaptiveQuizHub';
 import ExploreMaterialsTab from './components/ExploreMaterialsTab';
 import type { TutoringSession } from '../../types/tutoring';
 
-// 6 Materias Críticas de Inicio en Informática (Foco Vertical)
-const CRITICAL_INFORMATICS_SUBJECTS = [
-  'Programación de Algoritmos',
-  'Programación Web',
-  'Modelamiento de Base de Datos',
-  'Consultas de Bases de Datos',
-  'Nivelación Matemática',
-  'Programación Orientada a Objetos',
-];
-
 export default function TutoringExplore() {
   const { user } = useAuth();
+  const inventoryRevision=useInventoryRevision();
   const [recommendationParams] = useSearchParams();
   const recommendedWorkshopId = recommendationParams.get('workshop');
   const [activeTab,setActiveTab]=useModuleTab(['tutors','workshops','my_classes','quizzes','materials'] as const,'tutors');
@@ -57,7 +50,9 @@ export default function TutoringExplore() {
   const [tutors, setTutors] = useState<AvailableTutor[]>([]);
   const [priority,setPriority]=useState<TutorPriority>('balanced');
   const [matchingModel,setMatchingModel]=useState<TutorModelMetadata|null>(null);
-  const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [availableTutorSubjects,setAvailableTutorSubjects]=useState<Subject[]>([]);
+  const [materialSubjects,setMaterialSubjects]=useState<Subject[]>([]);
+  const [materialsLoaded,setMaterialsLoaded]=useState(false);
   const [userOfferedSubjects, setUserOfferedSubjects] = useState<OfferedSubject[]>([]);
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState<string>(()=>(recommendationParams.get('search')||'').slice(0,120));
@@ -82,7 +77,11 @@ export default function TutoringExplore() {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
   // Talleres y Clases Grupales
-  const [workshops, setWorkshops] = useState<TutoringWorkshop[]>([]);
+  const [workshopInventory, setWorkshops] = useState<TutoringWorkshop[]>([]);
+  const availableWorkshops=React.useMemo(()=>workshopInventory.filter(w=>(w.status==='in_progress'||(w.status==='scheduled'&&Date.parse(w.scheduled_at)>Date.now()))&&(w.is_enrolled||Number(w.enrollments_count||0)<w.max_students)),[workshopInventory]);
+  const workshops=React.useMemo(()=>availableWorkshops.filter(w=>(selectedSubjectId==='all'||w.subject_id===selectedSubjectId)&&(!searchTerm.trim()||[w.title,w.description,w.tutor?.display_name].join(' ').toLocaleLowerCase().includes(searchTerm.trim().toLocaleLowerCase()))),[availableWorkshops,selectedSubjectId,searchTerm]);
+  const workshopSubjects=React.useMemo(()=>[...new Map(availableWorkshops.filter(w=>w.subject).map(w=>[w.subject_id,w.subject!] as const)).values()],[availableWorkshops]);
+  const browseSubjects=activeTab==='workshops'?workshopSubjects:activeTab==='materials'?materialSubjects:availableTutorSubjects;
   const [workshopsLoading, setWorkshopsLoading] = useState<boolean>(false);
   const [isCreateWorkshopModalOpen, setIsCreateWorkshopModalOpen] = useState<boolean>(false);
   const [workshopActionLoading, setWorkshopActionLoading] = useState<boolean>(false);
@@ -97,18 +96,31 @@ export default function TutoringExplore() {
   useEffect(() => {
     async function loadCatalog() {
       try {
-        const [subs, offered] = await Promise.all([
-          profileService.getSubjects(),
-          user ? profileService.getOfferedSubjects(user.id) : Promise.resolve([]),
-        ]);
-        setSubjects(subs);
+        const offered= user ? await profileService.getOfferedSubjects(user.id) : [];
         setUserOfferedSubjects(offered.filter(subject=>subject.is_verified===true));
       } catch (err) {
         console.error('[TutoringExplore] Error al cargar catálogo de materias:', err);
       }
     }
     loadCatalog();
-  }, [user]);
+  }, [user,inventoryRevision]);
+
+  useEffect(()=>{
+    let live=true;
+    notesService.getNotes().then(notes=>{
+      if(!live)return;
+      const byName=new Map<string,Subject>();
+      for(const note of notes.filter(n=>!n.isDraft&&n.subjectName))byName.set(note.subjectName,{id:note.subjectId||'material:'+note.subjectName,name:note.subjectName,category:null,created_at:note.createdAt});
+      setMaterialSubjects([...byName.values()]);
+      setMaterialsLoaded(true);
+    }).catch(()=>{if(live)setErrorMsg('No pudimos cargar las materias con materiales disponibles. Reintenta recargando esta sección.');});
+    return()=>{live=false;};
+  },[inventoryRevision]);
+  useEffect(()=>{setSelectedSubjectId('all');},[activeTab]);
+  const sourceLoaded=activeTab==='materials'?materialsLoaded:activeTab==='workshops'?!workshopsLoading:!loading;
+  useEffect(()=>{
+    if(sourceLoaded&&selectedSubjectId!=='all'&&!browseSubjects.some(s=>s.id===selectedSubjectId))setSelectedSubjectId('all');
+  },[sourceLoaded,selectedSubjectId,browseSubjects]);
 
   const beginTutorsRequest=useLatestRequest();
   const fetchTutors = React.useCallback(async () => {
@@ -125,6 +137,7 @@ export default function TutoringExplore() {
       });
       if(!isCurrent())return;
       setTutors(data.tutors);
+      setAvailableTutorSubjects(data.availableSubjects||[...new Map(data.tutors.flatMap(t=>t.offeredSubjects.filter(s=>s.is_verified&&s.subject).map(s=>[s.subject_id,s.subject!] as const))).values()]);
       setMatchingModel(data.model);
     } catch (err: any) {
       if(!isCurrent())return;
@@ -133,28 +146,16 @@ export default function TutoringExplore() {
     } finally {
       if(isCurrent())setLoading(false);
     }
-  }, [selectedSubjectId, searchTerm, onlyCertified, onlyInclusive, priority, beginTutorsRequest]);
+  }, [selectedSubjectId, searchTerm, onlyCertified, onlyInclusive, priority, beginTutorsRequest, inventoryRevision]);
 
   const beginWorkshopRequest=useLatestRequest();
   const fetchWorkshops = React.useCallback(async () => {
     const isCurrent=beginWorkshopRequest();
     setWorkshopsLoading(true);
     try {
-      const data = await tutoringService.getUpcomingWorkshops(selectedSubjectId);
+      const data = await tutoringService.getUpcomingWorkshops();
       if(!isCurrent())return;
-      if (searchTerm.trim()) {
-        const term = searchTerm.toLowerCase();
-        setWorkshops(
-          data.filter(
-            (w) =>
-              w.title.toLowerCase().includes(term) ||
-              (w.description && w.description.toLowerCase().includes(term)) ||
-              (w.tutor && getUserDisplayName(w.tutor).toLowerCase().includes(term))
-          )
-        );
-      } else {
-        setWorkshops(data);
-      }
+      setWorkshops(data);
     } catch (err: any) {
       if(!isCurrent())return;
       console.error('[TutoringExplore] Error al cargar talleres:', err);
@@ -162,7 +163,7 @@ export default function TutoringExplore() {
     } finally {
       if(isCurrent())setWorkshopsLoading(false);
     }
-  }, [selectedSubjectId, searchTerm, beginWorkshopRequest]);
+  }, [beginWorkshopRequest,inventoryRevision]);
 
   const liveWorkshops = React.useMemo(() => {
     return workshops.filter((w) => w.status === 'in_progress');
@@ -619,36 +620,12 @@ export default function TutoringExplore() {
                 className="ia-select"
                 aria-label="Filtrar por materia"
                 value={selectedSubjectId}
+                disabled={browseSubjects.length===0}
                 onChange={(e) => setSelectedSubjectId(e.target.value)}
                 style={{ width: '100%' }}
               >
-                <option value="all">Todas las materias ({subjects.length})</option>
-                <optgroup label="Ramos prioritarios">
-                  {subjects
-                    .filter((s) => s.is_pilot || [
-                      'Programación de Algoritmos',
-                      'Nivelación Matemática',
-                      'Modelamiento de Base de Datos',
-                      'Consultas de Bases de Datos',
-                      'Programación Web',
-                      'Desarrollo de Software de Escritorio',
-                      'Matemática Aplicada',
-                      'Programación de Base de Datos',
-                      'Arquitectura',
-                    ].includes(s.name))
-                    .map((sub) => (
-                      <option key={sub.id} value={sub.id}>
-                        {sub.name}
-                      </option>
-                    ))}
-                </optgroup>
-                <optgroup label="Catálogo general">
-                  {subjects.map((sub) => (
-                    <option key={`all-${sub.id}`} value={sub.id}>
-                      {sub.name}
-                    </option>
-                  ))}
-                </optgroup>
+                <option value="all">Todas las materias disponibles ({browseSubjects.length})</option>
+                {browseSubjects.map(sub=><option key={sub.id} value={sub.id}>{sub.name}</option>)}
               </select>
             </div>
 
@@ -657,7 +634,7 @@ export default function TutoringExplore() {
             </button>
           </form>
 
-          <details
+          {activeTab==='tutors'&&(availableTutorSubjects.length>0||onlyInclusive||onlyCertified)&&(<details
             className="ia-filter-disclosure"
             open={onlyCertified || onlyInclusive || priority !== 'balanced'}
           >
@@ -692,8 +669,8 @@ export default function TutoringExplore() {
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                 <span style={{ fontSize: '0.76rem', color: 'var(--ia-text-muted)', fontWeight: 600 }}>Ramos rápidos:</span>
-                {CRITICAL_INFORMATICS_SUBJECTS.map((subName) => {
-                  const matchedSub = subjects.find((s) => s.name.toLowerCase().includes(subName.toLowerCase()));
+                {browseSubjects.slice(0,6).map((matchedSub) => {
+                  const subName=matchedSub.name;
                   const isSelected = Boolean(matchedSub && selectedSubjectId === matchedSub.id);
 
                   return (
@@ -735,7 +712,7 @@ export default function TutoringExplore() {
                 />
               )}
             </div>
-          </details>
+          </details>)}
         </div>
       )}
 
@@ -1166,7 +1143,7 @@ export default function TutoringExplore() {
         <ExploreMaterialsTab
           searchTerm={searchTerm}
           selectedSubjectId={selectedSubjectId}
-          subjects={subjects}
+          subjects={materialSubjects}
           onDownload={(title) => {
             setSuccessMsg(`Descargando apunte "${title}". Documento disponible en tu dispositivo.`);
             setTimeout(() => setSuccessMsg(''), 5000);

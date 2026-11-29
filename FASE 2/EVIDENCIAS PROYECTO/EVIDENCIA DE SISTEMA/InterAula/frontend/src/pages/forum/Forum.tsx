@@ -1,4 +1,6 @@
+import {useInventoryRevision} from '../../hooks/useInventoryRevision';
 import {useLatestRequest} from '../../hooks/useLatestRequest';
+import {availableValues,availableSelection} from '../../utils/availableOptions';
 import ReportLink from '../../components/common/ReportLink';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useSearchParams, useLocation } from 'react-router-dom';
@@ -42,6 +44,7 @@ const POST_TYPE_LABELS: Record<ForumPostType, { label: string; badgeClass: strin
 
 export default function Forum() {
   const { user } = useAuth();
+  const inventoryRevision=useInventoryRevision();
   const [recommendationParams] = useSearchParams();
   const recommendedPostId = recommendationParams.get('post');
   const navigationLocation=useLocation();
@@ -101,13 +104,7 @@ export default function Forum() {
     setLoading(true);
     setErrorMsg('');
     try {
-      const data = await forumService.getPosts({
-        category: selectedCategory,
-        search: searchTerm,
-        post_type: selectedPostType,
-        status: selectedStatus,
-        sort: sortBy,
-      });
+      const data = await forumService.getPosts();
       if(!isCurrent())return;
       setQuestions(data);
     } catch (err) {
@@ -117,7 +114,7 @@ export default function Forum() {
     } finally {
       if(isCurrent())setLoading(false);
     }
-  }, [selectedCategory, searchTerm, selectedPostType, selectedStatus, sortBy, beginPostsRequest]);
+  }, [beginPostsRequest, inventoryRevision]);
 
   useEffect(() => {
     loadPosts();
@@ -372,7 +369,20 @@ export default function Forum() {
     }
   };
 
-  const visibleQuestions = questions.slice(0, visibleCount);
+  const availableCategories=availableValues(questions,q=>q.category);
+  const availableTypes=availableValues(questions,q=>q.postType||'pregunta');
+  const availableStatuses=availableValues(questions,q=>q.isSolved?'solved':'open');
+  const activeCategory=availableSelection(selectedCategory,availableCategories,'Todas');
+  const activeType=availableSelection(selectedPostType,availableTypes);
+  const activeStatus=availableSelection(selectedStatus,availableStatuses);
+  const filteredQuestions=questions.filter(q=>{
+    if(activeCategory!=='Todas'&&q.category!==activeCategory)return false;
+    if(activeType!=='all'&&(q.postType||'pregunta')!==activeType)return false;
+    if(activeStatus!=='all'&&(q.isSolved?'solved':'open')!==activeStatus)return false;
+    const query=searchTerm.trim().toLocaleLowerCase();
+    return !query||[q.title,q.description,q.author,...(q.tags||[])].join(' ').toLocaleLowerCase().includes(query);
+  }).sort((a,b)=>sortBy==='popular'?b.votesCount-a.votesCount:Date.parse((sortBy==='activity'?b.updatedAt:b.createdAt)||'')-Date.parse((sortBy==='activity'?a.updatedAt:a.createdAt)||''));
+  const visibleQuestions = filteredQuestions.slice(0, visibleCount);
 
   return (
     <div>
@@ -933,10 +943,10 @@ export default function Forum() {
                 aria-label="Filtrar por categoría"
                 className="ia-select"
                 style={{ flex: '0 1 190px', minWidth: '155px' }}
-                value={selectedCategory}
+                value={activeCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
               >
-                {CATEGORIES.map((cat) => (
+                {['Todas',...availableCategories].map((cat) => (
                   <option key={cat} value={cat}>
                     {cat === 'Todas' ? 'Todas las categorías' : cat}
                   </option>
@@ -970,25 +980,22 @@ export default function Forum() {
                 <select
                   aria-label="Filtrar por tipo de publicación"
                   className="ia-select"
-                  value={selectedPostType}
+                  value={activeType}
                   onChange={(e) => setSelectedPostType(e.target.value)}
                 >
                   <option value="all">Todos los tipos</option>
-                  <option value="pregunta">Preguntas</option>
-                  <option value="duda">Dudas puntuales</option>
-                  <option value="discusion">Debates</option>
-                  <option value="recurso">Recursos / Aportes</option>
+                  {availableTypes.map(type=><option key={type} value={type}>{POST_TYPE_LABELS[type as ForumPostType]?.label||type}</option>)}
                 </select>
 
                 <select
                   aria-label="Filtrar por estado"
                   className="ia-select"
-                  value={selectedStatus}
+                  value={activeStatus}
                   onChange={(e) => setSelectedStatus(e.target.value as 'all' | 'open' | 'solved')}
                 >
                   <option value="all">Estado: Todas</option>
-                  <option value="open">Abiertas</option>
-                  <option value="solved">Resueltas</option>
+                  {availableStatuses.includes('open')&&<option value="open">Abiertas</option>}
+                  {availableStatuses.includes('solved')&&<option value="solved">Resueltas</option>}
                 </select>
               </div>
             </details>
@@ -1141,14 +1148,14 @@ export default function Forum() {
                     );
                   })}
 
-                  {questions.length > visibleCount && (
+                  {filteredQuestions.length > visibleCount && (
                     <div style={{ textAlign: 'center', marginTop: '8px' }}>
                       <button
                         type="button"
                         className="ia-btn-secondary"
                         onClick={() => setVisibleCount((prev) => prev + BUSINESS_RULES.FORUM.PAGE_SIZE)}
                       >
-                        Cargar más publicaciones ({questions.length - visibleCount} restantes)
+                        Cargar más publicaciones ({filteredQuestions.length - visibleCount} restantes)
                       </button>
                     </div>
                   )}

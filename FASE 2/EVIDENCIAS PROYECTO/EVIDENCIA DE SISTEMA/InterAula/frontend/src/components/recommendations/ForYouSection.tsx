@@ -1,13 +1,14 @@
+import {useInventoryRevision} from '../../hooks/useInventoryRevision';
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { recommendationsService } from '../../services/recommendations.service';
 import { ApiError } from '../../lib/apiClient';
 import { RECOMMENDATION_KIND_LABELS, type RecommendationFeed, type RecommendationItem, type RecommendationKind } from '../../types/recommendations';
 import '../../styles/recommendations.css';
-import InterestDemoPanel from './InterestDemoPanel';
 
 export default function ForYouSection({compact=false}:{compact?:boolean}) {
   const {hash}=useLocation();
+  const inventoryRevision=useInventoryRevision();
   const [data,setData]=useState<RecommendationFeed|null>(null);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState('');
@@ -27,7 +28,7 @@ export default function ForYouSection({compact=false}:{compact?:boolean}) {
   },[hash]);
   useEffect(()=>{
     let live=true;
-    recommendationsService.getFeed().then(feed=>{if(live){setData(feed);setNotReady(false);}})
+    recommendationsService.getFeed().then(feed=>{if(live){setData(feed);setNotReady(false);setError('');}})
       .catch(cause=>{if(live){
         const setupPending=cause instanceof ApiError&&cause.details?.code==='RECOMMENDATIONS_NOT_READY';
         setNotReady(setupPending);
@@ -36,7 +37,7 @@ export default function ForYouSection({compact=false}:{compact?:boolean}) {
       }})
       .finally(()=>{if(live)setLoading(false);});
     return()=>{live=false;};
-  },[reload]);
+  },[reload,inventoryRevision]);
   async function dismiss(item:RecommendationItem) {
     if(busy||loading)return;setBusy(true);setActionError('');
     try {
@@ -55,8 +56,11 @@ export default function ForYouSection({compact=false}:{compact?:boolean}) {
     } catch {setActionError('No se pudieron restaurar las sugerencias. Intenta nuevamente.');}
     finally {setBusy(false);}
   }
-  const items=data?.items.filter(item=>kind==='all'||item.kind===kind)||[];
+  const availableKinds=(Object.keys(RECOMMENDATION_KIND_LABELS) as RecommendationKind[]).filter(value=>data?.items.some(item=>item.kind===value));
+  const activeKind=kind==='all'||availableKinds.includes(kind)?kind:'all';
+  const items=data?.items.filter(item=>activeKind==='all'||item.kind===activeKind)||[];
   const visibleItems=compact&&!showAll?items.slice(0,3):items;
+  const restrictedScope=!!data?.community&&data.community.preferences.scope!=='all';
   return <section id="for-you-feed" className="ia-for-you" tabIndex={-1} aria-labelledby="for-you-title" aria-busy={loading}>
     <header className="ia-reco-heading"><div><p className="ia-reco-eyebrow">Descubre tu próxima oportunidad</p><h2 id="for-you-title">Para ti</h2>
       <p>{data?.mode==='personalized'?'Contenidos y personas relacionados con lo que te interesa aprender y compartir.'
@@ -71,9 +75,9 @@ export default function ForYouSection({compact=false}:{compact?:boolean}) {
     {loading&&<p role="status">Buscando sugerencias…</p>}
     {data&&!error&&<>
       <div className="ia-reco-toolbar">
-        <label>Mostrar <select value={kind} onChange={event=>setKind(event.target.value as RecommendationKind|'all')}>
-          <option value="all">Todas las sugerencias</option>{(Object.entries(RECOMMENDATION_KIND_LABELS) as [RecommendationKind,string][]).map(([value,label])=><option key={value} value={value}>{label}</option>)}
-        </select></label>
+        {availableKinds.length>1&&<label>Mostrar <select value={activeKind} disabled={loading} onChange={event=>{setKind(event.target.value as RecommendationKind|'all');setShowAll(false);}}>
+          <option value="all">Todas las sugerencias</option>{availableKinds.map(value=><option key={value} value={value}>{RECOMMENDATION_KIND_LABELS[value]}</option>)}
+        </select></label>}
         <span className="ia-community-summary">
           {data.community?.preferences.scope==='campus'?'En tu sede':data.community?.preferences.scope==='institution'?'En tu institución':data.community?.preferences.scope==='nearby'?'Sedes cercanas':'Toda la comunidad'} · <Link to="/community">Ajustar alcance</Link>
         </span>
@@ -89,22 +93,19 @@ export default function ForYouSection({compact=false}:{compact?:boolean}) {
         <div className="ia-reco-card-footer"><Link to={item.href}>{item.kind==='person'?'Ver perfil':'Ver detalle'}</Link>
           <button type="button" className="ia-reco-text-button" disabled={busy||loading} onClick={()=>dismiss(item)} aria-label={`No me interesa: ${item.title}`}>No me interesa</button></div>
       </article>)}</div>
-      {compact&&items.length>3&&<button type="button" className="ia-btn-secondary ia-reco-more" onClick={()=>setShowAll(value=>!value)} aria-expanded={showAll}>{showAll?'Mostrar menos':'Ver todas las sugerencias ('+items.length+')'}</button>}
-      {compact ? (
-        <details className="ia-guided-disclosure ia-reco-advanced-disclosure">
-          <summary>Cómo personalizamos estas sugerencias y simulador de afinidad</summary>
-          {data.matching&&<p className="ia-reco-matching" role="status">{data.matching.description}</p>}
-          <InterestDemoPanel/>
-        </details>
-      ) : (
-        <>
-          {data.matching&&<p className="ia-reco-matching" role="status">{data.matching.description}</p>}
-          <InterestDemoPanel/>
-        </>
-      )}
-      {!loading&&items.length===0&&<div className="ia-reco-empty"><h3>{kind==='all'?'Todavía no hay coincidencias disponibles':'No hay sugerencias de este tipo'}</h3>
-        <p>Prueba otros temas, amplía tu comunidad o restaura sugerencias ocultas.</p><Link to="/community" className="ia-btn-secondary">Ampliar mi comunidad</Link>
-        <Link to="/profile?tab=interests" className="ia-btn-secondary">Revisar mis intereses</Link></div>}
+      {compact&&items.length>3&&<button type="button" className="ia-btn-secondary ia-reco-more" onClick={()=>setShowAll(value=>!value)} aria-expanded={showAll}>{showAll?'Mostrar menos':'Ver '+(items.length-visibleItems.length)+' sugerencias más'}</button>}
+      {data.matching&&<p className="ia-reco-matching" role="status">{data.matching.description}</p>}
+      {!loading&&items.length===0&&<div className="ia-reco-empty">
+        <h3>{data.mode==='personalized'?'Todavía no encontramos coincidencias con tus temas':'Todavía no hay novedades disponibles'}</h3>
+        <p>{data.mode==='personalized'?'Tus intereses siguen guardados. Aquí aparecerán publicaciones y personas relacionadas cuando estén disponibles; tus propias publicaciones no se incluyen.'
+          :'Puedes explorar los módulos y volver cuando haya publicaciones disponibles en la comunidad.'}</p>
+        <div className="ia-interest-actions">
+            <Link to="/resources" className="ia-btn-secondary">Explorar materiales</Link>
+            <Link to="/tutoring?tab=tutors" className="ia-btn-secondary">Buscar un tutor</Link>
+            <Link to="/projects" className="ia-btn-secondary">Explorar proyectos</Link>
+            {restrictedScope&&<Link to="/community" className="ia-btn-secondary">Ampliar mi comunidad</Link>}
+        </div>
+      </div>}
     </>}
   </section>;
 }

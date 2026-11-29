@@ -1,0 +1,203 @@
+{
+  "checkedAt": "2026-11-29T00:30:00.129Z",
+  "passed": true,
+  "checks": [
+    {
+      "url": "/api/health",
+      "method": "GET",
+      "expected": 200,
+      "status": 200,
+      "passed": true,
+      "elapsedMs": 91,
+      "stackExposed": false
+    },
+    {
+      "url": "/api/notes",
+      "method": "GET",
+      "expected": 200,
+      "status": 200,
+      "passed": true,
+      "elapsedMs": 1109,
+      "stackExposed": false
+    },
+    {
+      "url": "/api/projects",
+      "method": "GET",
+      "expected": 200,
+      "status": 200,
+      "passed": true,
+      "elapsedMs": 1088,
+      "stackExposed": false
+    },
+    {
+      "url": "/api/forum/posts",
+      "method": "GET",
+      "expected": 200,
+      "status": 200,
+      "passed": true,
+      "elapsedMs": 505,
+      "stackExposed": false
+    },
+    {
+      "url": "/api/profiles/catalog/subjects",
+      "method": "GET",
+      "expected": 200,
+      "status": 200,
+      "passed": true,
+      "elapsedMs": 525,
+      "stackExposed": false
+    },
+    {
+      "url": "/api/notes/not-a-uuid",
+      "method": "GET",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "elapsedMs": 4,
+      "stackExposed": false
+    },
+    {
+      "url": "/api/projects/not-a-uuid",
+      "method": "GET",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "elapsedMs": 5,
+      "stackExposed": false
+    },
+    {
+      "url": "/api/profiles/not-a-uuid",
+      "method": "GET",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "elapsedMs": 3,
+      "stackExposed": false
+    },
+    {
+      "url": "/api/forum/posts/not-a-uuid",
+      "method": "GET",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "elapsedMs": 4,
+      "stackExposed": false
+    },
+    {
+      "url": "/api/notes?search[bad]=value",
+      "method": "GET",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "elapsedMs": 3,
+      "stackExposed": false
+    },
+    {
+      "url": "/api/notes?search=a&search=b",
+      "method": "GET",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "elapsedMs": 3,
+      "stackExposed": false
+    },
+    {
+      "url": "/api/projects?search[bad]=value",
+      "method": "GET",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "elapsedMs": 2,
+      "stackExposed": false
+    },
+    {
+      "url": "/api/forum/posts?search[bad]=value",
+      "method": "GET",
+      "expected": 400,
+      "status": 400,
+      "passed": true,
+      "elapsedMs": 3,
+      "stackExposed": false
+    },
+    {
+      "url": "/api/notes/00000000-0000-4000-8000-000000099999",
+      "method": "GET",
+      "expected": 404,
+      "status": 404,
+      "passed": true,
+      "elapsedMs": 268,
+      "stackExposed": false
+    },
+    {
+      "url": "/api/projects/00000000-0000-4000-8000-000000099999",
+      "method": "GET",
+      "expected": 404,
+      "status": 404,
+      "passed": true,
+      "elapsedMs": 278,
+      "stackExposed": false
+    },
+    {
+      "url": "/api/messages/conversations",
+      "method": "GET",
+      "expected": 401,
+      "status": 401,
+      "passed": true,
+      "elapsedMs": 2,
+      "stackExposed": false
+    },
+    {
+      "url": "/api/verification/attempts",
+      "method": "POST",
+      "expected": 401,
+      "status": 401,
+      "passed": true,
+      "elapsedMs": 14,
+      "stackExposed": false
+    },
+    {
+      "url": "/api/learning-space/overview",
+      "method": "GET",
+      "expected": 401,
+      "status": 401,
+      "passed": true,
+      "elapsedMs": 2,
+      "stackExposed": false
+    },
+    {
+      "url": "/api/moderation/me",
+      "method": "GET",
+      "expected": 401,
+      "status": 401,
+      "passed": true,
+      "elapsedMs": 1,
+      "stackExposed": false
+    },
+    {
+      "url": "/api/recommendations/feed",
+      "method": "GET",
+      "expected": 401,
+      "status": 401,
+      "passed": true,
+      "elapsedMs": 2,
+      "stackExposed": false
+    },
+    {
+      "url": "/api/ai/orientation-chat",
+      "method": "POST",
+      "expected": 401,
+      "status": 401,
+      "passed": true,
+      "elapsedMs": 3,
+      "stackExposed": false
+    },
+    {
+      "url": "/api/health",
+      "case": "untrusted-origin",
+      "expected": 403,
+      "status": 403,
+      "passed": true
+    }
+  ],
+  "scope": "API real local; lecturas y peticiones no autenticadas, sin escribir registros."
+}

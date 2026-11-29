@@ -8,5 +8,5 @@ export const recommendationPreferencesSchema = z.object({
 }).strict();
 export const recommendationFeedQuery = z.object({limit:z.coerce.number().int().min(1).max(30).default(9)}).strict();
 export const recommendationItemSchema = z.object({
-  kind:z.enum(['note','post','project','workshop','person']),id:z.string().uuid(),
+  kind:z.enum(['note','post','project','workshop','person']),id:z.string().guid(),
 }).strict();

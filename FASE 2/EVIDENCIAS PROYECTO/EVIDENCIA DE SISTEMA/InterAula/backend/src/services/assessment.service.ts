@@ -7,11 +7,11 @@ import {HttpError} from '../lib/httpError.js';
 import {result,existing} from './remote/database.js';
 import type {AuthenticatedUser} from '../types/index.js';
 
-export const startAssessmentSchema=z.object({subject_id:z.string().uuid().optional(),catalog_subject_id:z.string().min(1).max(200).optional(),time_mode:z.enum(['standard','extended']).default('standard')}).strict()
+export const startAssessmentSchema=z.object({subject_id:z.string().guid().optional(),catalog_subject_id:z.string().min(1).max(200).optional(),time_mode:z.enum(['standard','extended']).default('standard')}).strict()
   .refine(value=>!!value.subject_id!==!!value.catalog_subject_id,'Selecciona exactamente una asignatura.');
-export const answerAssessmentSchema=z.object({question_id:z.string().uuid(),answer:z.string().trim().max(1500),timed_out:z.boolean().optional()}).strict();
-export const integrityEventSchema=z.object({event_id:z.string().uuid(),type:z.enum(['fullscreen_exit','visibility_hidden','window_blur','copy_attempt','paste_attempt','abandon'])}).strict();
-export const grantAssessmentSchema=z.object({attempt_id:z.string().uuid()}).strict();
+export const answerAssessmentSchema=z.object({question_id:z.string().guid(),answer:z.string().trim().max(1500),timed_out:z.boolean().optional()}).strict();
+export const integrityEventSchema=z.object({event_id:z.string().guid(),type:z.enum(['fullscreen_exit','visibility_hidden','window_blur','copy_attempt','paste_attempt','abandon'])}).strict();
+export const grantAssessmentSchema=z.object({attempt_id:z.string().guid()}).strict();
 const normalize=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
 const questionSeconds=(question:ChallengeQuestionDTO,mode:string,policyVersion=3)=>(question.type==='redaction'?(policyVersion>=3?40:90):(policyVersion>=3?20:45))*(mode==='extended'?2:1);
 const incidentCount=(attempt:any)=>typeof attempt.integrity_count==='number'?attempt.integrity_count:(attempt.integrity_events||[]).filter((e:any)=>e.counted).length;

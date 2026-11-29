@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react';
 import {verificationService} from '../../../services/verification.service';
 import type {InclusiveTutorAccreditation,InclusiveVerificationChecks} from '../../../types/tutoring';
 import {ShieldCheckIcon} from '../../../components/common/Icons';
+import {useInventoryRevision} from '../../../hooks/useInventoryRevision';
 
 const EMPTY_CHECKS:InclusiveVerificationChecks={identity_matches:false,issuer_verified:false,training_relevant:false,practical_passed:false};
 const CHECK_LABELS:Record<keyof InclusiveVerificationChecks,string>={
@@ -35,7 +36,7 @@ function Review({item,onUpdated}:{item:InclusiveTutorAccreditation;onUpdated:(it
   <p><strong>{item.training_name}</strong> · {item.issuer_name||'Emisor pendiente'}</p>
   <p>Código: {item.credential_code||'Sin respaldo verificable'} · Finalización: {item.completed_on||'Sin fecha'}</p>
   <EvidenceLinks item={item}/>
-  <details><summary>Leer caso práctico</summary><p className="ia-inclusive-case">{item.evidence_notes}</p></details>
+  <div><h4>Caso práctico</h4><p className="ia-inclusive-case">{item.evidence_notes}</p></div>
   {item.status!=='approved'&&<fieldset disabled={busy||item.proof_version!==2}><legend>Comprobaciones del revisor</legend>
    {(Object.keys(CHECK_LABELS) as (keyof InclusiveVerificationChecks)[]).map(key=><label key={key}><input type="checkbox" checked={checks[key]} onChange={e=>setChecks({...checks,[key]:e.target.checked})}/>{CHECK_LABELS[key]}</label>)}
   </fieldset>}
@@ -50,21 +51,20 @@ function Review({item,onUpdated}:{item:InclusiveTutorAccreditation;onUpdated:(it
 }
 
 export default function InclusiveAccreditationSection({userId}:{userId:string}) {
- const [mine,setMine]=useState<InclusiveTutorAccreditation|null>(null),[reviews,setReviews]=useState<InclusiveTutorAccreditation[]>([]);
+ const [mine,setMine]=useState<InclusiveTutorAccreditation|null>(null);
  const [status,setStatus]=useState<{schemaReady:boolean;hasReviewer:boolean}|null>(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
  const [editing,setEditing]=useState(false),[file,setFile]=useState<File|null>(null);
  const [form,setForm]=useState({training_name:'',issuer_name:'',completed_on:'',credential_code:'',verification_url:'',evidence_notes:''});
  const [uploaded,setUploaded]=useState<{document_path:string;document_filename:string;document_size_bytes:number}|null>(null);
  async function refresh(){
-  const [availability,own,validator]=await Promise.all([verificationService.inclusiveStatus(),verificationService.getMyInclusiveAccreditation(),verificationService.isCurrentAcademicValidator()]);
+  const [availability,own]=await Promise.all([verificationService.inclusiveStatus(),verificationService.getMyInclusiveAccreditation()]);
   setStatus(availability);setMine(own);
-  setReviews(validator?await verificationService.getInclusiveAccreditationsForValidator():[]);
  }
  useEffect(()=>{
-  let live=true;setLoading(true);setError('');setMine(null);setReviews([]);setStatus(null);setMessage('');setEditing(false);setFile(null);setUploaded(null);
+  let live=true;setLoading(true);setError('');setMine(null);setStatus(null);setMessage('');setEditing(false);setFile(null);setUploaded(null);
   setForm({training_name:'',issuer_name:'',completed_on:'',credential_code:'',verification_url:'',evidence_notes:''});
-  Promise.all([verificationService.inclusiveStatus(),verificationService.getMyInclusiveAccreditation(),verificationService.isCurrentAcademicValidator()])
-   .then(async([availability,own,validator])=>{const list=validator?await verificationService.getInclusiveAccreditationsForValidator():[];if(live){setStatus(availability);setMine(own);setReviews(list);}})
+  Promise.all([verificationService.inclusiveStatus(),verificationService.getMyInclusiveAccreditation()])
+   .then(([availability,own])=>{if(live){setStatus(availability);setMine(own);}})
    .catch(()=>{if(live)setError('No pudimos cargar la acreditación. Reintenta.');}).finally(()=>{if(live)setLoading(false);});
   return()=>{live=false;};
  },[userId]);
@@ -114,9 +114,24 @@ export default function InclusiveAccreditationSection({userId}:{userId:string}) 
     <button type="submit" className="ia-btn-primary" disabled={busy||!status?.schemaReady}>{busy?'Guardando evidencia…':'Enviar para revisión independiente'}</button>
    </form>}
    <button type="button" className="ia-btn-secondary" disabled={busy} onClick={async()=>{setError('');try{await refresh();}catch{setError('No pudimos actualizar el estado.');}}}>Actualizar estado</button>
-   {reviews.filter(item=>item.tutor_id!==userId).length>0&&<details className="ia-inclusive-review-queue"><summary>Panel de revisión independiente ({reviews.filter(item=>item.tutor_id!==userId).length})</summary>
-    {reviews.filter(item=>item.tutor_id!==userId).map(item=><Review key={item.id+item.updated_at} item={item} onUpdated={updated=>setReviews(previous=>previous.map(row=>row.id===updated.id?updated:row))}/>)}
-   </details>}
   </>}
+ </section>;
+}
+
+export function InclusiveReviewQueue({userId}: {userId: string}) {
+ const revision=useInventoryRevision();
+ const [items,setItems]=useState<InclusiveTutorAccreditation[]>([]),[error,setError]=useState(''),[loading,setLoading]=useState(true),[reload,setReload]=useState(0),[filter,setFilter]=useState('pending');
+ useEffect(()=>{
+  let active=true;setLoading(true);setError('');
+  verificationService.getInclusiveAccreditationsForValidator().then(rows=>{if(active)setItems(rows.filter(item=>item.tutor_id!==userId));}).catch(cause=>{if(active)setError(cause instanceof Error?cause.message:'No pudimos cargar las solicitudes.');}).finally(()=>{if(active)setLoading(false);});
+  return()=>{active=false;};
+ },[userId,revision,reload]);
+ const visible=items.filter(item=>filter==='all'||item.status===filter);
+ return <section className="ia-card ia-admin-section ia-inclusive-accreditation"><h2>Revisión de formación inclusiva</h2><p>Comprueba el certificado con su emisor y evalúa el caso práctico antes de emitir un dictamen.</p>
+  <label>Mostrar solicitudes<select className="ia-input" value={filter} onChange={event=>setFilter(event.target.value)}><option value="pending">Pendientes</option><option value="approved">Aprobadas</option><option value="all">Todos los estados</option></select></label>
+  {loading&&<p role="status">Actualizando solicitudes…</p>}{error&&<p role="alert">{error} <button type="button" onClick={()=>setReload(value=>value+1)}>Reintentar</button></p>}
+  {!loading&&!error&&<p>{visible.length} solicitudes visibles. Tus propias solicitudes se revisan por otra persona.</p>}
+  {visible.map(item=><Review key={item.id+item.updated_at} item={item} onUpdated={updated=>setItems(previous=>previous.map(row=>row.id===updated.id?updated:row))}/>)}
+  {!loading&&!error&&!visible.length&&<p>No hay solicitudes en este estado para revisar.</p>}
  </section>;
 }

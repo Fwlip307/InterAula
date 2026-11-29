@@ -4,7 +4,7 @@ import {HttpError} from '../lib/httpError.js';
 
 const count=z.coerce.number().int().min(0);
 const score=z.coerce.number().min(1).max(10).nullable();
-const schema=z.object({profile_id:z.string().uuid(),valid_sessions:count,legacy_sessions:count,recent_reviews:count,recent_reviewers:count,
+const schema=z.object({profile_id:z.string().guid(),valid_sessions:count,legacy_sessions:count,recent_reviews:count,recent_reviewers:count,
  communication_average:score,knowledge_average:score,punctuality_average:score,communication_adjusted:score,knowledge_adjusted:score,punctuality_adjusted:score,
  communication_highlight:z.boolean(),knowledge_highlight:z.boolean(),punctuality_highlight:z.boolean()}).strict();
 const isMissing=(code:unknown)=>['PGRST205','PGRST202','42P01','42883','42703','PGRST204'].includes(String(code));

@@ -19,6 +19,8 @@ __pycache__/
 .venv/
 ml/wheels/*
 !ml/wheels/.gitkeep
+backend/npm-cache/*
+!backend/npm-cache/.gitkeep
 dist
 dist-ssr
 *.local

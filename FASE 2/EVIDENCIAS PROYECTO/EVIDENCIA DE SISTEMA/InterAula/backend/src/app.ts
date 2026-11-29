@@ -5,6 +5,7 @@ import { env } from './config/env.js';
 import apiRouter from './routes/index.js';
 import { errorHandler } from './middlewares/error.middleware.js';
 import { HttpError } from './lib/httpError.js';
+import { validateQueryShape } from './middlewares/validate.middleware.js';
 
 export const app = express();
 
@@ -55,7 +56,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 // 6. Enrutamiento principal de la API
-app.use('/api', apiRouter);
+app.use('/api', validateQueryShape, apiRouter);
 
 // 7. Manejo de rutas inexistentes (404)
 app.use((_req, res) => {

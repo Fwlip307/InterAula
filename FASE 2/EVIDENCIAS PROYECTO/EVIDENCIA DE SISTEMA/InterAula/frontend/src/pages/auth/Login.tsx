@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
+import { authRedirectTarget } from '../../utils/authRedirect';
 
 // Iconos para alternar visibilidad de contraseña
 const EyeIcon = () => (
@@ -48,7 +49,7 @@ import interaulaLogo from '../../assets/branding/interaula-logo.png';
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
-  const routeState = location.state as { from?: string; message?: string } | null;
+  const routeState = location.state as { from?: unknown; message?: string } | null;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -59,45 +60,59 @@ export default function Login() {
 
   const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (loading || googleLoading) return;
     setErrorMsg('');
     setLoading(true);
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
 
-    setLoading(false);
+      setLoading(false);
 
-    if (error) {
-      if (error.message.includes('Email not confirmed') || error.message.includes('confirm')) {
-        setErrorMsg('Debes confirmar tu correo electrónico antes de iniciar sesión. Por favor, revisa tu bandeja de entrada o spam.');
-      } else if (error.message.includes('Invalid login credentials')) {
-        setErrorMsg('Correo o contraseña incorrectos.');
-      } else {
-        setErrorMsg(error.message || 'Error al iniciar sesión. Inténtalo de nuevo.');
+      if (error) {
+        if (error.message.includes('Email not confirmed') || error.message.includes('confirm')) {
+          setErrorMsg('Debes confirmar tu correo electrónico antes de iniciar sesión. Por favor, revisa tu bandeja de entrada o spam.');
+        } else if (error.message.includes('Invalid login credentials')) {
+          setErrorMsg('Correo o contraseña incorrectos.');
+        } else {
+          setErrorMsg(error.message || 'Error al iniciar sesión. Inténtalo de nuevo.');
+        }
+        return;
       }
-      return;
-    }
 
-    // Redirige al dashboard o a la ruta previa solicitada
-    navigate(routeState?.from ?? '/dashboard', { replace: true });
+      // Redirige al dashboard o a la ruta previa solicitada
+      navigate(authRedirectTarget(routeState?.from), { replace: true });
+    } catch {
+      setErrorMsg('No pudimos conectar para iniciar sesión. Revisa tu conexión y vuelve a intentarlo.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   // Autenticación con Google OAuth
   const handleGoogleLogin = async () => {
+    if (loading || googleLoading) return;
     setErrorMsg('');
     setGoogleLoading(true);
 
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
+    try {
+      const target = authRedirectTarget(routeState?.from);
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(target)}`,
+        },
+      });
 
-    if (error) {
-      setErrorMsg(error.message || 'Ocurrió un error al intentar conectar con Google.');
+      if (error) {
+        setErrorMsg(error.message || 'Ocurrió un error al intentar conectar con Google.');
+        setGoogleLoading(false);
+      }
+    } catch {
+      setErrorMsg('No pudimos conectar con Google. Puedes reintentar o entrar con tu correo.');
       setGoogleLoading(false);
     }
   };
@@ -186,7 +201,7 @@ export default function Login() {
             </Link>
           </div>
 
-          {errorMsg && <div className="auth-error-alert">{errorMsg}</div>}
+          {errorMsg && <div className="auth-error-alert" role="alert">{errorMsg}</div>}
 
           <button
             type="submit"

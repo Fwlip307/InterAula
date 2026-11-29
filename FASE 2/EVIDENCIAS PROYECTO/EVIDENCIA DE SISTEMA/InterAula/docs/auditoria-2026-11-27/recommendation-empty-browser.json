@@ -1,0 +1,43 @@
+{
+  "clientDate": "2026-11-28",
+  "passed": true,
+  "checks": [
+    {
+      "name": "All-community empty state does not ask to widen the existing scope",
+      "passed": true
+    },
+    {
+      "name": "No empty type selector is shown for an empty feed",
+      "passed": true
+    },
+    {
+      "name": "Empty compact feed provides direct module navigation",
+      "passed": true
+    },
+    {
+      "name": "Empty feed fits at 320 pixels",
+      "passed": true
+    },
+    {
+      "name": "Restricted campus feed offers widening the community",
+      "passed": true
+    },
+    {
+      "name": "A single type needs no redundant selector",
+      "passed": true
+    },
+    {
+      "name": "Type selector lists only available notes and forum items",
+      "passed": true
+    },
+    {
+      "name": "Available type selection filters the results",
+      "passed": true
+    },
+    {
+      "name": "Hiding the last selected type automatically shows remaining suggestions",
+      "passed": true
+    }
+  ],
+  "scope": "Isolated services; no real account reads or writes."
+}

@@ -10,6 +10,7 @@ export const API_ENDPOINTS = {
     DEMO: '/recommendations/demo',
     COMMUNITY: '/recommendations/community',
     TOPICS: '/recommendations/topics',
+    AVAILABLE_TOPICS: '/recommendations/available-topics',
     PREFERENCES: '/recommendations/preferences',
     FEED: '/recommendations/feed',
     DISMISSALS: '/recommendations/dismissals',

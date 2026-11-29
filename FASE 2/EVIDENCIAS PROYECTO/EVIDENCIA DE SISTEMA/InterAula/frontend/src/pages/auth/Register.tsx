@@ -86,6 +86,7 @@ export default function Register() {
 
   const handleRegister = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (loading || googleLoading) return;
     setErrorMsg('');
     setSuccessMsg('');
 
@@ -107,52 +108,64 @@ export default function Register() {
 
     setLoading(true);
 
-    const { data, error } = await supabase.auth.signUp({
-      email: email.trim(),
-      password,
-      options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
 
-    setLoading(false);
+      setLoading(false);
 
-    if (error) {
-      setErrorMsg(error.message || 'Ocurrió un error al intentar crear la cuenta.');
-      return;
+      if (error) {
+        setErrorMsg(error.message || 'Ocurrió un error al intentar crear la cuenta.');
+        return;
+      }
+
+      // Detección de usuario existente cuando Supabase tiene habilitada confirmación de correo
+      if (data?.user?.identities && data.user.identities.length === 0) {
+        setErrorMsg('Este correo ya se encuentra registrado en InterAula. Por favor, inicia sesión.');
+        return;
+      }
+
+      setEmail('');
+      setPassword('');
+      setConfirmPassword('');
+      setAcceptTerms(false);
+
+      setSuccessMsg(
+        '¡Registro exitoso! Te hemos enviado un enlace de confirmación a tu correo electrónico. Por favor revisa tu bandeja de entrada o spam para activar tu cuenta.'
+      );
+    } catch {
+      setErrorMsg('No pudimos conectar para crear tu cuenta. Revisa tu conexión y vuelve a intentarlo.');
+    } finally {
+      setLoading(false);
     }
-
-    // Detección de usuario existente cuando Supabase tiene habilitada confirmación de correo
-    if (data?.user?.identities && data.user.identities.length === 0) {
-      setErrorMsg('Este correo ya se encuentra registrado en InterAula. Por favor, inicia sesión.');
-      return;
-    }
-
-    setEmail('');
-    setPassword('');
-    setConfirmPassword('');
-    setAcceptTerms(false);
-
-    setSuccessMsg(
-      '¡Registro exitoso! Te hemos enviado un enlace de confirmación a tu correo electrónico. Por favor revisa tu bandeja de entrada o spam para activar tu cuenta.'
-    );
   };
 
   // Registro con Google OAuth
   const handleGoogleRegister = async () => {
+    if (loading || googleLoading) return;
     setErrorMsg('');
     setSuccessMsg('');
     setGoogleLoading(true);
 
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
 
-    if (error) {
-      setErrorMsg(error.message || 'Ocurrió un error al intentar conectar con Google.');
+      if (error) {
+        setErrorMsg(error.message || 'Ocurrió un error al intentar conectar con Google.');
+        setGoogleLoading(false);
+      }
+    } catch {
+      setErrorMsg('No pudimos conectar con Google. Puedes reintentar o registrarte con tu correo.');
       setGoogleLoading(false);
     }
   };
@@ -321,7 +334,7 @@ export default function Register() {
             </span>
           </label>
 
-          {errorMsg && <div className="auth-error-alert">{errorMsg}</div>}
+          {errorMsg && <div className="auth-error-alert" role="alert">{errorMsg}</div>}
           {successMsg && <div className="auth-success-alert">{successMsg}</div>}
 
           <button

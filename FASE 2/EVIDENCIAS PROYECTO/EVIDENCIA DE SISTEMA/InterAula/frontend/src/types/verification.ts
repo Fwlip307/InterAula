@@ -65,6 +65,8 @@ export interface TutorVerificationRequest {
   reviewer_feedback: string | null;
   reviewed_by: string | null;
   reviewed_at: string | null;
+  assigned_validator_id?:string|null;
+  endorsement_message?:string|null;
   created_at: string;
   updated_at: string;
   // Campos del certificado académico en PDF y extracción estructurada
@@ -93,6 +95,7 @@ export interface SubmitPracticalEvaluationDTO {
 }
 
 export interface ReviewVerificationRequestDTO {
+  expected_updated_at:string;
   status: 'approved' | 'rejected' | 'requires_reevaluation';
   reviewer_feedback: string;
   practical_exercise_title?: string;

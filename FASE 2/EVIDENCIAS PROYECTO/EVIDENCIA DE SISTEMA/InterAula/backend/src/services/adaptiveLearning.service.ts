@@ -7,7 +7,7 @@ import {MODEL,recommendNext,publicMastery,type MasteryRecord} from './adaptiveEn
 
 export const adaptiveGoalSchema=z.object({goal_skill_id:z.enum(adaptiveSkills.map(s=>s.id) as [string,...string[]])}).strict();
 export const adaptiveAnswerSchema=z.object({answer:z.enum(['a','b','c','d','skip'])}).strict();
-export const adaptiveAttemptId=z.string().uuid();
+export const adaptiveAttemptId=z.string().guid();
 const course={id:COURSE_ID,name:'Cálculo: de álgebra a derivadas',pilot:true,contentStatus:'Piloto editorial pendiente de validación docente externa'};
 function publicExercise(row:any){if(!row)return null;const q=row.exercise as PracticeExercise;return {attemptId:row.id,skillId:row.skill_id,templateId:row.template_id,prompt:q.prompt,options:q.options,hintUsed:row.hint_used,hint:row.hint_used?q.hint:undefined};}
 async function read(userId:string) {

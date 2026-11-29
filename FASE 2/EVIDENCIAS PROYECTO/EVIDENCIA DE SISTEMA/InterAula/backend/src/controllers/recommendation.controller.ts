@@ -4,6 +4,9 @@ import { recommendationService, type RecommendationKind } from '../services/reco
 
 import {communityService} from '../services/community.service.js';
 export const recommendationController = {
+  async getAvailableTopics(req:AuthenticatedRequest,res:Response,next:NextFunction) {
+    try {res.json({success:true,data:await recommendationService.availableTopics(req.user!.id,req.token!)});}catch(error){next(error);}
+  },
   async getCommunity(req:AuthenticatedRequest,res:Response,next:NextFunction) {
     try {res.json({success:true,data:await communityService.get(req.user!.id,req.token!)});} catch(error){next(error);}
   },

@@ -1,3 +1,4 @@
 @echo off
 setlocal
-start "" "%~dp0FASE 2\EVIDENCIAS PROYECTO\EVIDENCIA DE SISTEMA\InterAula\docs\demo-2026-11-17\RECORRIDO_DEMO.html"
+echo El recorrido DEMO es historico. Abriendo la ruta de validacion actual.
+call "%~dp0ruta-validacion.bat"

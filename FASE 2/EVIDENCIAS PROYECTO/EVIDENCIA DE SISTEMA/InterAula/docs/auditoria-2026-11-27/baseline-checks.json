@@ -1,0 +1,14 @@
+[
+  {
+    "check": "backend-tests",
+    "exitCode": 0
+  },
+  {
+    "check": "frontend-tests",
+    "exitCode": 0
+  },
+  {
+    "check": "ml-tests",
+    "exitCode": 0
+  }
+]

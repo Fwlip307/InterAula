@@ -405,7 +405,7 @@ export const messagingService = {
       if (!conv.participants.includes(user.id)) {
         throw new HttpError(403, 'No tienes acceso a esta conversación privada.');
       }
-      return [...(localState.messages.get(conversationId) || [])];
+      return [...(localState.messages.get(conversationId) || [])].slice(-200);
     }
 
     const partRes = await runWithPermissionFallback(token, async (db) =>
@@ -425,12 +425,12 @@ export const messagingService = {
         .from('direct_messages')
         .select('id, conversation_id, sender_id, body, read_at, created_at')
         .eq('conversation_id', conversationId)
-        .order('created_at', { ascending: true })
+        .order('created_at', { ascending: false })
         .limit(200)
     );
 
     if (msgRes.error) mapSchemaError(msgRes.error, 'No pudimos cargar el historial de mensajes.');
-    return (msgRes.data || []) as DirectMessageDTO[];
+    return [...(msgRes.data || [])].reverse() as DirectMessageDTO[];
   },
 
   async sendMessage(
@@ -566,22 +566,18 @@ export const messagingService = {
     }
 
     const client = clientFor(token);
-    const { data, error } = await client
+    let contactsQuery = client
       .from('public_profiles')
       .select('id, display_name, first_name, last_name, avatar_url, career, institution')
-      .neq('id', user.id)
-      .limit(60);
+      .neq('id', user.id);
+    if (q) {
+      const literal = '"%' + q.replace(/[\\%_"]/g, '\\$&') + '%"';
+      contactsQuery = contactsQuery.or(['display_name','first_name','last_name','career','institution'].map(column => column + '.ilike.' + literal).join(','));
+    }
+    const { data, error } = await contactsQuery.order('display_name', { ascending: true }).limit(25);
 
-    if (error) return [];
+    if (error) mapSchemaError(error, 'No pudimos buscar personas. Reintenta.');
     const mapped = (data || []).map(profileLabel);
-    if (!q) return mapped.slice(0, 25);
-    return mapped
-      .filter(
-        (p) =>
-          p.display_name.toLowerCase().includes(q) ||
-          (p.career || '').toLowerCase().includes(q) ||
-          (p.institution || '').toLowerCase().includes(q)
-      )
-      .slice(0, 25);
+    return mapped;
   },
 };

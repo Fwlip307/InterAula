@@ -2,7 +2,7 @@ import { supabase } from '../lib/supabase';
 import {tutoringReviewPayload} from '../utils/tutoringReview';
 import { apiClient } from '../lib/apiClient';
 import { API_ENDPOINTS } from '../constants/apiEndpoints';
-import type { Profile, OfferedSubject } from '../types/profile';
+import type { Profile, OfferedSubject, Subject } from '../types/profile';
 import type {
   TutoringSession,
   CreateTutoringSessionDTO,
@@ -34,14 +34,14 @@ export interface AvailableTutor {
 export const tutoringService = {
   getReputation:(id:string)=>apiClient.get<import('../types/reputation').ReputationResult>(API_ENDPOINTS.TUTORING.REPUTATION(id)),
   confirmCompletion:(id:string)=>apiClient.post<TutoringSession>(API_ENDPOINTS.TUTORING.CONFIRM_COMPLETION(id),{}),
-  async getTutorRecommendations(filters?:{subjectId?:string;search?:string;onlyVerified?:boolean;onlyInclusive?:boolean;priority?:TutorPriority}):Promise<{tutors:AvailableTutor[];model:TutorModelMetadata}>{
-    const data=await apiClient.get<{tutors:any[];model:TutorModelMetadata}>(API_ENDPOINTS.TUTORING.RECOMMENDED_TUTORS,{params:filters});
+  async getTutorRecommendations(filters?:{subjectId?:string;search?:string;onlyVerified?:boolean;onlyInclusive?:boolean;priority?:TutorPriority}):Promise<{tutors:AvailableTutor[];model:TutorModelMetadata;availableSubjects?:Subject[]}>{
+    const data=await apiClient.get<{tutors:any[];model:TutorModelMetadata;availableSubjects?:Subject[]}>(API_ENDPOINTS.TUTORING.RECOMMENDED_TUTORS,{params:filters});
     const ids=data.tutors.map(t=>t.id),byId=new Map<string,UserBadge[]>();
     if(ids.length){
       const {data:badges}=await supabase.from('user_badges').select('*, badge:badges(*)').in('profile_id',ids);
       for(const badge of badges||[]){const rows=byId.get(badge.profile_id)||[];rows.push(badge as UserBadge);byId.set(badge.profile_id,rows);}
     }
-    return {model:data.model,tutors:data.tutors.map(t=>({profile:t as Profile,offeredSubjects:t.profile_offered_subjects||[],
+    return {model:data.model,availableSubjects:data.availableSubjects,tutors:data.tutors.map(t=>({profile:t as Profile,offeredSubjects:t.profile_offered_subjects||[],
       statistics:t.statistics||null,badges:byId.get(t.id)||[],inclusiveAccredited:Boolean(t.inclusive_accredited),recommendation:t.recommendation||null}))};
   },
   getTutorDemo(priority:TutorPriority):Promise<TutorDemo>{return apiClient.get(API_ENDPOINTS.TUTORING.TUTOR_DEMO,{params:{priority}});},

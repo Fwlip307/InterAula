@@ -1,0 +1,30 @@
+[
+  {
+    "check": "backend-tests-after",
+    "exitCode": 0
+  },
+  {
+    "check": "frontend-tests-after",
+    "exitCode": 0
+  },
+  {
+    "check": "frontend-build",
+    "exitCode": 0
+  },
+  {
+    "check": "backend-build",
+    "exitCode": 0
+  },
+  {
+    "check": "frontend-lint",
+    "exitCode": 0
+  },
+  {
+    "check": "frontend-dependencies",
+    "exitCode": 0
+  },
+  {
+    "check": "backend-dependencies",
+    "exitCode": 1
+  }
+]

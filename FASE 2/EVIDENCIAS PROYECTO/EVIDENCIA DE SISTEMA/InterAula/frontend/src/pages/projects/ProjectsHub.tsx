@@ -1,3 +1,5 @@
+import {useInventoryRevision} from '../../hooks/useInventoryRevision';
+import {availableValues,availableSelection} from '../../utils/availableOptions';
 import ModuleNavigation from '../../components/common/ModuleNavigation';
 import ReportLink from '../../components/common/ReportLink';
 import React, { useState, useEffect, useCallback } from 'react';
@@ -82,6 +84,7 @@ const MODALITY_LABELS: Record<ProjectModality, string> = {
 
 export default function ProjectsHub() {
   const { user } = useAuth();
+  const inventoryRevision=useInventoryRevision();
   const [recommendationParams, setSearchParams] = useSearchParams();
   const recommendedProjectId = recommendationParams.get('project');
   const shouldOpenCreate = recommendationParams.get('create') === '1';
@@ -216,7 +219,7 @@ export default function ProjectsHub() {
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [user,inventoryRevision]);
 
   useEffect(() => {
     loadAll();
@@ -616,11 +619,19 @@ export default function ProjectsHub() {
   };
 
   // Filtrado de proyectos para Explorar
+  const availableCategories=availableValues(projects,p=>p.category);
+  const availableModalities=availableValues(projects,p=>p.modality||'online');
+  const availableCompensations=availableValues(projects,p=>p.compensation_type||'unpaid_academic');
+  const availableStatuses=availableValues(projects,p=>p.status==='recruiting'?'open':p.status);
+  const activeCategory=availableSelection(filterCategory,availableCategories);
+  const activeModality=availableSelection(filterModality,availableModalities);
+  const activeCompensation=availableSelection(filterCompensation,availableCompensations);
+  const activeStatus=availableSelection(filterStatus,availableStatuses);
   const filteredProjects = projects.filter((proj) => {
-    if (filterCategory !== 'all' && proj.category !== filterCategory) return false;
-    if (filterModality !== 'all' && (proj.modality || 'online') !== filterModality) return false;
-    if (filterCompensation !== 'all' && (proj.compensation_type || 'unpaid_academic') !== filterCompensation) return false;
-    if (filterStatus !== 'all' && proj.status !== filterStatus) return false;
+    if (activeCategory !== 'all' && proj.category !== activeCategory) return false;
+    if (activeModality !== 'all' && (proj.modality || 'online') !== activeModality) return false;
+    if (activeCompensation !== 'all' && (proj.compensation_type || 'unpaid_academic') !== activeCompensation) return false;
+    if (activeStatus !== 'all' && (proj.status==='recruiting'?'open':proj.status) !== activeStatus) return false;
 
     if (onlyOpenVacancies) {
       const openSlots =
@@ -2267,11 +2278,11 @@ export default function ProjectsHub() {
                   aria-label="Filtrar por categoría"
                   className="ia-select"
                   style={{ flex: '0 1 200px', minWidth: '165px' }}
-                  value={filterCategory}
+                  value={activeCategory}
                   onChange={(e) => setFilterCategory(e.target.value)}
                 >
                   <option value="all">Todas las áreas</option>
-                  {PROJECT_CATEGORIES.map((c) => (
+                  {availableCategories.map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
@@ -2299,39 +2310,31 @@ export default function ProjectsHub() {
                   <select
                     aria-label="Filtrar por modalidad"
                     className="ia-select"
-                    value={filterModality}
+                    value={activeModality}
                     onChange={(e) => setFilterModality(e.target.value)}
                   >
                     <option value="all">Modalidad: Todas</option>
-                    <option value="online">Online / Remoto</option>
-                    <option value="hibrido">Híbrido</option>
-                    <option value="presencial">Presencial</option>
+                    {availableModalities.map(value=><option key={value} value={value}>{MODALITY_LABELS[value as ProjectModality]||value}</option>)}
                   </select>
 
                   <select
                     aria-label="Filtrar por estado"
                     className="ia-select"
-                    value={filterStatus}
+                    value={activeStatus}
                     onChange={(e) => setFilterStatus(e.target.value)}
                   >
                     <option value="all">Estado: Todos</option>
-                    <option value="open">Abiertos</option>
-                    <option value="in_progress">En Desarrollo</option>
-                    <option value="completed">Finalizados</option>
+                    {availableStatuses.map(value=><option key={value} value={value}>{STATUS_LABELS[value]?.label||value}</option>)}
                   </select>
 
                   <select
                     aria-label="Filtrar por compensación"
                     className="ia-select"
-                    value={filterCompensation}
+                    value={activeCompensation}
                     onChange={(e) => setFilterCompensation(e.target.value)}
                   >
                     <option value="all">Compensación: Todas</option>
-                    <option value="unpaid_academic">Académico (Sin pago)</option>
-                    <option value="paid">Remunerado</option>
-                    <option value="milestone_based">Por Hitos</option>
-                    <option value="revenue_share">Participación</option>
-                    <option value="negotiable">A convenir</option>
+                    {availableCompensations.map(value=><option key={value} value={value}>{COMPENSATION_LABELS[value as ProjectCompensationType]?.label||value}</option>)}
                   </select>
 
                   <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', fontWeight: 600, cursor: 'pointer' }}>

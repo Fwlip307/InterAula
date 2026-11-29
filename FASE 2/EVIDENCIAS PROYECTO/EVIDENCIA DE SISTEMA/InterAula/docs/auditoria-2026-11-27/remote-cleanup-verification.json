@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-11-28T03:04:39.535Z",
+  "remainingDemoRows": {
+    "profiles": 0,
+    "academic_notes": 0,
+    "forum_posts": 0,
+    "projects": 0,
+    "tutoring_workshops": 0,
+    "tutoring_sessions": 0
+  },
+  "remainingDemoSubjects": 4,
+  "remainingApprovedApplication": 0,
+  "presentationAuthAccounts": 0,
+  "cleanupConfirmed": true,
+  "security": "SQL result proteccion_activada still needs confirmation"
+}

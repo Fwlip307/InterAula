@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {adaptiveLearningService as service} from '../../../services/adaptiveLearning.service';
-import type {AdaptiveOverview,AdaptiveExercise,AdaptiveFeedback,AdaptiveDemo} from '../../../types/adaptiveLearning';
+import type {AdaptiveOverview,AdaptiveExercise,AdaptiveFeedback} from '../../../types/adaptiveLearning';
 import {ReadAloudControls} from '../../../components/common/ReadAloudControls';
 import {CompassIcon,LayersIcon,LightbulbIcon,ArrowRightIcon,CheckCircleIcon} from '../../../components/common/Icons';
 import AdaptiveKnowledgeMap,{SKILL_STATUS} from './AdaptiveKnowledgeMap';
@@ -10,12 +10,12 @@ import '../../../styles/adaptiveLearning.css';
 export default function AdaptiveLearningPanel({userId}:{userId:string}){
  const [data,setData]=useState<AdaptiveOverview|null>(null),[exercise,setExercise]=useState<AdaptiveExercise|null>(null),[feedback,setFeedback]=useState<AdaptiveFeedback|null>(null);
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[answer,setAnswer]=useState('');
- const [selected,setSelected]=useState<string|null>(null),[demo,setDemo]=useState<AdaptiveDemo|null>(null),[demoOpen,setDemoOpen]=useState(false),[largeText,setLargeText]=useState(false);
+ const [selected,setSelected]=useState<string|null>(null),[largeText,setLargeText]=useState(false);
  const busyRef=useRef(false),practiceHeading=useRef<HTMLHeadingElement>(null);
  function working(value:boolean){busyRef.current=value;setBusy(value);}
  function receive(value:AdaptiveOverview){setData(value);setExercise(value.activeExercise);setAnswer('');}
  useEffect(()=>{
-  let live=true;setLoading(true);setError('');setData(null);setExercise(null);setFeedback(null);setDemoOpen(false);setDemo(null);setSelected(null);
+  let live=true;setLoading(true);setError('');setData(null);setExercise(null);setFeedback(null);setSelected(null);
   service.overview().then(value=>{if(live)receive(value);}).catch(cause=>{if(live)setError(cause instanceof Error?cause.message:'No pudimos consultar tu ruta.');}).finally(()=>{if(live)setLoading(false);});
   return()=>{live=false;};
  },[userId]);
@@ -34,7 +34,7 @@ export default function AdaptiveLearningPanel({userId}:{userId:string}){
   <header className="ia-adaptive-hero" hidden={!!exercise || !!feedback}><div><span className="ia-adaptive-eyebrow"><CompassIcon size={16}/> Piloto de Cálculo</span><h2>Una pregunta a la vez</h2><p>Practica sin prisa. Puedes pedir una pista cuando lo necesites.</p></div><span className="ia-adaptive-pilot">Práctica sin cronómetro</span></header>
   {error&&<div role="alert" className="ia-adaptive-error"><p>{error}</p><button type="button" className="ia-btn-secondary" disabled={busy} onClick={()=>void refresh()}>Recuperar mi progreso</button></div>}
   {data&&<>
-   {!data.ready&&<p role="status" className="ia-adaptive-notice">La práctica con guardado todavía se está habilitando. Puedes explorar el mapa y probar la simulación.</p>}
+   {!data.ready&&<p role="status" className="ia-adaptive-notice">La práctica con guardado todavía se está habilitando. Puedes explorar el mapa de conceptos.</p>}
    <div className="ia-adaptive-top" hidden={!!exercise}>
     <article className="ia-adaptive-next"><div className="ia-adaptive-section-label"><LightbulbIcon size={18}/>Recomendación para ti</div>
      <h3>{next?.kind==='complete'?'Objetivo consolidado en el piloto':next?.skillName}</h3><p>{next?.reason}</p>
@@ -77,10 +77,6 @@ export default function AdaptiveLearningPanel({userId}:{userId:string}){
     </article>}
     <p className="ia-adaptive-caption">Los porcentajes son estimaciones del piloto, no notas. Un concepto necesita al menos tres ejercicios distintos correctos sin pista y superar el umbral del modelo para figurar como consolidado.</p>
    </section>
-   <details className="ia-adaptive-demo"><summary>Explorar un ejemplo del motor</summary><h3>¿Cómo cambia una recomendación?</h3><p>Compara un ejemplo antes y después de una dificultad. No modifica tu progreso.</p>
-    <button type="button" className="ia-btn-secondary" disabled={busy} onClick={async()=>{if(demo){setDemoOpen(!demoOpen);return;}working(true);try{setDemo(await service.demo());setDemoOpen(true);}catch(cause){setError(cause instanceof Error?cause.message:'No se pudo cargar la simulación.');}finally{working(false);}}}>{demoOpen?'Cerrar simulación':'Ver simulación del motor'}</button>
-    {demoOpen&&demo&&<div className="ia-adaptive-demo-grid"><article><small>Antes · sin evidencia</small><h4>{demo.before.recommendation.skillName}</h4><p>{demo.before.recommendation.reason}</p></article><article><small>Después · dificultad en el objetivo</small><h4>{demo.after.recommendation.skillName}</h4><p>{demo.after.recommendation.reason}</p></article></div>}
-   </details>
    <footer className="ia-adaptive-bottom" hidden={!!exercise}><div><h3><CheckCircleIcon size={18}/> También puedes pedir apoyo humano</h3><p>Busca un tutor acreditado en la materia y comparte tus apoyos solo si tú lo decides.</p></div><Link to="/tutoring?tab=tutors&search=C%C3%A1lculo&verified=1" className="ia-btn-secondary">Buscar apoyo en Cálculo</Link></footer>
    <details className="ia-adaptive-method"><summary>Cómo funciona el motor · BKT y grafo de prerrequisitos</summary>
     <p>Modelo {data.model.version}: estima dominio mediante actualización bayesiana. Parámetros iniciales: prior {data.model.prior}, aprendizaje {data.model.learn}, acierto por azar {data.model.guess}, error pese a saber {data.model.slip}. Umbral: {data.model.threshold}. No está entrenado ni validado con datos reales de estudiantes.</p>

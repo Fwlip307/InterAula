@@ -60,8 +60,8 @@ export const createProjectSchema = z
     compensation_currency: z.string().trim().max(15).nullable().optional().default('CLP'),
     compensation_periodicity: z.string().trim().max(50).nullable().optional(),
     compensation_notes: z.string().trim().max(1000).nullable().optional(),
-    agreements: z.record(z.any()).optional().default({}),
-    external_links: z.record(z.any()).optional().default({}),
+    agreements: z.record(z.string(), z.any()).optional().default({}),
+    external_links: z.record(z.string(), z.any()).optional().default({}),
     milestones: z.array(projectMilestoneInputSchema).max(20).optional().default([]),
     cover_url: z.string().trim().max(500).nullable().optional(),
     start_date: z.string().trim().max(40).nullable().optional(),
@@ -95,8 +95,8 @@ export const updateProjectSchema = z
     compensation_currency: z.string().trim().max(15).nullable().optional(),
     compensation_periodicity: z.string().trim().max(50).nullable().optional(),
     compensation_notes: z.string().trim().max(1000).nullable().optional(),
-    agreements: z.record(z.any()).optional(),
-    external_links: z.record(z.any()).optional(),
+    agreements: z.record(z.string(), z.any()).optional(),
+    external_links: z.record(z.string(), z.any()).optional(),
     milestones: z.array(projectMilestoneInputSchema).max(20).optional(),
     cover_url: z.string().trim().max(500).nullable().optional(),
     start_date: z.string().trim().max(40).nullable().optional(),
@@ -118,7 +118,7 @@ export const applyToProjectSchema = z
 export const reviewApplicationSchema = z
   .object({
     status: z.enum(['accepted', 'rejected'], {
-      errorMap: () => ({ message: 'Estado inválido. Opciones: accepted, rejected' }),
+      error: () => ({ message: 'Estado inválido. Opciones: accepted, rejected' }),
     }),
     feedback: z.string().trim().max(500).optional(),
   })
@@ -135,7 +135,7 @@ export const createDeliverableSchema = z
     title: z.string().trim().min(2, 'El título del entregable es obligatorio').max(200),
     description: z.string().trim().max(1500).optional().default(''),
     expected_format: z.string().trim().max(200).optional().default('Documento o avance escrito'),
-    assignee_id: z.string().uuid().nullable().optional(),
+    assignee_id: z.string().guid().nullable().optional(),
     due_date: z.string().datetime().nullable().optional(),
   })
   .strict();
@@ -145,7 +145,7 @@ export const updateDeliverableSchema = z
     title: z.string().trim().min(2).max(200).optional(),
     description: z.string().trim().max(1500).optional(),
     expected_format: z.string().trim().max(200).optional(),
-    assignee_id: z.string().uuid().nullable().optional(),
+    assignee_id: z.string().guid().nullable().optional(),
     due_date: z.string().datetime().nullable().optional(),
     status: z.enum(['pending', 'in_progress', 'review', 'completed']).optional(),
   })

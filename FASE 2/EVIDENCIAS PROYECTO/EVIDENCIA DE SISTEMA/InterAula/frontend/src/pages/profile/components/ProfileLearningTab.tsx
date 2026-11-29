@@ -5,6 +5,8 @@ import NeededSubjectsSection from './NeededSubjectsSection';
 
 interface ProfileLearningTabProps {
   preferencesSuccessMsg: string | null;
+  preferencesErrorMsg?: string | null;
+  savingPreference?: boolean;
   neededSubjects: NeededSubject[];
   catalogSubjects: Subject[];
   onAddNeededSubject: (subjectId: string, level: AcademicLevel, notes: string) => Promise<void>;
@@ -15,6 +17,8 @@ interface ProfileLearningTabProps {
 
 export default function ProfileLearningTab({
   preferencesSuccessMsg,
+  preferencesErrorMsg,
+  savingPreference = false,
   neededSubjects,
   catalogSubjects,
   onAddNeededSubject,
@@ -24,8 +28,11 @@ export default function ProfileLearningTab({
 }: ProfileLearningTabProps) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      {preferencesErrorMsg && <p role="alert">{preferencesErrorMsg}</p>}
+      {savingPreference && <p role="status">Guardando preferencia…</p>}
       {preferencesSuccessMsg && (
         <div
+          role="status"
           style={{
             backgroundColor: '#ecfdf5',
             border: '1px solid #a7f3d0',
@@ -76,13 +83,12 @@ export default function ProfileLearningTab({
           </span>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px', marginTop: '16px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: '12px', marginTop: '16px' }}>
           {LEARNING_PREFERENCES.map((pref) => {
             const isSelected = learningPreferences.includes(pref.id);
             return (
               <label
                 key={pref.id}
-                onClick={() => onTogglePreference(pref.id)}
                 style={{
                   display: 'flex',
                   alignItems: 'flex-start',
@@ -98,7 +104,8 @@ export default function ProfileLearningTab({
                 <input
                   type="checkbox"
                   checked={isSelected}
-                  onChange={() => {}} // gestionado por el label
+                  disabled={savingPreference}
+                  onChange={() => onTogglePreference(pref.id)}
                   style={{ width: '18px', height: '18px', accentColor: 'var(--ia-primary, #2563eb)', marginTop: '2px', cursor: 'pointer' }}
                 />
                 <div style={{ flex: 1 }}>

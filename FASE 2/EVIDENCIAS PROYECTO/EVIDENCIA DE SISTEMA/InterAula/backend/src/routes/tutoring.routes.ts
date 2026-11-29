@@ -3,9 +3,8 @@ import { tutoringController } from '../controllers/tutoring.controller.js';
 import { requireAuth,optionalAuth } from '../middlewares/auth.middleware.js';
 import { validateRequest } from '../middlewares/validate.middleware.js';
 import {createRateLimiter} from '../middlewares/rateLimit.middleware.js';
-import {tutorRecommendationsService,tutorRecommendationQuery,tutorDemoQuery,type TutorRecommendationFilters} from '../services/tutorRecommendations.service.js';
+import {tutorRecommendationsService,tutorRecommendationQuery,type TutorRecommendationFilters} from '../services/tutorRecommendations.service.js';
 import type {AuthenticatedRequest} from '../types/index.js';
-import type {TutorPriority} from '../services/tutorClustering.service.js';
 import {reputationService} from '../services/reputation.service.js';
 import {z} from 'zod';
 import {
@@ -24,10 +23,7 @@ router.get('/recommendations',requireAuth,recommendationLimit,validateRequest({q
  try{res.json({success:true,data:await tutorRecommendationsService.list((req as AuthenticatedRequest).user!.id,req.query as unknown as TutorRecommendationFilters,(req as AuthenticatedRequest).token)});}
  catch(error){next(error);}
 });
-router.get('/recommendations/demo',requireAuth,recommendationLimit,validateRequest({query:tutorDemoQuery}),async(req,res,next)=>{
- try{res.json({success:true,data:await tutorRecommendationsService.demo(req.query.priority as TutorPriority)});}
- catch(error){next(error);}
-});
+router.get('/recommendations/demo',requireAuth,(_req,res)=>res.status(404).json({success:false,error:'La demostración fue retirada.'}));
 
 // Explorar tutores disponibles
 router.get('/tutors', optionalAuth,tutoringController.getAvailableTutors);
@@ -37,11 +33,11 @@ router.get('/my-sessions', requireAuth, tutoringController.getMySessions);
 
 router.get('/sessions/:id', requireAuth, tutoringController.getSessionById);
 
-router.get('/reputation/:id',requireAuth,validateRequest({params:z.object({id:z.string().uuid()})}),async(req,res,next)=>{
+router.get('/reputation/:id',requireAuth,validateRequest({params:z.object({id:z.string().guid()})}),async(req,res,next)=>{
  try{res.json({success:true,data:await reputationService.read(req.params.id,(req as AuthenticatedRequest).token!)});}catch(error){next(error);}
 });
 router.post('/sessions/:id/confirm-completion',requireAuth,createRateLimiter(30),
- validateRequest({params:z.object({id:z.string().uuid()}),body:z.object({}).strict()}),async(req,res,next)=>{
+ validateRequest({params:z.object({id:z.string().guid()}),body:z.object({}).strict()}),async(req,res,next)=>{
   try{const {tutoringBackendService}=await import('../services/tutoring.service.js');const auth=req as AuthenticatedRequest;
    res.json({success:true,data:await tutoringBackendService.confirmCompletion(auth.user!,auth.token!,req.params.id)});
   }catch(error){next(error);}

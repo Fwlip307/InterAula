@@ -28,8 +28,8 @@ export const updateLearningSpaceConfigSchema = z.object({
     .object({
       selectedSupports: z.array(z.string().trim().min(1).max(80)).max(25).default([]),
       customNotes: z.string().trim().max(600).default(''),
-      sharedWithTutorIds: z.array(z.string().uuid()).max(50).default([]),
-      sharedWithProjectIds: z.array(z.string().uuid()).max(50).default([]),
+      sharedWithTutorIds: z.array(z.string().guid()).max(50).default([]),
+      sharedWithProjectIds: z.array(z.string().guid()).max(50).default([]),
       sharedItemKeys: z.array(z.string().trim().min(1).max(80)).max(25).default([]),
     })
     .optional(),

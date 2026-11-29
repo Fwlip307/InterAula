@@ -14,9 +14,10 @@ import {
 
 interface ThemeModeMenuProps {
   variant?: 'app' | 'landing';
+  showSettingsLink?: boolean;
 }
 
-export default function ThemeModeMenu({ variant = 'app' }: ThemeModeMenuProps) {
+export default function ThemeModeMenu({ variant = 'app', showSettingsLink = true }: ThemeModeMenuProps) {
   const { user } = useAuth();
   const {
     isCalmMode,
@@ -354,13 +355,13 @@ export default function ThemeModeMenu({ variant = 'app' }: ThemeModeMenuProps) {
 
           <div className="ia-theme-popover-divider" />
 
-          <Link
+          {showSettingsLink && <Link
             to="/settings"
             onClick={() => setIsOpen(false)}
             className="ia-theme-popover-footer-link"
           >
             <span>Configuración y accesibilidad avanzada</span>
-          </Link>
+          </Link>}
         </div>
       )}
     </div>

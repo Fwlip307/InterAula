@@ -1,5 +1,6 @@
 import { attachProfiles } from './remote/database.js';
 import { assessmentService } from './assessment.service.js';
+import {HttpError} from '../lib/httpError.js';
 import { getAuthenticatedSupabase, supabasePublic } from '../lib/supabase.js';
 import type { AuthenticatedUser } from '../types/index.js';
 
@@ -124,7 +125,7 @@ export const verificationBackendService = {
   /**
    * Asignar ejercicio práctico (operación de validador)
    */
-  async assignPracticalExercise(user: AuthenticatedUser, token: string, requestId: string, title: string) {
+  async assignPracticalExercise(user: AuthenticatedUser, token: string, requestId: string, title: string, expectedUpdatedAt:string) {
     const client = getAuthenticatedSupabase(token);
 
     // Verificación de rol docente validador
@@ -147,12 +148,16 @@ export const verificationBackendService = {
         status: 'practical_evaluation',
       })
       .eq('id', requestId)
+      .neq('tutor_id',user.id)
+      .eq('updated_at',expectedUpdatedAt)
+      .in('status',['pending','practical_evaluation','under_review','requires_reevaluation'])
       .select(VERIFICATION_REQUEST_SELECT)
-      .single();
+      .maybeSingle();
 
     if (error) {
       throw new Error(error.message || 'No fue posible asignar el ejercicio práctico');
     }
+    if(!data)throw new HttpError(409,'La solicitud cambió, ya fue resuelta o pertenece al revisor. Actualiza antes de continuar.');
 
     return decorateVerification(data, token);
   },
@@ -193,14 +198,14 @@ export const verificationBackendService = {
     user: AuthenticatedUser,
     token: string,
     requestId: string,
-    dto: { status: 'approved' | 'rejected' | 'requires_reevaluation'; reviewer_feedback: string; practical_exercise_title?: string }
+    dto: { status: 'approved' | 'rejected' | 'requires_reevaluation'; reviewer_feedback: string; practical_exercise_title?: string;expected_updated_at:string }
   ) {
     const client = getAuthenticatedSupabase(token);
 
     // Obtener solicitud
     const { data: req, error: fetchErr } = await client
       .from('tutor_verification_requests')
-      .select('tutor_id, subject_id')
+      .select('tutor_id,subject_id,document_path,practical_submission,defense_notes,assigned_validator_id,updated_at')
       .eq('id', requestId)
       .single();
 
@@ -225,6 +230,8 @@ export const verificationBackendService = {
     if (req.tutor_id === user.id) {
       throw new Error('Un docente validador no puede evaluar ni dictaminar su propia postulación');
     }
+    if(req.updated_at!==dto.expected_updated_at&&Date.parse(req.updated_at)!==Date.parse(dto.expected_updated_at))throw new HttpError(409,'La solicitud cambió. Actualiza antes de registrar el dictamen.');
+    if(dto.status==='approved'&&(!(req.document_path||req.assigned_validator_id===user.id)||!req.practical_submission?.trim()||!req.defense_notes?.trim()))throw new HttpError(400,'Revisa un respaldo o aval docente, la entrega práctica y su defensa antes de aprobar.');
 
     const payload: Record<string, any> = {
       status: dto.status,
@@ -241,12 +248,14 @@ export const verificationBackendService = {
       .from('tutor_verification_requests')
       .update(payload)
       .eq('id', requestId)
+      .eq('updated_at',dto.expected_updated_at)
       .select(VERIFICATION_REQUEST_SELECT)
-      .single();
+      .maybeSingle();
 
     if (error) {
       throw new Error(error.message || 'Error al dictaminar la solicitud');
     }
+    if(!data)throw new HttpError(409,'Otro validador modificó la solicitud. Actualiza antes de continuar.');
 
     return decorateVerification(data, token);
   },

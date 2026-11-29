@@ -1,0 +1,56 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+const tabs=await(await fetch('http://127.0.0.1:9237/json/list')).json();
+const ws=new WebSocket(tabs.find((t:any)=>t.type==='page').webSocketDebuggerUrl);
+await new Promise(r=>ws.addEventListener('open',r,{once:true}));
+let sequence=0;const pending=new Map();const checks:object[]=[];const exceptions:string[]=[];
+ws.onmessage=({data})=>{const m=JSON.parse(data);if(m.method==='Runtime.exceptionThrown')exceptions.push(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text);if(m.id){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(Error(JSON.stringify(m.error))):p.resolve(m.result);}};
+const send=(method:string,params:any={})=>new Promise<any>((resolve,reject)=>{const id=++sequence;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));});
+const ev=async(fn:Function,...args:any[])=>{const r=await send('Runtime.evaluate',{expression:'globalThis.__name=fn=>fn;('+fn.toString()+')('+args.map(a=>JSON.stringify(a)).join(',')+')',awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value;};
+const wait=(ms:number)=>new Promise(r=>setTimeout(r,ms));
+const screen=()=>ev(()=>document.querySelector('#audit-mount')?.textContent||'');
+try{
+ await send('Runtime.enable');await send('Network.enable');await send('Network.setBlockedURLs',{urls:['https://*','http://localhost:3001/*']});
+ await send('Page.navigate',{url:'http://127.0.0.1:5175/'});await wait(1400);
+ await ev(async()=>{
+  const urls=performance.getEntriesByType('resource').map(e=>e.name);
+  const R=await import(urls.find(u=>/\/\.vite\/deps\/react\.js\?/.test(u))!);const D=await import(urls.find(u=>/\/\.vite\/deps\/react-dom_client\.js\?/.test(u))!);const Router=await import(urls.find(u=>/\/\.vite\/deps\/react-router-dom\.js\?/.test(u))!);
+  const React=R.default||R;const {recommendationsService}=await import('/src/services/recommendations.service.ts');const ForYou=(await import('/src/components/recommendations/ForYouSection.tsx')).default;
+  const state=(window as any).__empty={version:0,scope:'all',items:[]};
+  recommendationsService.getFeed=async()=>({mode:'personalized',items:state.items,hiddenCount:0,community:{preferences:{scope:state.scope}},matching:{status:'insufficient_data',description:'Las coincidencias directas siguen disponibles.'}});
+  recommendationsService.dismiss=async(kind:string,id:string)=>{state.items=state.items.filter((item:any)=>item.kind!==kind||item.id!==id);};
+  document.querySelector<HTMLElement>('#root')!.style.display='none';const mount=document.createElement('div');mount.id='audit-mount';mount.style.padding='16px';document.body.append(mount);const root=(D.default||D).createRoot(mount);
+  state.render=()=>root.render(React.createElement(Router.MemoryRouter,{key:++state.version},React.createElement(ForYou,{compact:true})));state.render();
+ });await wait(200);
+ assert.ok(String(await screen()).includes('Tus intereses siguen guardados'));
+ assert.equal(await ev(()=>[...document.querySelectorAll('#audit-mount a')].some(a=>a.textContent?.includes('Ampliar mi comunidad'))),false);
+ checks.push({name:'All-community empty state does not ask to widen the existing scope',passed:true});
+ assert.equal(await ev(()=>document.querySelector('#audit-mount select')===null),true);
+ checks.push({name:'No empty type selector is shown for an empty feed',passed:true});
+ assert.equal(await ev(()=>['/resources','/projects','/tutoring?tab=tutors'].every(href=>document.querySelector('#audit-mount a[href="'+href+'"]'))),true);
+ checks.push({name:'Empty compact feed provides direct module navigation',passed:true});
+ await send('Emulation.setDeviceMetricsOverride',{width:320,height:900,deviceScaleFactor:1,mobile:true});
+ assert.equal(await ev(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+ checks.push({name:'Empty feed fits at 320 pixels',passed:true});
+ await ev(()=>{const s=(window as any).__empty;s.scope='campus';s.render();});await wait(150);
+ assert.ok(String(await screen()).includes('Ampliar mi comunidad'));
+ checks.push({name:'Restricted campus feed offers widening the community',passed:true});
+ await ev(()=>{const s=(window as any).__empty;s.scope='all';s.items=[{id:'isolated-only',kind:'post',title:'Apunte sobre Python',href:'/forum',summary:'',reason:'Te interesa Python',topics:['Python']}];s.render();});await wait(150);
+ assert.equal(await ev(()=>document.querySelector('#audit-mount select')===null),true);
+ checks.push({name:'A single type needs no redundant selector',passed:true});
+ await ev(()=>{const s=(window as any).__empty;s.items.push({id:'isolated-note',kind:'note',title:'Variables en Python',href:'/resources',summary:'',reason:'Te interesa Python',topics:['Python']});s.render();});await wait(150);
+ assert.deepEqual(await ev(()=>[...document.querySelectorAll<HTMLOptionElement>('#audit-mount select option')].map(o=>o.value)),['all','note','post']);
+ checks.push({name:'Type selector lists only available notes and forum items',passed:true});
+ await ev(()=>{const select=document.querySelector<HTMLSelectElement>('#audit-mount select')!;select.value='post';select.dispatchEvent(new Event('change',{bubbles:true}));});await wait(150);
+ assert.ok(!String(await screen()).includes('Variables en Python'));
+ checks.push({name:'Available type selection filters the results',passed:true});
+ await ev(()=>document.querySelector<HTMLButtonElement>('#audit-mount button[aria-label^="No me interesa:"]')!.click());await wait(200);
+ assert.ok(String(await screen()).includes('Variables en Python'));
+ assert.equal(await ev(()=>document.querySelector('#audit-mount select')===null),true);
+ checks.push({name:'Hiding the last selected type automatically shows remaining suggestions',passed:true});
+ assert.deepEqual(exceptions,[]);
+ fs.writeFileSync(path.join(import.meta.dirname,'recommendation-empty-browser.json'),JSON.stringify({clientDate:'2026-11-28',passed:true,checks,scope:'Isolated services; no real account reads or writes.'},null,2));
+ console.log(JSON.stringify({passed:true,checks:checks.length}));
+}catch(error){console.error(error);console.log(JSON.stringify({checks,screen:await screen()}));process.exitCode=1;}
+finally{await send('Browser.close');ws.close();}

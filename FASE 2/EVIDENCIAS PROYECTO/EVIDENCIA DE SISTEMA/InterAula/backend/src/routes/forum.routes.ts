@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { forumController } from '../controllers/forum.controller.js';
 import { requireAuth, optionalAuth } from '../middlewares/auth.middleware.js';
-import { validateRequest } from '../middlewares/validate.middleware.js';
+import { validateRequest, validateUuidParams } from '../middlewares/validate.middleware.js';
 import {
   createForumPostSchema,
   updateForumPostSchema,
@@ -11,6 +11,7 @@ import {
 } from '../schemas/forum.schema.js';
 
 const router = Router();
+validateUuidParams(router);
 
 // Consultar publicaciones en el foro (público con sesión opcional para saber votos propios)
 router.get('/posts', optionalAuth, forumController.getPosts);

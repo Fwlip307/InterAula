@@ -17,7 +17,7 @@ export const createForumPostSchema = z
       .max(F_RULES.POST.MAX_DESCRIPTION_LENGTH),
     category: z.string().trim().min(2).max(80).default('General'),
     post_type: z.enum(['pregunta', 'discusion', 'duda', 'recurso']).default('pregunta'),
-    subject_id: z.string().uuid().nullable().optional(),
+    subject_id: z.string().guid().nullable().optional(),
     tags: z.array(z.string().trim().max(30)).max(F_RULES.POST.MAX_TAGS).default([]),
   })
   .strict();
@@ -38,7 +38,7 @@ export const updateForumPostSchema = z
       .optional(),
     category: z.string().trim().min(2).max(80).optional(),
     post_type: z.enum(['pregunta', 'discusion', 'duda', 'recurso']).optional(),
-    subject_id: z.string().uuid().nullable().optional(),
+    subject_id: z.string().guid().nullable().optional(),
     tags: z.array(z.string().trim().max(30)).max(F_RULES.POST.MAX_TAGS).optional(),
   })
   .strict();

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { projectController } from '../controllers/project.controller.js';
 import { requireAuth, optionalAuth } from '../middlewares/auth.middleware.js';
-import { validateRequest } from '../middlewares/validate.middleware.js';
+import { validateRequest, validateUuidParams } from '../middlewares/validate.middleware.js';
 import {
   createProjectSchema,
   updateProjectSchema,
@@ -14,6 +14,7 @@ import {
 } from '../schemas/project.schema.js';
 
 const router = Router();
+validateUuidParams(router);
 
 // Proyectos públicos activos
 router.get('/', projectController.getProjects);

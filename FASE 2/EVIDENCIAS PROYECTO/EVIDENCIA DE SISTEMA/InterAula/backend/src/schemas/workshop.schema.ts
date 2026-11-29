@@ -26,7 +26,7 @@ export const createWorkshopSchema = z
 export const updateWorkshopStatusSchema = z
   .object({
     status: z.enum(['scheduled', 'in_progress', 'completed', 'cancelled'], {
-      errorMap: () => ({ message: 'Estado inválido. Opciones: scheduled, in_progress, completed, cancelled' }),
+      error: () => ({ message: 'Estado inválido. Opciones: scheduled, in_progress, completed, cancelled' }),
     }),
   })
   .strict();

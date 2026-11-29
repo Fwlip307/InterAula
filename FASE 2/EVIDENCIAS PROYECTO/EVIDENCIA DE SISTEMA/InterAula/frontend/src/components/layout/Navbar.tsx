@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useCalmMode } from '../../context/CalmModeContext';
 import { profileService } from '../../services/profile.service';
+import {useWorkspaceAccess} from '../../context/WorkspaceAccessContext';
 import { messagingService } from '../../services/messaging.service';
 import type { Profile } from '../../types/profile';
 import interaulaLogo from '../../assets/branding/interaula-logo.png';
@@ -61,6 +62,8 @@ export default function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const [profile, setProfile] = useState<Profile | null>(null);
+  const {access} = useWorkspaceAccess();
+  const canAdministrate = Boolean(access?.canReviewTutors || access?.canManageCatalog);
   const [unreadMessages, setUnreadMessages] = useState(0);
   const [openCategory, setOpenCategory] = useState<NavigationCategoryId | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -278,6 +281,7 @@ export default function Navbar() {
                     <span>{item.label}</span>
                   </Link>
                 ))}
+                {canAdministrate&&<Link to="/admin" className="ia-dropdown-item" onClick={close}><SettingsIcon size={15}/><span>Administración y revisión</span></Link>}
                 <div className="ia-dropdown-divider" />
                 <button
                   type="button"
@@ -356,6 +360,7 @@ export default function Navbar() {
                 <span>{item.label}</span>
               </Link>
             ))}
+            {canAdministrate&&<Link to="/admin" className="ia-mobile-nav-item" onClick={close}><SettingsIcon size={15}/><span>Administración y revisión</span></Link>}
             <button
               type="button"
               className="ia-mobile-nav-item"

@@ -23,6 +23,7 @@ export interface AcademicNote {
   contentJson: Record<string, any>;
   sourceType: NoteSourceType;
   fileUrl: string | null;
+  fileUnavailable?: boolean;
   fileName: string | null;
   fileMime: string | null;
   fileSize: number;

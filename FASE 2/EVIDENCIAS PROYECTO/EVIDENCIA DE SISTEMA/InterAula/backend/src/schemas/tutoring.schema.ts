@@ -5,7 +5,7 @@ const T_RULES = BUSINESS_RULES.TUTORING;
 
 export const requestSessionSchema = z
   .object({
-    tutor_id: z.string().uuid('Identificador de tutor inválido'),
+    tutor_id: z.string().guid('Identificador de tutor inválido'),
     subject_id: z.string().trim().min(1, 'La materia es obligatoria'),
     scheduled_at: z.string().datetime({ message: 'Fecha programada debe tener formato ISO 8601' }),
     duration_minutes: z
@@ -22,7 +22,7 @@ export const requestSessionSchema = z
 export const updateSessionStatusSchema = z
   .object({
     status: z.enum(['accepted', 'rejected', 'completed', 'cancelled'], {
-      errorMap: () => ({ message: 'Estado inválido. Opciones: accepted, rejected, completed, cancelled' }),
+      error: () => ({ message: 'Estado inválido. Opciones: accepted, rejected, completed, cancelled' }),
     }),
     cancellation_reason: z.string().trim().max(500).optional(),
   })
@@ -38,7 +38,7 @@ export const submitReviewSchema=z.object({
 
 export const registerAttendanceSchema = z
   .object({
-    session_id: z.string().uuid('ID de sesión inválido'),
+    session_id: z.string().guid('ID de sesión inválido'),
     action: z.enum(['join', 'leave', 'heartbeat']),
     elapsed_minutes: z.number().min(0).max(T_RULES.MAX_DURATION_MINUTES).optional(),
   })

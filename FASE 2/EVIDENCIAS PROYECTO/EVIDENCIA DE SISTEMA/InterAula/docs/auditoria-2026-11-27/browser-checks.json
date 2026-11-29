@@ -1,0 +1,133 @@
+{
+  "checks": [
+    {
+      "type": "production-public",
+      "route": "/login",
+      "passed": true
+    },
+    {
+      "type": "production-public",
+      "route": "/register",
+      "passed": true
+    },
+    {
+      "type": "production-public",
+      "route": "/forgot-password",
+      "passed": true
+    },
+    {
+      "type": "production-public",
+      "route": "/dashboard",
+      "passed": true
+    },
+    {
+      "type": "production-public",
+      "route": "/messages",
+      "passed": true
+    },
+    {
+      "type": "isolated-current-components",
+      "screen": "forYou",
+      "width": 1440,
+      "passed": true
+    },
+    {
+      "type": "isolated-current-components",
+      "screen": "forYou",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "type": "isolated-current-components",
+      "screen": "forYou",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "type": "isolated-current-components",
+      "screen": "tutor",
+      "width": 1440,
+      "passed": true
+    },
+    {
+      "type": "isolated-current-components",
+      "screen": "tutor",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "type": "isolated-current-components",
+      "screen": "tutor",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "type": "isolated-current-components",
+      "screen": "adaptive",
+      "width": 1440,
+      "passed": true
+    },
+    {
+      "type": "isolated-current-components",
+      "screen": "adaptive",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "type": "isolated-current-components",
+      "screen": "adaptive",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "type": "isolated-current-components",
+      "screen": "messages",
+      "width": 1440,
+      "passed": true
+    },
+    {
+      "type": "isolated-current-components",
+      "screen": "messages",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "type": "isolated-current-components",
+      "screen": "messages",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "type": "isolated-current-components",
+      "screen": "picker",
+      "width": 1440,
+      "passed": true
+    },
+    {
+      "type": "isolated-current-components",
+      "screen": "picker",
+      "width": 390,
+      "passed": true
+    },
+    {
+      "type": "isolated-current-components",
+      "screen": "picker",
+      "width": 320,
+      "passed": true
+    },
+    {
+      "type": "subject-picker",
+      "passed": true
+    },
+    {
+      "type": "feed-error-recovery-control",
+      "passed": true
+    },
+    {
+      "type": "messages-error",
+      "passed": true
+    }
+  ],
+  "exceptions": [],
+  "scope": "Public screens use Docker. Edited components use current React code with in-tab services and an isolated identity; no real user records are written."
+}

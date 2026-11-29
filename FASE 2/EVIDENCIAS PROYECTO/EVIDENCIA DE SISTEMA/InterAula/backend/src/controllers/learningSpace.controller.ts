@@ -21,7 +21,7 @@ import {
 export const learningSpaceController = {
   async sharedSupports(req:AuthenticatedRequest,res:Response,next:NextFunction) {
     try {
-      const query=z.object({project_id:z.string().uuid().optional()}).strict().parse(req.query);
+      const query=z.object({project_id:z.string().guid().optional()}).strict().parse(req.query);
       const data=await result(clientFor(req.token!).rpc('get_shared_learning_supports',{p_project_id:query.project_id||null}));
       res.json({success:true,data});
     } catch(error){next(error);}

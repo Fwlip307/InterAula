@@ -17,7 +17,7 @@ export {
 
 export const teacherEndorsementSchema = z
   .object({
-    subject_id: z.string().uuid('ID de asignatura inválido'),
+    subject_id: z.string().guid('ID de asignatura inválido'),
     professor_name: z.string().trim().min(2, 'El nombre del docente debe tener al menos 2 caracteres').max(120),
     professor_email: z.string().trim().email('Correo electrónico del docente inválido').max(254),
     message: z.string().trim().max(1500, 'El mensaje no puede superar 1500 caracteres'),
@@ -26,6 +26,7 @@ export const teacherEndorsementSchema = z
 
 export const assignPracticalExerciseSchema = z
   .object({
+    expected_updated_at:z.string().datetime({offset:true}),
     practical_exercise_title: z.string().trim().min(V_RULES.PRACTICAL_EXERCISE.MIN_TITLE_LENGTH, `El ejercicio práctico debe tener al menos ${V_RULES.PRACTICAL_EXERCISE.MIN_TITLE_LENGTH} caracteres`).max(V_RULES.PRACTICAL_EXERCISE.MAX_TITLE_LENGTH),
   })
   .strict();
@@ -39,17 +40,18 @@ export const submitPracticalEvaluationSchema = z
 
 export const reviewVerificationRequestSchema = z
   .object({
+    expected_updated_at:z.string().datetime({offset:true}),
     status: z.enum(['approved', 'rejected', 'requires_reevaluation'], {
-      errorMap: () => ({ message: 'Estado inválido. Opciones: approved, rejected, requires_reevaluation' }),
+      error: () => ({ message: 'Estado inválido. Opciones: approved, rejected, requires_reevaluation' }),
     }),
-    reviewer_feedback: z.string().trim().min(V_RULES.PRACTICAL_EXERCISE.MIN_FEEDBACK_LENGTH, `La retroalimentación debe tener al menos ${V_RULES.PRACTICAL_EXERCISE.MIN_FEEDBACK_LENGTH} caracteres`).max(V_RULES.PRACTICAL_EXERCISE.MAX_FEEDBACK_LENGTH),
+    reviewer_feedback: z.string().trim().min(40, 'Justifica el dictamen con al menos 40 caracteres').max(V_RULES.PRACTICAL_EXERCISE.MAX_FEEDBACK_LENGTH),
     practical_exercise_title: z.string().trim().max(V_RULES.PRACTICAL_EXERCISE.MAX_TITLE_LENGTH).optional(),
   })
   .strict();
 
 export const saveCertificateExtractionSchema = z
   .object({
-    request_id: z.string().uuid('ID de solicitud de verificación inválido').optional(),
+    request_id: z.string().guid('ID de solicitud de verificación inválido').optional(),
     document_path: z.string().trim().min(1, 'Ruta de documento obligatoria'),
     document_filename: z.string().trim().min(1, 'Nombre de archivo obligatorio'),
     document_size_bytes: z.number().int().min(1),

@@ -1,5 +1,6 @@
 import {
   createContext,
+  Fragment,
   useContext,
   useEffect,
   useMemo,
@@ -25,6 +26,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let mounted = true;
+    let authEventReceived = false;
     // Remove the former shared learning cache; private data is fetched for the active session.
     try { localStorage.removeItem('interaula_learning_space_v1'); } catch { /* Storage may be unavailable. */ }
 
@@ -37,14 +39,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           console.error('[InterAula Auth] Error obteniendo sesión:', error.message);
         }
 
-        if (mounted) {
+        if (mounted && !authEventReceived) {
           setSession(data.session);
           setUser(data.session?.user ?? null);
           setLoading(false);
         }
       } catch (err) {
         console.error('[InterAula Auth] Error inesperado cargando sesión:', err);
-        if (mounted) {
+        if (mounted && !authEventReceived) {
           setLoading(false);
         }
       }
@@ -57,6 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, newSession) => {
       if (!mounted) return;
+      authEventReceived = true;
 
       if (_event === 'SIGNED_OUT') {
         try {
@@ -100,7 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [user, session, loading]
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={value}><Fragment key={user?.id ?? 'anonymous'}>{children}</Fragment></AuthContext.Provider>;
 }
 
 // eslint-disable-next-line react-refresh/only-export-components, react/only-export-components

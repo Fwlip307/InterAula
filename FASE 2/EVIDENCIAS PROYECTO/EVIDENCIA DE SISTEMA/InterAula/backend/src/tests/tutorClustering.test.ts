@@ -55,6 +55,7 @@ test('Los filtros de materia/acreditación e inclusión se aplican antes de reco
  f.pool.push({id:id(9),display_name:'Sin acreditar',profile_offered_subjects:[{subject_id:'math',is_verified:false,subject:{name:'Matemáticas'}}]} as any);
  const result=await tutorRecommendationsService.list(id(1),{priority:'communication',subjectId:'math'});
  assert.equal(result.model.method,'kmeans');assert.deepEqual(result.tutors.map(t=>t.id),[id(2),id(8)]);
+ assert.deepEqual(result.availableSubjects.map((s:any)=>s.id).sort(),['math','python'],'Cambiar de materia no debe eliminar las otras materias realmente ofrecidas');
  const inclusive=await tutorRecommendationsService.list(id(99),{priority:'communication',onlyInclusive:'true'});
  assert.deepEqual(inclusive.tutors.map(t=>t.id),[id(1)]);
  const accent=await tutorRecommendationsService.list(id(99),{priority:'communication',search:'matematicas'});

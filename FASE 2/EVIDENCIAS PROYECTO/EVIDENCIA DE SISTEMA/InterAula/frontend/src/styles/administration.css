@@ -1,0 +1,59 @@
+.ia-admin{max-width:1100px;margin:auto;display:grid;gap:18px;color:var(--ia-text-main)}.ia-admin h1{font-size:1.6rem}.ia-admin h2{font-size:1.2rem}.ia-admin p{line-height:1.6}.ia-admin-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}.ia-admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.ia-admin-stats .ia-card{display:grid;gap:8px;margin:0}.ia-admin-stats strong{font-size:1.8rem}.ia-admin-stats span{font-size:.85rem}.ia-admin-section{display:grid;gap:16px}.ia-admin-form{display:grid;gap:14px;padding:16px;border:1px solid var(--ia-border);border-radius:12px}.ia-admin-form label,.ia-admin-review label{display:grid;gap:6px}.ia-admin-list{display:grid;gap:10px}.ia-admin-list article{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;border:1px solid var(--ia-border);border-radius:10px}.ia-admin-list p{margin:6px 0;font-size:.85rem}.ia-admin-review{display:grid;gap:14px;border:1px solid var(--ia-border);border-radius:12px;padding:18px}.ia-admin textarea{min-height:90px}.ia-admin button{max-width:100%}.ia-admin label:has(input[type=checkbox]){display:flex;align-items:flex-start;gap:10px}.ia-admin nav{justify-content:flex-start}.ia-admin-form p{font-size:.85rem;color:var(--ia-text-muted)}
+
+.ia-admin-shell {display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100vh;background:var(--ia-bg-body);color:var(--ia-text-main);font-family:var(--ia-font)}
+.ia-admin-sidebar {background:#14243c;color:#e9eff9;padding:28px 18px;display:flex;flex-direction:column;gap:22px;min-width:0}
+.ia-admin-brand {display:flex;gap:10px;align-items:center;font-size:1.3rem;font-weight:750;padding:0 10px}
+.ia-admin-brand img {width:35px;height:35px;object-fit:contain}
+.ia-admin-brand small {display:block;font-size:.75rem;font-weight:400;color:#bac9df;margin-top:3px}
+.ia-admin-sidebar-label {font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#b5c5dd;margin:12px 10px 0}
+.ia-admin-sidebar nav {display:grid;gap:6px}
+.ia-admin-nav-link {display:flex;align-items:center;gap:11px;padding:12px;border-radius:10px;font-size:.87rem;line-height:1.4;color:#dbe5f3}
+.ia-admin-nav-link:hover {background:#1c3555}
+.ia-admin-nav-link.active {background:#2c4e7d;color:#fff;box-shadow:inset 3px 0 #8bbdff}
+.ia-admin-nav-link svg {flex-shrink:0}
+.ia-admin-sidebar-note {margin-top:auto;border-top:1px solid #36506d;padding:20px 10px 0;color:#b9c9df;font-size:.78rem;line-height:1.6}
+.ia-admin-body {min-width:0;display:flex;flex-direction:column}
+.ia-admin-topbar {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px;padding:20px 30px;border-bottom:1px solid var(--ia-border);background:var(--ia-bg-card)}
+.ia-admin-eyebrow {font-size:.69rem;letter-spacing:.08em;font-weight:700;color:var(--ia-text-muted)}
+.ia-admin-topbar p {margin:4px 0 0;font-size:.95rem;font-weight:650}
+.ia-admin-topbar-actions {display:flex;gap:16px;align-items:center;flex-wrap:wrap;min-width:0}
+.ia-admin-topbar-actions button {display:inline-flex;gap:6px;align-items:center}
+.ia-admin-account {display:flex;gap:9px;align-items:center;font-size:.82rem;overflow-wrap:anywhere}
+.ia-admin-account small {display:block;color:var(--ia-text-muted);font-size:.7rem;margin-top:3px}
+.ia-admin-avatar {display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;border-radius:50%;background:var(--ia-primary-subtle);color:var(--ia-primary);font-weight:700}
+.ia-admin-content {flex:1;padding:32px;min-width:0;outline:none}
+.ia-admin-page-heading {display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin:4px 0 8px}
+.ia-admin-page-heading h1 {margin:9px 0;font-size:clamp(1.45rem,2.1vw,1.9rem);letter-spacing:-.025em;line-height:1.25}
+.ia-admin-page-heading p {margin:0;color:var(--ia-text-muted);max-width:680px}
+.ia-admin-actions-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:16px}
+.ia-admin .ia-card {margin:0;min-width:0}
+.ia-admin-action-card {border-top:3px solid var(--ia-primary-border);transition:border-color .15s}
+.ia-admin-action-card:hover {border-color:var(--ia-primary)}
+.ia-admin-action-card h2 {display:flex;justify-content:space-between;align-items:center;margin:0 0 9px;font-size:1rem}
+.ia-admin-action-card p {margin:0;font-size:.87rem;color:var(--ia-text-muted)}
+.ia-admin-role-note {border-left:4px solid var(--ia-primary-border)}
+.ia-admin-role-note h2 {margin-top:0}
+.ia-admin-role-note p {font-size:.87rem;color:var(--ia-text-body)}
+.ia-admin-audit-entry {padding:10px 0;border-bottom:1px solid var(--ia-border);overflow-wrap:anywhere}
+.ia-admin-footer {display:flex;align-items:center;gap:8px;padding:22px 32px;color:var(--ia-text-muted);font-size:.76rem;border-top:1px solid var(--ia-border)}
+.ia-admin-section>label {display:grid;gap:8px}
+.ia-admin-list strong,.ia-admin-review,.ia-admin-form {overflow-wrap:anywhere}
+.ia-admin-shell input:not([type=checkbox]),.ia-admin-shell textarea,.ia-admin-shell select {max-width:100%;min-width:0}
+.ia-workspace-status {max-width:640px;margin:50px auto!important;display:grid;gap:15px}
+.ia-admin-shell a:focus-visible,.ia-admin-shell button:focus-visible {outline:3px solid #70a9ff;outline-offset:3px}
+@media(max-width:1050px) {.ia-admin-topbar-actions{gap:10px}.ia-admin-account{display:none}.ia-admin-content{padding:24px}}
+@media(max-width:720px) {
+ .ia-admin-shell{grid-template-columns:minmax(0,1fr)}
+ .ia-admin-sidebar{padding:20px 16px;gap:15px}
+ .ia-admin-sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ia-admin-sidebar-label,.ia-admin-sidebar-note{display:none}
+ .ia-admin-nav-link{padding:10px;font-size:.8rem}
+ .ia-admin-topbar{padding:16px;gap:12px}
+ .ia-admin-topbar-actions{justify-content:space-between;width:100%}
+ .ia-admin-content{padding:22px 14px}
+ .ia-admin-footer{padding:20px 14px}
+ .ia-admin-form,.ia-admin-review{padding:13px}
+ .ia-admin-page-heading{gap:14px}
+ .ia-workspace-status{margin:20px 12px!important}
+}
+@media(prefers-reduced-motion:reduce){.ia-admin-action-card{transition:none}}

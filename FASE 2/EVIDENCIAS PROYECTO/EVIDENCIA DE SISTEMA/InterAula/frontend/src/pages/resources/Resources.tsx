@@ -1,4 +1,6 @@
+import {useInventoryRevision} from '../../hooks/useInventoryRevision';
 import {useLatestRequest} from '../../hooks/useLatestRequest';
+import {availableValues,availableSelection} from '../../utils/availableOptions';
 import ReportLink from '../../components/common/ReportLink';
 import ModuleNavigation from '../../components/common/ModuleNavigation';
 import { safeNoteHtml, escapeHtml } from '../../utils/safeHtml';
@@ -57,6 +59,7 @@ function formatFileSize(bytes?: number): string {
 
 export default function Resources() {
   const { user } = useAuth();
+  const inventoryRevision=useInventoryRevision();
   const { preferences, updatePreferences } = useCalmMode();
   const [recommendationParams] = useSearchParams();
   const recommendedNoteId = recommendationParams.get('note');
@@ -122,7 +125,7 @@ export default function Resources() {
         }
       })
       .catch(() => {});
-  }, []);
+  }, [inventoryRevision]);
 
   const beginNotesRequest=useLatestRequest();
   const fetchNotes = useCallback(async () => {
@@ -131,14 +134,7 @@ export default function Resources() {
     setErrorMsg('');
     try {
       const [publicData, ownData] = await Promise.all([
-        notesService.getNotes({
-          search: searchTerm,
-          subject_name: selectedSubject,
-          category: selectedCategory,
-          folder: selectedFolder,
-          source_type: selectedFormat,
-          sort: sortBy,
-        }),
+        notesService.getNotes(),
         user ? notesService.getMyNotes() : Promise.resolve([]),
       ]);
       if(!isCurrent())return;
@@ -151,7 +147,7 @@ export default function Resources() {
     } finally {
       if(isCurrent())setLoading(false);
     }
-  }, [searchTerm, selectedSubject, selectedCategory, selectedFolder, selectedFormat, sortBy, user, beginNotesRequest]);
+  }, [user, beginNotesRequest, inventoryRevision]);
 
   useEffect(() => {
     fetchNotes();
@@ -351,15 +347,7 @@ export default function Resources() {
   }
 
   // Filtrar lista según pestaña activa
-  const foldersAvailable = Array.from(
-    new Set(
-      [...notes, ...myNotes]
-        .map((n) => n.folder)
-        .filter((f): f is string => Boolean(f && f.trim()))
-    )
-  );
-
-  const displayedList = (() => {
+  const inventoryList = (() => {
     if (activeTab === 'mine') {
       return myNotes.filter((n) => !n.isDraft);
     }
@@ -368,6 +356,23 @@ export default function Resources() {
     }
     return notes.filter((n) => !n.isDraft);
   })();
+
+  const availableSubjects=availableValues(inventoryList,n=>n.subjectName);
+  const availableCategories=availableValues(inventoryList,n=>n.category);
+  const foldersAvailable=availableValues(inventoryList,n=>n.folder);
+  const availableFormats=availableValues(inventoryList,n=>n.sourceType);
+  const activeSubject=availableSelection(selectedSubject,availableSubjects);
+  const activeCategory=availableSelection(selectedCategory,availableCategories);
+  const activeFolder=availableSelection(selectedFolder,foldersAvailable);
+  const activeFormat=availableSelection(selectedFormat,availableFormats);
+  const displayedList=inventoryList.filter(note=>{
+    if(activeSubject!=='all'&&note.subjectName!==activeSubject)return false;
+    if(activeCategory!=='all'&&note.category!==activeCategory)return false;
+    if(activeFolder!=='all'&&note.folder!==activeFolder)return false;
+    if(activeFormat!=='all'&&note.sourceType!==activeFormat)return false;
+    const query=searchTerm.trim().toLocaleLowerCase();
+    return !query||[note.title,note.summary,note.subjectName,note.authorName,...(note.tags||[])].join(' ').toLocaleLowerCase().includes(query);
+  }).sort((a,b)=>sortBy==='title'?a.title.localeCompare(b.title,'es'):sortBy==='popular'?b.downloadsCount-a.downloadsCount:Date.parse(b.createdAt)-Date.parse(a.createdAt));
 
   const visibleNotes = displayedList.slice(0, visibleCount);
 
@@ -793,6 +798,7 @@ export default function Resources() {
               Opciones de Descarga y Exportación:
             </strong>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              {selectedNote.fileUnavailable && <p role="status">El archivo original no está disponible ahora. Vuelve a abrir el apunte para reintentar.</p>}
               {selectedNote.sourceType === 'upload' && selectedNote.fileUrl && (
                 <button
                   type="button"
@@ -872,11 +878,11 @@ export default function Resources() {
                 aria-label="Filtrar por asignatura"
                 className="ia-select"
                 style={{ flex: '0 1 230px', minWidth: '175px' }}
-                value={selectedSubject}
+                value={activeSubject}
                 onChange={(e) => setSelectedSubject(e.target.value)}
               >
                 <option value="all">Todas las asignaturas</option>
-                {subjectsList.map((s) => (
+                {availableSubjects.map((s) => (
                   <option key={s} value={s}>
                     {s}
                   </option>
@@ -910,11 +916,11 @@ export default function Resources() {
                 <select
                   aria-label="Filtrar por categoría"
                   className="ia-select"
-                  value={selectedCategory}
+                  value={activeCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
                 >
                   <option value="all">Todos los tipos</option>
-                  {BUSINESS_RULES.NOTES.CATEGORIES.map((c) => (
+                  {availableCategories.map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
@@ -925,7 +931,7 @@ export default function Resources() {
                   <select
                     aria-label="Filtrar por carpeta"
                     className="ia-select"
-                    value={selectedFolder}
+                    value={activeFolder}
                     onChange={(e) => setSelectedFolder(e.target.value)}
                   >
                     <option value="all">Todas las carpetas</option>
@@ -940,12 +946,12 @@ export default function Resources() {
                 <select
                   aria-label="Filtrar por origen"
                   className="ia-select"
-                  value={selectedFormat}
+                  value={activeFormat}
                   onChange={(e) => setSelectedFormat(e.target.value)}
                 >
                   <option value="all">Origen: Todos</option>
-                  <option value="editor">Editor InterAula</option>
-                  <option value="upload">Archivos subidos</option>
+                  {availableFormats.includes('editor')&&<option value="editor">Editor InterAula</option>}
+                  {availableFormats.includes('upload')&&<option value="upload">Archivos subidos</option>}
                 </select>
               </div>
             </details>
