@@ -6,6 +6,7 @@ import PublicOnlyRoute from '../components/routing/PublicOnlyRoute';
 import AppLayout from '../components/layout/AppLayout';
 import AdminLayout from '../components/layout/AdminLayout';
 import WorkspaceRoute from '../components/routing/WorkspaceRoute';
+import LegacyManagementRoute from '../components/routing/LegacyManagementRoute';
 
 // Carga diferida (lazy loading) para reducir el tamaño del bundle inicial
 const Home = lazy(() => import('../pages/Home'));
@@ -31,6 +32,7 @@ const AcademicCommunity = lazy(() => import('../pages/AcademicCommunity'));
 const SupportCenter=lazy(()=>import('../pages/SupportCenter'));
 const LearningSpace = lazy(() => import('../pages/learning/LearningSpace'));
 const Administration=lazy(()=>import('../pages/admin/Administration'));
+const ProfessorWorkspace=lazy(()=>import('../pages/professor/ProfessorWorkspace'));
 
 function RouteLoadingFallback() {
   return (
@@ -130,14 +132,19 @@ export default function AppRouter() {
 
         <Route path="/admin" element={<ProtectedRoute><WorkspaceRoute workspace="admin"><AdminLayout/></WorkspaceRoute></ProtectedRoute>}>
           <Route index element={<Administration/>}/>
-          <Route path=":section" element={<Administration/>}/>
           <Route path="*" element={<Navigate to="/admin" replace/>}/>
         </Route>
+
+        <Route path="/profesor" element={<ProtectedRoute><WorkspaceRoute workspace="professor"><AdminLayout workspace="professor"/></WorkspaceRoute></ProtectedRoute>}>
+          <Route index element={<ProfessorWorkspace/>}/>
+          <Route path="*" element={<Navigate to="/profesor" replace/>}/>
+        </Route>
+        <Route path="/admin/:section" element={<ProtectedRoute><LegacyManagementRoute/></ProtectedRoute>}/>
 
         {/* Aula Virtual de Tutoría (experiencia full-screen dedicada y abierta a invitados) */}
         <Route
           path="/tutoring/room/:sessionId"
-          element={<VirtualClassroom />}
+          element={<ProtectedRoute><WorkspaceRoute workspace="student"><VirtualClassroom /></WorkspaceRoute></ProtectedRoute>}
         />
 
         {/* Fallback para cualquier otra ruta */}

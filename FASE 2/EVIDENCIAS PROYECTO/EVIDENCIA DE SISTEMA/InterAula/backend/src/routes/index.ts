@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import adminRoutes from './admin.routes.js';
+import academicRoutes from './academic.routes.js';
 import profileRoutes from './profile.routes.js';
 import tutoringRoutes from './tutoring.routes.js';
 import workshopRoutes from './workshop.routes.js';
@@ -28,6 +29,7 @@ router.get('/health', (_req, res) => {
 
 // Rutas de dominio
 router.use('/admin',adminRoutes);
+router.use('/academic',academicRoutes);
 router.use('/profiles', profileRoutes);
 router.use('/tutoring', tutoringRoutes);
 router.use('/workshops', workshopRoutes);

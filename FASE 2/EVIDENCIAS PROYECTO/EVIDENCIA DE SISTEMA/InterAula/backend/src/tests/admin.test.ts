@@ -62,9 +62,11 @@ test('API administrativa: no acepta roles del perfil, metadatos editables ni cue
  assert.equal(canManageCatalog(user),false);
  assert.equal(canManageCatalog({...user,app_metadata:{interaula_permissions:['catalog_admin']}}),true);
  assert.equal(canManageCatalog({...user,app_metadata:{interaula_permissions:['catalog_admin'],interaula_demo_set:'fictitious'}}),false);
- for(const url of ['/api/admin/context','/api/admin/catalog','/api/admin/overview','/api/admin/audit'])assert.equal((await request(app).get(url)).status,401);
+ for(const url of ['/api/admin/context','/api/admin/catalog','/api/admin/overview','/api/admin/audit','/api/admin/users'])assert.equal((await request(app).get(url)).status,401);
  t.mock.method(supabasePublic.auth,'getUser',async()=>({data:{user},error:null}));
  assert.equal((await request(app).get('/api/admin/catalog').set('Authorization','Bearer isolated')).status,403);
+ assert.equal((await request(app).get('/api/admin/users').set('Authorization','Bearer isolated')).status,403);
+ assert.equal((await request(app).get('/api/admin/users?page=0').set('Authorization','Bearer isolated')).status,400);
  assert.equal((await request(app).post('/api/admin/catalog/subjects').set('Authorization','Bearer isolated').send({name:'Materia',category:null,reason:'Motivo suficientemente largo',role:'admin'})).status,400);
  // An old audit table alone does not mean the new catalog migration is ready.
  const previousKey=env.supabaseServiceRoleKey;
@@ -81,6 +83,29 @@ test('API administrativa: no acepta roles del perfil, metadatos editables ni cue
  const calls:any[]=[];t.mock.method(adminService,'context',async(...args:any[])=>{calls.push(args);return {canManageCatalog:false,canReviewTutors:false,schemaReady:false};});
  assert.equal((await request(app).get('/api/admin/context').set('Authorization','Bearer isolated')).status,200);
  assert.equal(calls[0][0].id,user.id);
+});
+
+test('Directorio administrativo: pagina cuentas, limita campos y escapa la búsqueda sin exponer preferencias privadas',async t=>{
+ const previousKey=env.supabaseServiceRoleKey;env.supabaseServiceRoleKey='isolated-directory-key';
+ const calls:URL[]=[];const account=id(4501);
+ t.mock.method(globalThis,'fetch',async(input:any,init:any)=>{
+  const url=new URL(typeof input==='string'?input:input.url);calls.push(url);
+  const table=url.pathname.split('/').at(-1);
+  const rows=table==='profiles'?[{id:account,display_name:'Cuenta aislada',email:'account@example.test',institution:null,career:null,created_at:'2026-11-30T12:00:00Z'}]:table==='academic_validators'?[{profile_id:account}]:table==='admin_governance_state'?{accounts:[{id:account,isAdmin:false,restrictions:[]}]}:[];
+  assert.ok(!String(init?.headers).includes('password'));
+  return new Response(JSON.stringify(rows),{status:200,headers:{'Content-Type':'application/json','Content-Range':table==='profiles'?'20-20/41':'0-0/1'}});
+ });
+ try{
+  const result=await adminService.users({id:id(4500),app_metadata:{interaula_permissions:['catalog_admin']}},{search:'a,b%_"',page:2});
+  assert.equal(result.total,41);assert.equal(result.pageSize,20);assert.equal(result.items[0].isProfessor,true);assert.equal(result.items[0].isTutor,false);
+  assert.equal('learning_preferences' in result.items[0],false);
+  const profiles=calls.find(url=>url.pathname.endsWith('/profiles'))!;
+  assert.equal(profiles.searchParams.get('limit'),'20');assert.equal(profiles.searchParams.get('offset'),'20');
+  assert.ok(!profiles.searchParams.get('select')!.includes('*'));
+  assert.ok(!profiles.searchParams.get('select')!.includes('learning_preferences'));
+  assert.ok(profiles.searchParams.get('or')!.includes('a,b\\%\\_\\"'));
+  assert.equal(calls.length,4);assert.equal(result.governanceReady,true);
+ }finally{env.supabaseServiceRoleKey=previousKey;}
 });
 
 test('Revisión manual: rechaza autoevaluación, respuesta antigua y aprobación sin respaldo',async t=>{

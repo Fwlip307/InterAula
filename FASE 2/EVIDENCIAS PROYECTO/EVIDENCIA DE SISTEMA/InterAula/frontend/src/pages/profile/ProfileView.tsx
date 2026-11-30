@@ -38,6 +38,7 @@ import { isValidUrl } from '../../utils/validators';
 import TutorStats from '../../components/common/TutorStats';
 import BadgeList from '../../components/common/BadgeList';
 import TutorReputationPanel from '../../components/common/TutorReputationPanel';
+import TutorDevelopment from '../../components/academic/TutorDevelopment';
 import CertificateVerificationModal from './components/CertificateVerificationModal';
 import TutorValidationBotModal from './components/TutorValidationBotModal';
 import TeacherEndorsementModal from './components/TeacherEndorsementModal';
@@ -79,7 +80,7 @@ export default function ProfileView() {
   const [neededSubjects, setNeededSubjects] = useState<NeededSubject[]>([]);
   const [tutorStats, setTutorStats] = useState<TutorStatistics | null>(null);
   const [badges, setBadges] = useState<UserBadge[]>([]);
-  const [_verificationRequests, setVerificationRequests] = useState<TutorVerificationRequest[]>([]);
+  const [verificationRequests, setVerificationRequests] = useState<TutorVerificationRequest[]>([]);
   const [myProjects, setMyProjects] = useState<Project[]>([]);
   const [myNotes, setMyNotes] = useState<AcademicNote[]>([]);
 
@@ -568,7 +569,7 @@ export default function ProfileView() {
       </section>
 
       <ModuleNavigation label="Secciones de mi perfil" active={activeTab} onSelect={handleTabChange}
-        primary={[{id:'personal',label:'Mis datos'},{id:'interests',label:'Mis intereses'},{id:'tutoring',label:'Ofrecer tutorías'}]}
+        primary={[{id:'personal',label:'Mis datos'},{id:'interests',label:'Mis intereses'},{id:'tutoring',label:'Mi desarrollo como tutor'}]}
         secondary={[{id:'learning',label:'Materias que quiero reforzar'}]} />
 
       {activeTab === 'interests' && <InterestPreferences key={user?.id} />}
@@ -683,6 +684,7 @@ export default function ProfileView() {
       {/* ========================================================================= */}
       {activeTab === 'tutoring' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <TutorDevelopment subjects={offeredSubjects} requests={verificationRequests} statistics={tutorStats}/>
           {/* GUÍA DESPLEGABLE PARA CERTIFICARSE COMO TUTOR */}
           <details
             className="ia-card ia-accreditation-guide-disclosure"
@@ -956,11 +958,11 @@ export default function ProfileView() {
           {user&&<InclusiveAccreditationSection userId={user.id}/>}
 
           {/* Subcomponente: Materias habilitadas para impartir */}
-          <VerificationRequestsSection/>
+          <div id="mis-solicitudes-tutor"><VerificationRequestsSection/></div>
           <OfferedSubjectsSection offeredSubjects={offeredSubjects}/>
 
           {/* Acreditación y Habilitación: Tarjeta 1 (Habilitación Técnica Comunitaria) */}
-          <div data-orientation="tutor-accreditation"
+          <div id="acreditar-tutoria" data-orientation="tutor-accreditation"
             className="ia-card"
             style={{
               backgroundColor: 'var(--ia-bg-card, #ffffff)',
@@ -1165,9 +1167,9 @@ export default function ProfileView() {
 
           {/* Estadísticas de Tutor y Reconocimientos (Solo para tutores habilitados) */}
           {accreditedSubjects.length > 0 && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '18px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '18px' }}>
               <TutorStats stats={tutorStats} title="Valoraciones históricas" />
-              {user&&<TutorReputationPanel profileId={user.id} own/>}
+              <div id="mi-reputacion-tutor">{user&&<TutorReputationPanel profileId={user.id} own/>}</div>
               <BadgeList badges={badges} />
             </div>
           )}

@@ -1,0 +1,21 @@
+import {Router} from 'express';
+import {z} from 'zod';
+import {requireAuth,requireAcademicValidator} from '../middlewares/auth.middleware.js';
+import {createRateLimiter} from '../middlewares/rateLimit.middleware.js';
+import {validateRequest} from '../middlewares/validate.middleware.js';
+import type {AuthenticatedRequest} from '../types/index.js';
+import {catalogDocumentSchema,catalogQuerySchema} from '../services/admin.service.js';
+import {academicService,proposalSchema,proposalQuery,proposalReview} from '../services/academic.service.js';
+
+const router=Router();
+router.use(requireAuth,createRateLimiter(90));
+router.get('/contribution-status',async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await academicService.contributionStatus(req.token!)});}catch(error){next(error);}});
+router.get('/proposals/mine',async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await academicService.mine(req.user!,req.token!)});}catch(error){next(error);}});
+router.post('/proposals',createRateLimiter(12),validateRequest({body:proposalSchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await academicService.submit(req.token!,req.body)});}catch(error){next(error);}});
+router.get('/context',requireAcademicValidator,async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await academicService.context(req.user!,req.token!)});}catch(error){next(error);}});
+router.get('/catalog',requireAcademicValidator,validateRequest({query:catalogQuerySchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await academicService.catalog(req.user!,req.token!,catalogQuerySchema.parse(req.query))});}catch(error){next(error);}});
+router.post('/catalog/:kind',requireAcademicValidator,validateRequest({params:z.object({kind:z.enum(['subjects','topics'])}),body:catalogDocumentSchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await academicService.save(req.user!,req.token!,req.params.kind as 'subjects'|'topics',req.body)});}catch(error){next(error);}});
+router.get('/proposals',requireAcademicValidator,validateRequest({query:proposalQuery}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await academicService.proposals(req.user!,req.token!,proposalQuery.parse(req.query))});}catch(error){next(error);}});
+router.post('/proposals/:id/review',requireAcademicValidator,validateRequest({params:z.object({id:z.string().guid()}),body:proposalReview}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await academicService.review(req.user!,req.token!,req.params.id,req.body)});}catch(error){next(error);}});
+router.get('/history',requireAcademicValidator,async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await academicService.history(req.user!,req.token!)});}catch(error){next(error);}});
+export default router;

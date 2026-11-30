@@ -14,6 +14,7 @@ import { getUserDisplayName, formatTutoringDateTime } from '../utils/formatters'
 import { nextStudyStep } from '../navigation/guidedNavigation';
 import ForYouSection from '../components/recommendations/ForYouSection';
 import '../styles/guidedExperience.css';
+import '../styles/administration.css';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -45,6 +46,7 @@ export default function Dashboard() {
   const next = nextStudyStep(overview?.paths || [], overview?.tasks || []);
   const name = getUserDisplayName(profile, user?.user_metadata, user?.email);
   return <div className="ia-guided-page ia-dashboard-calm-shell">
+    <div className="ia-personal-workspace-heading"><span className="ia-admin-eyebrow">MI ESPACIO / ESTUDIANTE Y TUTOR</span><p>Tu aprendizaje y tus tutorías, con una misma cuenta.</p></div>
     <StudyWelcome name={name}/>
     {error && <div className="ia-guided-notice" role="alert">{error} <button type="button" className="ia-btn-secondary" onClick={() => setRetry(value => value + 1)}>Reintentar</button></div>}
 

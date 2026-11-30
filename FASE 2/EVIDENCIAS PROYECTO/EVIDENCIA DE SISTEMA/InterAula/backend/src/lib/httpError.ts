@@ -10,6 +10,7 @@ export function requireDatabaseResult<T>(
 ): T {
   if (result.error) {
     const code = String(result.error.code || '');
+    if(code==='P0001'&&result.error.details==='CONTENT_FILTERED')throw new HttpError(422,'Revisa el texto antes de publicarlo: contiene una expresión restringida por las normas de la comunidad.','CONTENT_FILTERED');
     const status = code === '42501' ? 403
       : code === '23505' || code === '23P01' || code === '40001' ? 409
       : code === 'PGRST116' || code === 'P0002' ? 404

@@ -1,5 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import './workspaces.test.ts';
+import './tutorDevelopment.test.ts';
 
 // Test 1: Evaluador semántico de preguntas de redacción (aiQuestionEngine)
 import { evaluateRedactionAnswer } from '../src/services/aiQuestionEngine.ts';

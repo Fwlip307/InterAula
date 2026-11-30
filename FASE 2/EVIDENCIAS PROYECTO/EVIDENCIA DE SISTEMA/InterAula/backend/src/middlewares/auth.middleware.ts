@@ -3,6 +3,7 @@ import {HttpError} from '../lib/httpError.js';
 import type { Response, NextFunction } from 'express';
 import type { AuthenticatedRequest } from '../types/index.js';
 import { supabasePublic, getAuthenticatedSupabase } from '../lib/supabase.js';
+import {canManageCatalog} from '../lib/administrationPermissions.js';
 
 /**
  * Middleware que verifica de forma oficial y estricta el token JWT de Supabase Auth.
@@ -55,7 +56,7 @@ export async function requireAuth(
     req.token = token;
 
     const moderation=await moderationService.summary(token);
-    if(moderation.account&&!/^\/api\/(support|moderation)(\/|$)/.test(req.originalUrl)){
+    if(moderation.account&&!/^\/api\/(support|moderation)(\/|$)/.test(req.originalUrl)&&req.originalUrl.split('?')[0]!=='/api/admin/context'){
       res.status(403).json({success:false,error:'La cuenta tiene una restricción activa. Puedes consultar ayuda y apelar.',code:'ACCOUNT_RESTRICTED'});return;
     }
     next();
@@ -172,9 +173,9 @@ export async function requireAcademicValidator(
     return;
   }
 
-  // Bypass para roles administrativos o docentes verificados por metadatos del token
-  if (req.user.role === 'admin' || req.user.role === 'teacher') {
-    return next();
+  if (canManageCatalog(req.user)) {
+    res.status(403).json({success:false,error:'Esta cuenta gestiona administración. La revisión académica corresponde al profesor.'});
+    return;
   }
 
   try {

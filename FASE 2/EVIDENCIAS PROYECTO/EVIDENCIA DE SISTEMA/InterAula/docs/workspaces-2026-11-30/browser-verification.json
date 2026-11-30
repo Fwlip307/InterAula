@@ -1,0 +1,179 @@
+{
+  "isolated": true,
+  "remoteWrites": false,
+  "checks": [
+    {
+      "name": "Usuario y tutor comparten el portal personal",
+      "passed": true
+    },
+    {
+      "name": "Usuario sin permisos no monta ni consulta gestión o revisión académica",
+      "passed": true
+    },
+    {
+      "name": "Profesor entra en su único panel y mantiene secciones internas",
+      "passed": true
+    },
+    {
+      "name": "Profesor incorpora materias dentro de su área académica",
+      "passed": true
+    },
+    {
+      "name": "Profesor gestiona temas sin requerir identificadores técnicos",
+      "passed": true
+    },
+    {
+      "name": "Profesor orienta correcciones de propuestas de tutores",
+      "passed": true
+    },
+    {
+      "name": "Materia abre sus postulaciones sin salir del panel de profesor",
+      "passed": true
+    },
+    {
+      "name": "Revisión académica conserva dictamen e historial con servicio aislado",
+      "passed": true
+    },
+    {
+      "name": "Profesor consulta tutores y materias acreditadas",
+      "passed": true
+    },
+    {
+      "name": "Formación inclusiva queda dentro del panel académico",
+      "passed": true
+    },
+    {
+      "name": "Profesor no obtiene acceso al directorio administrativo",
+      "passed": true
+    },
+    {
+      "name": "Administrador entra en su único panel de gestión",
+      "passed": true
+    },
+    {
+      "name": "Administrador no muestra ni consulta catálogo académico",
+      "passed": true
+    },
+    {
+      "name": "Suspensión exige motivo y confirmación y actualiza el estado de la cuenta",
+      "passed": true
+    },
+    {
+      "name": "Retirada de suspensión requiere motivo y conserva una acción de historial",
+      "passed": true
+    },
+    {
+      "name": "Directorio de usuarios permite paginación",
+      "passed": true
+    },
+    {
+      "name": "Búsqueda de cuentas y estado sin coincidencias",
+      "passed": true
+    },
+    {
+      "name": "Designación preselecciona cuenta y exige justificación e identidad",
+      "passed": true
+    },
+    {
+      "name": "Administrador configura una expresión y el alcance público queda explicado",
+      "passed": true
+    },
+    {
+      "name": "Desactivar una regla conserva su registro y versión",
+      "passed": true
+    },
+    {
+      "name": "Administrador solo abre su panel, incluso al escribir una ruta docente",
+      "passed": true
+    },
+    {
+      "name": "Permisos antiguos y preferencias guardadas no abren otros portales",
+      "passed": true
+    },
+    {
+      "name": "Permiso docente revocado impide montar las revisiones",
+      "passed": true
+    },
+    {
+      "name": "Fallo al consultar permisos mantiene cerrado el panel",
+      "passed": true
+    },
+    {
+      "name": "Error de lectura se distingue de una cola vacía",
+      "passed": true
+    },
+    {
+      "name": "Esquema no habilitado se informa sin mostrar formularios operativos",
+      "passed": true
+    },
+    {
+      "name": "Filtro pendiente de activación no presenta controles operativos",
+      "passed": true
+    },
+    {
+      "name": "Cuenta suspendida conserva atención y revisión sin montar su panel",
+      "passed": true
+    },
+    {
+      "name": "Enlaces anteriores respetan el traslado de catálogo a profesor",
+      "passed": true
+    },
+    {
+      "name": "Catálogo pendiente conserva consulta y bloquea escrituras",
+      "passed": true
+    },
+    {
+      "name": "Usuario recibe orientación para iniciar su desarrollo como tutor",
+      "passed": true
+    },
+    {
+      "name": "Tutor acreditado practica y envía propuestas desde su portal personal",
+      "passed": true
+    },
+    {
+      "name": "student adaptable a 390 px sin desborde horizontal",
+      "passed": true
+    },
+    {
+      "name": "professor adaptable a 390 px sin desborde horizontal",
+      "passed": true
+    },
+    {
+      "name": "admin adaptable a 390 px sin desborde horizontal",
+      "passed": true
+    },
+    {
+      "name": "Propuestas académicas adaptables a 390 px",
+      "passed": true
+    },
+    {
+      "name": "Desarrollo de tutor adaptable a 390 px",
+      "passed": true
+    },
+    {
+      "name": "student adaptable a 320 px sin desborde horizontal",
+      "passed": true
+    },
+    {
+      "name": "professor adaptable a 320 px sin desborde horizontal",
+      "passed": true
+    },
+    {
+      "name": "admin adaptable a 320 px sin desborde horizontal",
+      "passed": true
+    },
+    {
+      "name": "Propuestas académicas adaptables a 320 px",
+      "passed": true
+    },
+    {
+      "name": "Desarrollo de tutor adaptable a 320 px",
+      "passed": true
+    },
+    {
+      "name": "Cerrar sesión abandona el panel privado",
+      "passed": true
+    }
+  ],
+  "exceptions": []
+}
