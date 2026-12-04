@@ -68,7 +68,7 @@ export const BUSINESS_RULES = {
     MAX_REPLY_LENGTH: 3000,
     MAX_TAGS: 10,
     PAGE_SIZE: 10,
-    POST_TYPES: ['pregunta', 'discusion', 'duda', 'recurso'] as const,
+    POST_TYPES: ['pregunta', 'discusion', 'duda', 'recurso','desafio'] as const,
   },
 
   // Biblioteca y Editor de Apuntes Académicos

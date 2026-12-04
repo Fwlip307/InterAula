@@ -19,3 +19,6 @@ process.env.APP_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'interaula-test
 const {mock}=await import('node:test');
 const {moderationService}=await import('../services/moderation.service.js');
 mock.method(moderationService,'summary',async()=>({enabled:false,account:false,tutoring:false,community:false}));
+// Ordinary HTTP fixtures model a pre-037 installation; dedicated access tests exercise the real resolver.
+const {accountAccessService}=await import('../lib/accountAccess.js');
+mock.method(accountAccessService,'resolve',async(user:any)=>({role:!user.app_metadata?.interaula_demo_set&&!user.user_metadata?.interaula_demo_set&&user.app_metadata?.interaula_permissions?.includes('catalog_admin')?'admin':'user',source:'legacy'}));

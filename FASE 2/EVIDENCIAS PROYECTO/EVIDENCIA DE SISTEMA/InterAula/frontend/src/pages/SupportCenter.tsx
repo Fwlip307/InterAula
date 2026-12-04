@@ -7,14 +7,14 @@ import {supportService} from '../services/support.service';
 import {INCIDENT_STATUSES,REPORT_CATEGORIES,REPORT_KINDS,type Inbox,type Incident,type IncidentSummary,type ReportKind,type IncidentAction} from '../types/support';
 import '../styles/support.css';
 
-export default function SupportCenter(){
+export default function SupportCenter({administrative=false}:{administrative?:boolean}={}){
  const [params,setParams]=useSearchParams(),caseId=params.get('case'),kind=params.get('report') as ReportKind|null,target=params.get('target');
- const [tab,setTab]=useState<'inbox'|'mine'|'review'|'measures'>(params.get('tab')==='measures'?'measures':caseId||kind?'mine':'inbox'),[reload,setReload]=useState(0);
+ const [tab,setTab]=useState<'inbox'|'mine'|'review'|'measures'>(administrative?'review':params.get('tab')==='measures'?'measures':caseId||kind?'mine':'inbox'),[reload,setReload]=useState(0);
  const [inbox,setInbox]=useState<Inbox|null>(null),[cases,setCases]=useState<IncidentSummary[]>([]),[detail,setDetail]=useState<Incident|null>(null),[canReview,setCanReview]=useState(false);
  const [context,setContext]=useState<CaseMeasures|null>(null);
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
  const [category,setCategory]=useState('other'),[description,setDescription]=useState(''),[draft,setDraft]=useState(''),[internal,setInternal]=useState('');
- useEffect(()=>{if(params.get('tab')==='measures')setTab('measures');else if(caseId||kind)setTab('mine');},[caseId,kind,params]);
+ useEffect(()=>{if(administrative)setTab('review');else if(params.get('tab')==='measures')setTab('measures');else if(caseId||kind)setTab('mine');},[caseId,kind,params,administrative]);
  useEffect(()=>{setDescription('');setCategory('other');},[kind,target]);
  useEffect(()=>{setDraft('');setInternal('');},[caseId]);
  useEffect(()=>{
@@ -28,7 +28,7 @@ export default function SupportCenter(){
   })().catch(cause=>{if(live)setError(cause.message||'No pudimos cargar el centro de ayuda.');}).finally(()=>{if(live)setLoading(false);});
   return()=>{live=false;};
  },[tab,caseId,kind,target,reload]);
- const switchTab=(next:typeof tab)=>{setTab(next);setParams(next==='measures'?{tab:'measures'}:{});setMessage('');setDraft('');setInternal('');};
+ const switchTab=(next:typeof tab)=>{setTab(next);setParams(administrative?{section:'incidents'}:next==='measures'?{tab:'measures'}:{});setMessage('');setDraft('');setInternal('');};
  const refresh=()=>setReload(value=>value+1);
  async function create(event:FormEvent){
   event.preventDefault();if(!kind||!target||busy)return;setBusy(true);setError('');
@@ -43,12 +43,12 @@ export default function SupportCenter(){
  async function read(id?:string){setBusy(true);setError('');try{await supportService.read(id);refresh();window.dispatchEvent(new Event('interaula:inbox-change'));}catch(cause:any){setError(cause.message||'No pudimos marcar el aviso.');}finally{setBusy(false);}}
  const format=(value:string)=>new Date(value).toLocaleString('es-CL');
  return <div className="ia-support">
-  <header><p className="ia-support-eyebrow">Seguimiento privado y avisos discretos</p><h1>Avisos y ayuda</h1><p>Revisa lo que requiere tu atención o informa un problema. Los reportes se revisan antes de tomar medidas.</p></header>
-  <nav aria-label="Secciones de avisos y ayuda" className="ia-support-tabs">
+  <header><p className="ia-support-eyebrow">Seguimiento privado y avisos discretos</p>{administrative?<h2>Reportes y apelaciones</h2>:<h1>Avisos y ayuda</h1>}<p>{administrative?'Revisa los antecedentes y registra una decisión justificada. Las apelaciones requieren revisión independiente.':'Revisa lo que requiere tu atención o informa un problema. Los reportes se revisan antes de tomar medidas.'}</p></header>
+  {!administrative&&<nav aria-label="Secciones de avisos y ayuda" className="ia-support-tabs">
    <button type="button" aria-pressed={tab==='inbox'} onClick={()=>switchTab('inbox')}>Avisos</button><button type="button" aria-pressed={tab==='mine'} onClick={()=>switchTab('mine')}>Mis incidencias</button>
    <button type="button" aria-pressed={tab==='measures'} onClick={()=>switchTab('measures')}>Mis medidas</button>
    {canReview&&<button type="button" aria-pressed={tab==='review'} onClick={()=>switchTab('review')}>Revisión autorizada</button>}
-  </nav>
+  </nav>}
   {message&&<p role="status" className="ia-support-notice">{message}</p>}
   {error&&<div role="alert" className="ia-support-error"><p>{error}</p><button type="button" disabled={loading||busy} onClick={refresh}>Actualizar seguimiento</button></div>}
   {loading&&<p role="status">Cargando tu seguimiento…</p>}
@@ -63,7 +63,7 @@ export default function SupportCenter(){
   </section>}
   {tab==='measures'&&<MyMeasuresPanel/>}
   {(tab==='mine'||tab==='review')&&<>
-   {kind&&target&&Object.hasOwn(REPORT_KINDS,kind)&&<form className="ia-support-card" onSubmit={create} aria-labelledby="report-title">
+   {!administrative&&kind&&target&&Object.hasOwn(REPORT_KINDS,kind)&&<form className="ia-support-card" onSubmit={create} aria-labelledby="report-title">
     <h2 id="report-title">Informar sobre {REPORT_KINDS[kind].toLowerCase()}</h2><p>El reporte original solo lo ves tú y el equipo autorizado. Un revisor preparará el resumen que corresponda compartir.</p>
     <label>Motivo<select value={category} onChange={e=>setCategory(e.target.value)}>{Object.entries(REPORT_CATEGORIES).filter(([key])=>kind==='session'||key!=='no_show').map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
     <label>Qué ocurrió<textarea minLength={20} maxLength={4000} required rows={5} value={description} onChange={e=>setDescription(e.target.value)} aria-describedby="report-help"/></label>
@@ -72,7 +72,7 @@ export default function SupportCenter(){
    </form>}
    {!loading&&!error&&<section aria-labelledby="cases-title"><h2 id="cases-title">{tab==='review'?'Cola de revisión':'Tu seguimiento'}</h2>
     <p>Las incidencias sin revisor asignado permanecen pendientes. Las apelaciones requieren una persona distinta de quien resolvió primero.</p>
-    {!cases.length?<p>No hay incidencias en esta lista. Para informar un problema, abre la sesión, perfil o contenido y elige «Informar un problema».</p>:<ul className="ia-support-list">{cases.map(item=><li key={item.id}><Link className="ia-support-case-link" to={'/support?case='+item.id}>{REPORT_KINDS[item.targetKind]} · {REPORT_CATEGORIES[item.category]||item.category}<span>{INCIDENT_STATUSES[item.status]}</span></Link></li>)}</ul>}
+    {!cases.length?<p>No hay incidencias en esta lista. Para informar un problema, abre la sesión, perfil o contenido y elige «Informar un problema».</p>:<ul className="ia-support-list">{cases.map(item=><li key={item.id}><Link className="ia-support-case-link" to={(administrative?'/admin?section=incidents&case=':'/support?case=')+item.id}>{REPORT_KINDS[item.targetKind]} · {REPORT_CATEGORIES[item.category]||item.category}<span>{INCIDENT_STATUSES[item.status]}</span></Link></li>)}</ul>}
     {cases.length===100&&<p>Se muestran las 100 incidencias actualizadas más recientemente.</p>}
    </section>}
    {!loading&&detail&&<section className="ia-support-card" aria-labelledby="incident-title">

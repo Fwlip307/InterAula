@@ -4,6 +4,7 @@ import type { Response, NextFunction } from 'express';
 import type { AuthenticatedRequest } from '../types/index.js';
 import { supabasePublic, getAuthenticatedSupabase } from '../lib/supabase.js';
 import {canManageCatalog} from '../lib/administrationPermissions.js';
+import {accountAccessService} from '../lib/accountAccess.js';
 
 /**
  * Middleware que verifica de forma oficial y estricta el token JWT de Supabase Auth.
@@ -54,6 +55,7 @@ export async function requireAuth(
       app_metadata: data.user.app_metadata,
     };
     req.token = token;
+    req.user.platformAccess=await accountAccessService.resolve(req.user);
 
     const moderation=await moderationService.summary(token);
     if(moderation.account&&!/^\/api\/(support|moderation)(\/|$)/.test(req.originalUrl)&&req.originalUrl.split('?')[0]!=='/api/admin/context'){

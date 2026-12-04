@@ -11,7 +11,7 @@ import interaulaLogo from '../../assets/branding/interaula-logo.png';
 import ThemeModeMenu from './ThemeModeMenu';
 import '../../styles/administration.css';
 
-const icons = {overview: CompassIcon, users: UsersIcon, subjects: BookOpenIcon, topics: BookOpenIcon, validators: UsersIcon, 'word-rules': ShieldCheckIcon, applications: ShieldCheckIcon, tutors: UsersIcon, inclusion: ShieldCheckIcon, history: ClockIcon};
+const icons = {overview: CompassIcon, forum:BookOpenIcon,users: UsersIcon, subjects: BookOpenIcon, topics: BookOpenIcon, validators: UsersIcon, incidents: ShieldCheckIcon, 'word-rules': ShieldCheckIcon, applications: ShieldCheckIcon, tutors: UsersIcon, inclusion: ShieldCheckIcon, history: ClockIcon};
 export default function AdminLayout({workspace = 'admin'}: {workspace?: 'admin' | 'professor'}) {
   const {user, signOut} = useAuth();
   const {access} = useWorkspaceAccess();

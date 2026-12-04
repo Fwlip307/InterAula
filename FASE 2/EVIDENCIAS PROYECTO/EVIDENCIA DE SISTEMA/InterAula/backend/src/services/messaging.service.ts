@@ -160,7 +160,7 @@ export const messagingService = {
     const myRes = await runWithPermissionFallback(token, async (db) =>
       db
         .from('direct_conversation_participants')
-        .select('conversation_id, last_read_at')
+        .select('conversation_id')
         .eq('user_id', user.id)
     );
 
@@ -534,14 +534,6 @@ export const messagingService = {
     );
 
     if (msgRes.error) mapSchemaError(msgRes.error, 'No pudimos actualizar el estado de lectura.');
-
-    await runWithPermissionFallback(token, async (db) =>
-      db
-        .from('direct_conversation_participants')
-        .update({ last_read_at: now })
-        .eq('conversation_id', conversationId)
-        .eq('user_id', user.id)
-    );
 
     return { updated: (msgRes.data || []).length };
   },

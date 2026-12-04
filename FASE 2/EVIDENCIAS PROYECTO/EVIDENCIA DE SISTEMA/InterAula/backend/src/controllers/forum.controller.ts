@@ -1,6 +1,7 @@
 import type { Response, NextFunction } from 'express';
 import type { AuthenticatedRequest } from '../types/index.js';
 import { forumBackendService } from '../services/forum.service.js';
+import {forumChallengeService} from '../services/forumChallenge.service.js';
 
 export const forumController = {
   async getPosts(req: AuthenticatedRequest, res: Response, next: NextFunction) {
@@ -37,6 +38,7 @@ export const forumController = {
 
   async createPost(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
+      if(req.body.post_type==='desafio')await forumChallengeService.assertPublisher(req.token!);
       const post = await forumBackendService.createPost(req.user!, req.token!, req.body);
       res.status(201).json({ success: true, data: post });
     } catch (err) {
@@ -98,8 +100,9 @@ export const forumController = {
   async createReply(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const { id } = req.params;
-      const { content } = req.body;
-      const reply = await forumBackendService.createReply(req.user!, req.token!, id, content);
+      const { content,reply_kind,reasoning,parent_reply_id } = req.body;
+      const extra={...(reply_kind?{reply_kind}:{}),...(reasoning!==undefined?{reasoning}:{}),...(parent_reply_id?{parent_reply_id}:{})};
+      const reply = await forumBackendService.createReply(req.user!, req.token!, id, content,extra);
       res.status(201).json({ success: true, data: reply });
     } catch (err) {
       next(err);
@@ -110,7 +113,7 @@ export const forumController = {
     try {
       const { replyId } = req.params;
       const { content } = req.body;
-      const reply = await forumBackendService.updateReply(req.user!, req.token!, replyId, content);
+      const reply = await forumBackendService.updateReply(req.user!, req.token!, replyId, content,req.body.reasoning,req.body.expected_version);
       res.json({ success: true, data: reply });
     } catch (err) {
       next(err);

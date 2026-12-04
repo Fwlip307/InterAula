@@ -1,6 +1,7 @@
 import type { Request } from 'express';
 
 export interface AuthenticatedUser {
+  platformAccess?: import('../lib/accountAccess.js').AccountAccess;
   id: string;
   email?: string;
   role?: string;

@@ -7,6 +7,8 @@ import {adminDestinations,type AdminDestination} from '../../navigation/adminNav
 import ProfessorDesignation from '../../components/admin/ProfessorDesignation';
 import UserDirectory from '../../components/admin/UserDirectory';
 import WordRules from '../../components/admin/WordRules';
+import SupportCenter from '../SupportCenter';
+import Forum from '../forum/Forum';
 import '../../styles/administration.css';
 
 export default function Administration() {
@@ -29,7 +31,7 @@ function AdminSectionContent({destination}: {destination: AdminDestination}) {
   const section=destination.section;
   const ready=Boolean(access?.schemaReady);
   useEffect(()=>{
-    if(!ready)return;
+    if(!ready||section==='forum')return;
     let active=true;setError('');setLoading(true);
     const load=async()=>{
       if(section==='overview'){const value=await adminService.overview();if(active)setOverview(value);}
@@ -39,6 +41,7 @@ function AdminSectionContent({destination}: {destination: AdminDestination}) {
     return()=>{active=false;};
   },[section,ready,reload,revision]);
   if(!access)return null;
+  if(section==='forum')return <Forum embedded/>;
   return <div className="ia-admin">
     <header className="ia-admin-page-heading"><div><span className="ia-admin-eyebrow">INTERAULA / ADMINISTRACIÓN</span><h1>{section==='overview'?'Tu panel de administración':destination.label}</h1><p>{section==='overview'?'Organiza las cuentas, designa responsables y cuida la convivencia de la comunidad.':destination.description}</p></div><button type="button" className="ia-btn-secondary" disabled={loading} onClick={()=>setReload(value=>value+1)}>Actualizar datos</button></header>
     {!ready&&<section className="ia-card" role="status"><h2>Administración pendiente de habilitar</h2><p>La gestión de cuentas y su historial todavía no están disponibles. Contacta al responsable de la plataforma para completar la habilitación.</p></section>}
@@ -51,6 +54,7 @@ function AdminSectionContent({destination}: {destination: AdminDestination}) {
     </>}
     {ready&&section==='users'&&<UserDirectory refreshKey={reload}/>}
     {ready&&section==='word-rules'&&<WordRules refreshKey={reload}/>}
+    {ready&&section==='incidents'&&(access.canReviewIncidents?<SupportCenter administrative/>:<section className="ia-card" role="status"><h2>Revisión de reportes pendiente de habilitar</h2><p>La centralización de roles conectará los reportes y las apelaciones a este panel. Las suspensiones actuales conservan su seguimiento.</p></section>)}
     {ready&&section==='validators'&&<ProfessorDesignation key={params.get('email')||''}/>}
     {ready&&section==='history'&&<section className="ia-card ia-admin-section"><h2>Cambios recientes</h2>{audit.length?audit.map(item=><article className="ia-admin-audit-entry" key={item.id}><p><strong>{item.action} · {item.entity_kind}</strong> · {new Date(item.created_at).toLocaleString('es-CL')}</p><p>{item.reason}</p></article>):!loading&&!error&&<p>Todavía no hay cambios registrados desde el panel.</p>}</section>}
   </div>;

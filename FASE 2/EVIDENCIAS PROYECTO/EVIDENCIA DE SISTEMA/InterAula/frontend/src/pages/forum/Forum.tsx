@@ -24,6 +24,11 @@ import {
 } from '../../components/common/Icons';
 import ReadAloudControls from '../../components/common/ReadAloudControls';
 import VoiceDictationButton from '../../components/common/VoiceDictationButton';
+import {useWorkspaceAccess} from '../../context/WorkspaceAccessContext';
+import ChallengeFields,{emptyChallenge,type ChallengeFormValue} from './components/ChallengeFields';
+import ChallengeThread,{ChallengeOverview} from './components/ChallengeThread';
+import {CHALLENGE_STATES} from '../../services/forum.service';
+import '../../styles/forumChallenges.css';
 
 const CATEGORIES = [
   'Todas',
@@ -40,11 +45,19 @@ const POST_TYPE_LABELS: Record<ForumPostType, { label: string; badgeClass: strin
   duda: { label: 'Duda puntual', badgeClass: 'ia-badge-amber' },
   discusion: { label: 'Debate académico', badgeClass: 'ia-badge-purple' },
   recurso: { label: 'Aporte / Recurso', badgeClass: 'ia-badge-success' },
+  desafio:{label:'Desafío académico',badgeClass:'ia-badge-purple'},
 };
 
-export default function Forum() {
+export default function Forum({embedded=false}:{embedded?:boolean}={}) {
   const { user } = useAuth();
+  const {access}=useWorkspaceAccess();
   const inventoryRevision=useInventoryRevision();
+  const [forumContext,setForumContext]=useState<Awaited<ReturnType<typeof forumService.context>>|null>(null),[contextError,setContextError]=useState('');
+  useEffect(()=>{let active=true;forumService.context().then(value=>{if(active){setForumContext(value);setContextError('');}}).catch(()=>{if(active){setForumContext(null);setContextError('No pudimos comprobar tus permisos de participación. Actualiza la página para volver a intentarlo.');}});return()=>{active=false;};},[user?.id,inventoryRevision]);
+  const personal=!access?.canManageCatalog&&!access?.canReviewTutors;
+  const canParticipate=!contextError&&(forumContext?.ready?forumContext.canParticipate:!!forumContext&&personal);
+  const canPublish=!!forumContext?.ready&&forumContext.canPublishChallenges;
+  const [challengeForm,setChallengeForm]=useState<ChallengeFormValue>(emptyChallenge);
   const [recommendationParams] = useSearchParams();
   const recommendedPostId = recommendationParams.get('post');
   const navigationLocation=useLocation();
@@ -54,7 +67,7 @@ export default function Forum() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Todas');
   const [selectedPostType, setSelectedPostType] = useState<string>('all');
-  const [selectedStatus, setSelectedStatus] = useState<'all' | 'open' | 'solved'>('all');
+  const [selectedStatus, setSelectedStatus] = useState<'all' | 'open' | 'solved' | 'under_review' | 'closed'>('all');
   const [sortBy, setSortBy] = useState<'recent' | 'popular' | 'activity'>('recent');
   const [visibleCount, setVisibleCount] = useState<number>(BUSINESS_RULES.FORUM.PAGE_SIZE);
 
@@ -99,6 +112,7 @@ export default function Forum() {
   };
 
   const beginPostsRequest=useLatestRequest();
+  const beginThreadRequest=useLatestRequest();
   const loadPosts = useCallback(async () => {
     const isCurrent=beginPostsRequest();
     setLoading(true);
@@ -121,42 +135,48 @@ export default function Forum() {
   }, [loadPosts]);
 
   const openThread = async (post: ForumQuestion) => {
+    const isCurrent=beginThreadRequest();
     setSelectedPost(post);
     setLoadingThread(true);
     setEditingReplyId(null);
     try {
       const detail = await forumService.getPostById(post.id);
+      if(!isCurrent())return;
       if (detail) {
         setSelectedPost(detail);
         setReplies(detail.replies || []);
       } else {
         const fetchedReplies = await forumService.getReplies(post.id);
+        if(!isCurrent())return;
         setReplies(fetchedReplies);
       }
     } catch {
+      if(!isCurrent())return;
       setErrorMsg('No se pudo abrir esta conversación. Vuelve al foro e inténtalo nuevamente.');
     } finally {
-      setLoadingThread(false);
+      if(isCurrent())setLoadingThread(false);
     }
   };
 
   useEffect(() => {
     if (!recommendedPostId) return;
+    const isCurrent=beginThreadRequest();
     let live = true; setLoadingThread(true);
     forumService.getPostById(recommendedPostId).then(post => {
-      if (!live) return;
+      if (!live||!isCurrent()) return;
       if (!post) { setErrorMsg('Esta publicación ya no está disponible.'); return; }
       setSelectedPost(post); setReplies(post.replies || []);
-    }).catch(() => { if (live) setErrorMsg('No se pudo abrir la publicación sugerida. Intenta nuevamente.'); })
-      .finally(() => { if (live) setLoadingThread(false); });
+    }).catch(() => { if (live&&isCurrent()) setErrorMsg('No se pudo abrir la publicación sugerida. Intenta nuevamente.'); })
+      .finally(() => { if (live&&isCurrent()) setLoadingThread(false); });
     return () => { live = false; };
-  }, [recommendedPostId]);
+  }, [recommendedPostId,beginThreadRequest]);
 
   useEffect(()=>{
     if(!recommendedPostId){setSelectedPost(null);setReplies([]);}
   },[navigationLocation.key,recommendedPostId]);
 
   const openCreateModal = () => {
+    setChallengeForm(emptyChallenge());
     setEditingPost(null);
     setPostTitle('');
     setPostCategory('Programación');
@@ -169,6 +189,8 @@ export default function Forum() {
   const openEditModal = (post: ForumQuestion, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     setEditingPost(post);
+    const deadline=post.challengeDeadline?new Date(post.challengeDeadline):null;
+    setChallengeForm({difficulty:post.challengeDifficulty||'intermediate',subjectId:post.subjectId||'',deadline:deadline?new Date(deadline.getTime()-deadline.getTimezoneOffset()*60000).toISOString().slice(0,16):'',resources:post.challengeResources||[]});
     setPostTitle(post.title);
     setPostCategory(post.category || 'General');
     setPostType(post.postType || 'pregunta');
@@ -183,6 +205,11 @@ export default function Forum() {
 
     setSubmittingPost(true);
     setErrorMsg('');
+    if(postType==='desafio'&&!canPublish){setSubmittingPost(false);showToast('Necesitas autorización para publicar desafíos.',true);return;}
+    const previousDeadline=editingPost?.challengeDeadline?new Date(editingPost.challengeDeadline):null;
+    const previousLocal=previousDeadline?new Date(previousDeadline.getTime()-previousDeadline.getTimezoneOffset()*60000).toISOString().slice(0,16):'';
+    const deadline=editingPost&&previousLocal===challengeForm.deadline?editingPost.challengeDeadline:challengeForm.deadline?new Date(challengeForm.deadline).toISOString():null;
+    const challengePayload=postType==='desafio'?{subject_id:challengeForm.subjectId,challenge_difficulty:challengeForm.difficulty,challenge_deadline:deadline||null,challenge_resources:challengeForm.resources}:{};
 
     const parsedTags = postTags
       .split(',')
@@ -191,6 +218,7 @@ export default function Forum() {
 
     if (editingPost) {
       const res = await forumService.updatePost(editingPost.id, {
+        ...challengePayload,
         title: postTitle.trim(),
         description: postDescription.trim(),
         category: postCategory,
@@ -213,6 +241,7 @@ export default function Forum() {
     }
 
     const res = await forumService.createPost({
+      ...challengePayload,
       title: postTitle.trim(),
       description: postDescription.trim(),
       category: postCategory,
@@ -371,27 +400,30 @@ export default function Forum() {
 
   const availableCategories=availableValues(questions,q=>q.category);
   const availableTypes=availableValues(questions,q=>q.postType||'pregunta');
-  const availableStatuses=availableValues(questions,q=>q.isSolved?'solved':'open');
+  const postStatus=(q:ForumQuestion)=>q.postType==='desafio'?(q.challengeState==='resolved'?'solved':q.challengeState||'open'):q.isSolved?'solved':'open';
+  const availableStatuses=availableValues(questions,postStatus);
   const activeCategory=availableSelection(selectedCategory,availableCategories,'Todas');
-  const activeType=availableSelection(selectedPostType,availableTypes);
+  const activeType=['desafio','general'].includes(selectedPostType)?selectedPostType:availableSelection(selectedPostType,availableTypes);
   const activeStatus=availableSelection(selectedStatus,availableStatuses);
   const filteredQuestions=questions.filter(q=>{
     if(activeCategory!=='Todas'&&q.category!==activeCategory)return false;
-    if(activeType!=='all'&&(q.postType||'pregunta')!==activeType)return false;
-    if(activeStatus!=='all'&&(q.isSolved?'solved':'open')!==activeStatus)return false;
+    if(activeType==='general'&&q.postType==='desafio')return false;
+    if(!['all','general'].includes(activeType)&&(q.postType||'pregunta')!==activeType)return false;
+    if(activeStatus!=='all'&&postStatus(q)!==activeStatus)return false;
     const query=searchTerm.trim().toLocaleLowerCase();
     return !query||[q.title,q.description,q.author,...(q.tags||[])].join(' ').toLocaleLowerCase().includes(query);
   }).sort((a,b)=>sortBy==='popular'?b.votesCount-a.votesCount:Date.parse((sortBy==='activity'?b.updatedAt:b.createdAt)||'')-Date.parse((sortBy==='activity'?a.updatedAt:a.createdAt)||''));
   const visibleQuestions = filteredQuestions.slice(0, visibleCount);
+  const refreshThread=async()=>{if(!selectedPost)return;const isCurrent=beginThreadRequest();const detail=await forumService.getPostById(selectedPost.id);if(detail&&isCurrent()){setSelectedPost(detail);setReplies(detail.replies||[]);setQuestions(items=>items.map(item=>item.id===detail.id?detail:item));}};
 
   return (
-    <div>
+    <div className={'ia-forum'+(embedded?' ia-forum-embedded':'')}>
       {/* Cabecera del Foro */}
       <div className="ia-page-header">
         <div>
-          <h1 className="ia-page-title">Foro Estudiantil de Consultas</h1>
+          <h1 className="ia-page-title">Foro de InterAula</h1>
           <p className="ia-page-subtitle">
-            Resuelve dudas puntuales de tus asignaturas, comparte soluciones verificadas y colabora con tutores y compañeros.
+            Pregunta, debate y resuelve desafíos con estudiantes, tutores y profesores.
           </p>
         </div>
         <div className="ia-page-actions">
@@ -399,7 +431,7 @@ export default function Forum() {
             <button
               type="button"
               className="ia-btn-secondary"
-              onClick={() => setSelectedPost(null)}
+              onClick={() => {beginThreadRequest();setSelectedPost(null);setReplies([]);setLoadingThread(false);}}
             >
               <span>Volver al listado</span>
             </button>
@@ -407,13 +439,19 @@ export default function Forum() {
           <button
             type="button"
             className="ia-btn-primary"
+            disabled={!canParticipate}
             onClick={openCreateModal}
           >
             <PlusIcon size={16} color="#ffffff" />
             <span>Nueva Consulta</span>
           </button>
+          {canPublish&&<button type="button" className="ia-btn-primary ia-create-challenge" onClick={()=>{openCreateModal();setPostType('desafio');}}>Crear desafío</button>}
         </div>
       </div>
+      {contextError&&<p role="alert" className="ia-card">{contextError}</p>}
+      {forumContext&&!forumContext.ready&&<p className="ia-card" role="status">Los desafíos académicos y la participación del personal están pendientes de habilitar. Puedes consultar las conversaciones existentes.</p>}
+      {forumContext?.ready&&!canParticipate&&<p className="ia-card" role="status">Tu participación en el foro está restringida. Puedes consultar los contenidos y revisar tus medidas desde ayuda.</p>}
+      {!selectedPost&&<nav className="ia-forum-sections" aria-label="Explorar el foro">{[['all','Todo el foro'],['general','Preguntas y debates'],['desafio','Desafíos académicos']].map(([id,label])=><button key={id} type="button" className={activeType===id?'ia-btn-primary':'ia-btn-secondary'} aria-pressed={activeType===id} onClick={()=>{setSelectedPostType(id);setVisibleCount(BUSINESS_RULES.FORUM.PAGE_SIZE);}}>{label}</button>)}</nav>}
 
       {/* Mensajes de estado */}
       {feedbackMsg && (
@@ -463,7 +501,7 @@ export default function Forum() {
         <div className="ia-card" style={{ marginBottom: '22px', border: '1px solid var(--ia-primary-border)' }}>
           <div className="ia-card-header">
             <h2 className="ia-card-title">
-              {editingPost ? 'Editar Publicación' : 'Publicar Nueva Consulta Académica'}
+              {editingPost ? 'Editar Publicación' : postType==='desafio'?'Publicar desafío académico':'Publicar Nueva Consulta Académica'}
             </h2>
             <button
               type="button"
@@ -501,12 +539,14 @@ export default function Forum() {
                   id="forum-post-type"
                   className="ia-select"
                   value={postType}
+                  disabled={editingPost?.postType==='desafio'}
                   onChange={(e) => setPostType(e.target.value as ForumPostType)}
                 >
                   <option value="pregunta">Pregunta técnica</option>
                   <option value="duda">Duda puntual de ramo</option>
                   <option value="discusion">Debate / Discusión académica</option>
                   <option value="recurso">Aporte / Tip de estudio</option>
+                  {canPublish&&(!editingPost||editingPost.postType==='desafio')&&<option value="desafio">Desafío académico</option>}
                 </select>
               </div>
 
@@ -541,10 +581,11 @@ export default function Forum() {
                   onChange={(e) => setPostTags(e.target.value)}
                 />
               </div>
+              {postType==='desafio'&&<div className="ia-form-group full"><ChallengeFields value={challengeForm} onChange={setChallengeForm}/></div>}
 
               <div className="ia-form-group full">
                 <label className="ia-label" htmlFor="forum-post-desc">
-                  Detalle de tu duda o planteamiento *
+                  {postType==='desafio'?'Contexto y problemática a resolver *':'Detalle de tu duda o planteamiento *'}
                 </label>
                 <textarea
                   id="forum-post-desc"
@@ -568,7 +609,7 @@ export default function Forum() {
                   ? 'Guardando...'
                   : editingPost
                   ? 'Guardar Cambios'
-                  : 'Publicar en el Foro'}
+                  : postType==='desafio'?'Publicar desafío':'Publicar en el Foro'}
               </button>
             </div>
           </form>
@@ -624,7 +665,7 @@ export default function Forum() {
                   </span>
                 )}
                 <span className="ia-badge ia-badge-blue">{selectedPost.category}</span>
-                {selectedPost.isSolved ? (
+                {selectedPost.postType==='desafio'?<span className="ia-badge ia-badge-purple">{CHALLENGE_STATES[selectedPost.challengeState||'open']}</span>:selectedPost.isSolved ? (
                   <span className="ia-badge ia-badge-success">
                     <CheckIcon size={12} /> Resuelta
                   </span>
@@ -637,6 +678,7 @@ export default function Forum() {
                 <button
                   type="button"
                   className={selectedPost.hasVoted ? 'ia-btn-primary' : 'ia-btn-secondary'}
+                  disabled={!canParticipate}
                   onClick={() => handleVote(selectedPost)}
                   style={{ padding: '6px 12px', fontSize: '0.82rem' }}
                 >
@@ -645,18 +687,19 @@ export default function Forum() {
 
                 {user?.id && selectedPost.authorId === user.id && (
                   <>
-                    <button
+                    {selectedPost.postType!=='desafio'&&<button
                       type="button"
                       className="ia-btn-secondary"
                       onClick={() => handleToggleSolved(selectedPost)}
                       style={{ padding: '6px 12px', fontSize: '0.82rem' }}
                     >
                       {selectedPost.isSolved ? 'Reabrir consulta' : 'Marcar como resuelta'}
-                    </button>
+                    </button>}
                     <button
                       type="button"
                       className="ia-btn-secondary"
                       onClick={(e) => openEditModal(selectedPost, e)}
+                      disabled={selectedPost.postType==='desafio'&&selectedPost.challengeState==='closed'}
                       style={{ padding: '6px 12px', fontSize: '0.82rem' }}
                     >
                       <EditIcon size={14} /> Editar
@@ -664,6 +707,7 @@ export default function Forum() {
                     <button
                       type="button"
                       className="ia-btn-icon-danger"
+                      disabled={selectedPost.postType==='desafio'&&selectedPost.repliesCount>0}
                       onClick={() => setPostToDelete(selectedPost)}
                       title="Eliminar publicación"
                     >
@@ -677,7 +721,8 @@ export default function Forum() {
             <h2 style={{ fontSize: '1.35rem', fontWeight: 700, color: 'var(--ia-text-main)', margin: '14px 0 10px 0' }}>
               {selectedPost.title}
             </h2>
-            {selectedPost.authorId!==user?.id&&<ReportLink kind="post" targetId={selectedPost.id}/>}
+            {personal&&selectedPost.authorId!==user?.id&&<ReportLink kind="post" targetId={selectedPost.id}/>}
+            {selectedPost.postType==='desafio'&&<ChallengeOverview post={selectedPost}/>}
 
             <div style={{ marginBottom: '12px' }}>
               <ReadAloudControls
@@ -716,7 +761,7 @@ export default function Forum() {
             >
               <div>
                 Publicado por{' '}
-                {selectedPost.authorId ? (
+                {selectedPost.authorId&&personal ? (
                   <Link
                     to={`/profile/${selectedPost.authorId}`}
                     style={{ color: 'var(--ia-primary)', fontWeight: 600, textDecoration: 'none' }}
@@ -733,7 +778,7 @@ export default function Forum() {
           </div>
 
           {/* Lista de respuestas */}
-          <div className="ia-card">
+          {selectedPost.postType==='desafio'?<ChallengeThread key={selectedPost.id} post={selectedPost} replies={replies} userId={user?.id||''} manager={!!canParticipate&&!!(access?.canManageCatalog||(selectedPost.authorId===user?.id&&canPublish))} enabled={!!canParticipate} onRefresh={refreshThread}/>:<div className="ia-card">
             <div className="ia-card-header">
               <h3 className="ia-card-title">
                 Respuestas de la Comunidad ({replies.length})
@@ -769,7 +814,7 @@ export default function Forum() {
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                          {reply.authorId ? (
+                          {reply.authorId&&personal ? (
                             <Link
                               to={`/profile/${reply.authorId}`}
                               style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--ia-primary)', textDecoration: 'none' }}
@@ -913,12 +958,12 @@ export default function Forum() {
                     setNewReplyContent((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text))
                   }
                 />
-                <button type="submit" className="ia-btn-primary" disabled={submittingReply}>
+                <button type="submit" className="ia-btn-primary" disabled={submittingReply||!canParticipate}>
                   {submittingReply ? 'Publicando...' : 'Responder Consulta'}
                 </button>
               </div>
             </form>
-          </div>
+          </div>}
         </div>
       ) : (
         /* VISTA LISTADO Y FILTROS */
@@ -984,6 +1029,7 @@ export default function Forum() {
                   onChange={(e) => setSelectedPostType(e.target.value)}
                 >
                   <option value="all">Todos los tipos</option>
+                  <option value="general">Preguntas y debates</option>
                   {availableTypes.map(type=><option key={type} value={type}>{POST_TYPE_LABELS[type as ForumPostType]?.label||type}</option>)}
                 </select>
 
@@ -991,11 +1037,13 @@ export default function Forum() {
                   aria-label="Filtrar por estado"
                   className="ia-select"
                   value={activeStatus}
-                  onChange={(e) => setSelectedStatus(e.target.value as 'all' | 'open' | 'solved')}
+                  onChange={(e) => setSelectedStatus(e.target.value as typeof selectedStatus)}
                 >
                   <option value="all">Estado: Todas</option>
                   {availableStatuses.includes('open')&&<option value="open">Abiertas</option>}
                   {availableStatuses.includes('solved')&&<option value="solved">Resueltas</option>}
+                  {availableStatuses.includes('under_review')&&<option value="under_review">En revisión</option>}
+                  {availableStatuses.includes('closed')&&<option value="closed">Cerradas</option>}
                 </select>
               </div>
             </details>
@@ -1029,7 +1077,9 @@ export default function Forum() {
                     return (
                       <article
                         key={q.id}
-                        className="ia-card"
+                        className={'ia-card'+(q.postType==='desafio'?' ia-challenge-card':'')}
+                        tabIndex={0}
+                        onKeyDown={event=>{if(event.target===event.currentTarget&&['Enter',' '].includes(event.key)){event.preventDefault();void openThread(q);}}}
                         style={{ marginBottom: 0, cursor: 'pointer', transition: 'border-color 0.15s ease' }}
                         onClick={() => openThread(q)}
                       >
@@ -1037,6 +1087,7 @@ export default function Forum() {
                           {/* Columna de votos */}
                           <button
                             type="button"
+                            disabled={!canParticipate}
                             onClick={(e) => handleVote(q, e)}
                             style={{
                               display: 'flex',
@@ -1074,7 +1125,7 @@ export default function Forum() {
                                   </span>
                                 )}
                                 <span className="ia-badge ia-badge-blue">{q.category}</span>
-                                {q.isSolved ? (
+                                {q.postType==='desafio'?<span className="ia-badge ia-badge-purple">{CHALLENGE_STATES[q.challengeState||'open']}</span>:q.isSolved ? (
                                   <span className="ia-badge ia-badge-success">
                                     <CheckIcon size={12} /> Resuelta
                                   </span>
@@ -1093,12 +1144,14 @@ export default function Forum() {
                                     className="ia-btn-secondary"
                                     style={{ padding: '3px 8px', fontSize: '0.75rem' }}
                                     onClick={(e) => openEditModal(q, e)}
+                                    disabled={q.postType==='desafio'&&q.challengeState==='closed'}
                                   >
                                     <EditIcon size={13} /> Editar
                                   </button>
                                   <button
                                     type="button"
                                     className="ia-btn-icon-danger"
+                                    disabled={q.postType==='desafio'&&q.repliesCount>0}
                                     onClick={() => setPostToDelete(q)}
                                     title="Eliminar publicación"
                                   >
@@ -1126,7 +1179,7 @@ export default function Forum() {
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', borderTop: '1px solid var(--ia-border)', paddingTop: '10px' }}>
                               <span style={{ fontSize: '0.78rem', color: 'var(--ia-text-muted)' }} onClick={(e) => e.stopPropagation()}>
                                 Por{' '}
-                                {q.authorId ? (
+                                {q.authorId&&personal ? (
                                   <Link
                                     to={`/profile/${q.authorId}`}
                                     style={{ color: 'var(--ia-primary)', fontWeight: 600, textDecoration: 'none' }}
@@ -1180,7 +1233,7 @@ export default function Forum() {
                 </ul>
               </div>
 
-              <div className="ia-card">
+              {personal&&<div className="ia-card">
                 <div className="ia-card-header">
                   <h2 className="ia-card-title"> ¿Necesitas apoyo en vivo?</h2>
                 </div>
@@ -1195,7 +1248,7 @@ export default function Forum() {
                     Explorar Biblioteca de Apuntes
                   </Link>
                 </div>
-              </div>
+              </div>}
             </aside>
           </div>
         </>

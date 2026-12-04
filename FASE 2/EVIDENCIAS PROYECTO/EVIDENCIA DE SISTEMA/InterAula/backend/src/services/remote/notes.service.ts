@@ -5,12 +5,17 @@ import type { AuthenticatedUser } from '../../types/index.js';
 import { clientFor, result, existing, attachProfiles } from './database.js';
 
 const editable = ['title','summary','subject_id','subject_name','career','category','folder',
-  'content_html','content_markdown','content_json','source_type','file_url','file_name','file_mime',
+  'content_html','content_json','source_type','file_url','file_name','file_mime',
   'file_size','file_extension','tags','visibility','is_draft'];
 function payload(body: Record<string, any>, userId: string) {
   validateUploadedFileMeta(body);
   const row = Object.fromEntries(editable.filter(key => body[key] !== undefined).map(key => [key, body[key]]));
-  if (row.content_html !== undefined) row.content_html = sanitizeNoteHtml(row.content_html);
+  if (row.content_html !== undefined) {
+    row.content_html = sanitizeNoteHtml(row.content_html);
+    // Legacy Markdown-only notes remain readable until edited; modern writes keep a single text source.
+    if(!row.content_html&&body.content_markdown)throw new HttpError(400,'Importa el texto en el editor para conservar su contenido antes de guardar.');
+    row.content_markdown = '';
+  }
   if (row.content_json !== undefined) row.content_json = sanitizeNoteJson(row.content_json);
   if (row.file_url && (!String(row.file_url).startsWith(`storage://academic-notes/${userId}/`) || String(row.file_url).includes('..'))) {
     throw new HttpError(400, 'Vuelve a subir el archivo para guardarlo en el almacenamiento privado.');

@@ -1,0 +1,57 @@
+{
+  "localDeployment": true,
+  "remoteWrites": false,
+  "challengeActivation": "pending",
+  "activationFile": "supabase/ACTIVAR_FORO_Y_DESAFIOS.sql",
+  "newTables": 0,
+  "backendTests": 205,
+  "frontendTests": 86,
+  "browserChecks": 62,
+  "checks": [
+    {
+      "url": "/",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "url": "/forum",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "url": "/admin?section=forum",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "url": "/profesor?section=forum",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "url": "/api/health",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "url": "/api/forum/posts",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "url": "/api/forum/context",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "url": "/api/forum/posts/00000000-0000-4000-8000-000000000001/challenge/state",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "url": "/api/forum/replies/00000000-0000-4000-8000-000000000001/review",
+      "status": 401,
+      "expected": 401
+    }
+  ]
+}

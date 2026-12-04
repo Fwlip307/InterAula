@@ -53,7 +53,7 @@ export const BUSINESS_RULES = {
       MIN_DESCRIPTION_LENGTH: 10,
       MAX_DESCRIPTION_LENGTH: 5000,
       MAX_TAGS: 10,
-      TYPES: ['pregunta', 'discusion', 'duda', 'recurso'] as const,
+      TYPES: ['pregunta', 'discusion', 'duda', 'recurso','desafio'] as const,
     },
     REPLY: {
       MIN_CONTENT_LENGTH: 2,

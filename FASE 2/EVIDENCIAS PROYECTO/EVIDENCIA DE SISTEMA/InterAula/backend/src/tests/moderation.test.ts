@@ -1,3 +1,4 @@
+// Pre-037 installation contracts; accountRoles.test.ts exercises the migrated authority.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -16,7 +17,7 @@ const reason='Se revisaron los antecedentes y la respuesta de la persona involuc
 const message='El equipo revisó los antecedentes y comunica una decisión fundamentada para este expediente.';
 async function fixture(){
  const db=await createTestPostgres(),dir=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../../supabase/migrations');
- for(const file of(await fs.readdir(dir)).filter(f=>f.endsWith('.sql')).sort())await db.exec(await fs.readFile(path.join(dir,file),'utf8'));
+ for(const file of(await fs.readdir(dir)).filter(f=>f.endsWith('.sql')&&Number(f.slice(0,3))<=36).sort())await db.exec(await fs.readFile(path.join(dir,file),'utf8'));
  for(const actor of[reporter,member,reviewer,second,ordinary,student])await db.query('INSERT INTO auth.users(id,email) VALUES($1,$2)',[actor,actor+'@example.test']);
  await db.query('INSERT INTO public.community_reviewers(profile_id,can_sanction,can_suspend_accounts) VALUES($1,true,true),($2,true,true),($3,false,false)',[reviewer,second,ordinary]);
  const subjects=(await db.query<any>('SELECT id FROM public.subjects ORDER BY id LIMIT 2')).rows.map(r=>r.id);

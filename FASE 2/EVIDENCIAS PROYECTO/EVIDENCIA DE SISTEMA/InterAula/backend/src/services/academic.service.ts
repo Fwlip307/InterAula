@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import {z} from 'zod';
 import type {AuthenticatedUser} from '../types/index.js';
 import {canManageCatalog} from '../lib/administrationPermissions.js';
+import {accountAccessService} from '../lib/accountAccess.js';
 import {getAdminSupabase} from '../lib/supabase.js';
 import {HttpError,requireDatabaseResult} from '../lib/httpError.js';
 import {clientFor,attachProfiles} from './remote/database.js';
@@ -20,6 +21,7 @@ function result(response:any):any{
  return requireDatabaseResult(response,'No pudimos completar la operación académica.');
 }
 async function professor(user:AuthenticatedUser,token:string){
+ user.platformAccess??=await accountAccessService.resolve(user);
  if(canManageCatalog(user))throw new HttpError(403,'La cuenta administradora gestiona usuarios y convivencia. El catálogo corresponde al profesor.');
  if(!result(await clientFor(token).rpc('is_academic_validator',{p_user_id:user.id})))throw new HttpError(403,'La gestión académica requiere un profesor autorizado.');
 }

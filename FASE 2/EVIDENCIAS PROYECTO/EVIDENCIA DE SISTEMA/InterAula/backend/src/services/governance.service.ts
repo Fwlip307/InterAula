@@ -19,7 +19,7 @@ function result(response:any):any {
 }
 export const governanceService={
  async state(user:AuthenticatedUser,ids:string[]=[]):Promise<{ready:boolean;accounts:any[]}>{
-  requireCatalogAdmin(user);
+  await requireCatalogAdmin(user);
   const response=await getAdminSupabase().rpc('admin_governance_state',{p_actor:user.id,p_ids:ids});
   if(missing(response.error?.code))return {ready:false,accounts:[]};
   const data=result(response);
@@ -27,23 +27,23 @@ export const governanceService={
   return {ready:true,accounts:data.accounts};
  },
  async restrict(user:AuthenticatedUser,target:string,document:z.infer<typeof accountRestrictionSchema>){
-  requireCatalogAdmin(user);
+  await requireCatalogAdmin(user);
   if(target===user.id)throw new HttpError(403,'No puedes suspender tu propia cuenta.');
   return result(await getAdminSupabase().rpc('admin_restrict_account',{p_actor:user.id,p_target:target,p_days:document.days,p_reason:document.reason}));
  },
  async restore(user:AuthenticatedUser,id:string,document:z.infer<typeof restoreAccountSchema>){
-  requireCatalogAdmin(user);
+  await requireCatalogAdmin(user);
   return result(await getAdminSupabase().rpc('admin_revoke_account_restriction',{p_actor:user.id,p_id:id,p_reason:document.reason}));
  },
  async rules(user:AuthenticatedUser,query:z.infer<typeof wordRuleQuery>){
-  requireCatalogAdmin(user);
+  await requireCatalogAdmin(user);
   let q=getAdminSupabase().from('platform_word_rules').select('id,term,enabled,version,created_at,updated_at',{count:'exact'}).order('created_at',{ascending:false}).order('id');
   if(query.search)q=q.ilike('term','%'+query.search.replace(/[\\%_]/g,'\\$&')+'%');
   const response=await q.range((query.page-1)*20,query.page*20-1);
   return {items:result(response),total:response.count||0,page:query.page,pageSize:20};
  },
  async saveRule(user:AuthenticatedUser,document:z.infer<typeof wordRuleSchema>){
-  requireCatalogAdmin(user);
+  await requireCatalogAdmin(user);
   return result(await getAdminSupabase().rpc('admin_save_word_rule',{p_actor:user.id,p_document:document}));
  },
 };

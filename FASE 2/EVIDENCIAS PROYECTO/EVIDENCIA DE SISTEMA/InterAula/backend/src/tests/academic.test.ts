@@ -1,3 +1,4 @@
+// Pre-037 installation contracts; accountRoles.test.ts exercises the migrated authority.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -15,7 +16,7 @@ test('Área académica SQL: catálogo del profesor, propuestas privadas, correcc
  const value=async(sql:string,args:any[]=[])=> (await db.query<any>(sql,args)).rows[0]?.value;
  const as=async(role:string,who='')=>{await db.exec('RESET ROLE');await db.query("SELECT set_config('request.jwt.claim.sub',$1,false),set_config('request.jwt.claim.role',$2,false)",[who,role]);await db.exec('SET ROLE '+role);};
  try{
-  for(const file of(await fs.readdir(path.join(dir,'migrations'))).filter(f=>f.endsWith('.sql')).sort())await db.exec(await fs.readFile(path.join(dir,'migrations',file),'utf8'));
+  for(const file of(await fs.readdir(path.join(dir,'migrations'))).filter(f=>f.endsWith('.sql')&&Number(f.slice(0,3))<=36).sort())await db.exec(await fs.readFile(path.join(dir,'migrations',file),'utf8'));
   const activation=await fs.readFile(path.join(dir,'ACTIVAR_AREA_ACADEMICA.sql'),'utf8');await db.exec(activation);await db.exec(activation);
   await db.exec('GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role');
   for(const who of [admin,teacher,tutor,student])await db.query('INSERT INTO auth.users(id,email,email_confirmed_at,raw_app_meta_data) VALUES($1,$2,now(),$3)',[who,who+'@isolated.example.test',JSON.stringify(who===admin?{interaula_permissions:['catalog_admin']}:{})]);

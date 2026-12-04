@@ -1,3 +1,4 @@
+// Pre-037 installation contracts; accountRoles.test.ts exercises the migrated authority.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -10,7 +11,7 @@ test('Retirada conjunta: dos conjuntos, historial real conservado y protección 
  const dir=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../../supabase');
  const real='00000000-0000-4000-8000-000000000701';
  try{
-  const files=(await fs.readdir(path.join(dir,'migrations'))).filter(f=>f.endsWith('.sql')).sort();
+  const files=(await fs.readdir(path.join(dir,'migrations'))).filter(f=>f.endsWith('.sql')&&Number(f.slice(0,3))<=36).sort();
   for(const file of files){
    await db.exec(await fs.readFile(path.join(dir,'migrations',file),'utf8'));
    if(file.startsWith('018_'))await db.exec(await fs.readFile(path.join(dir,'DATOS_PRUEBA_INTERESES.sql'),'utf8'));

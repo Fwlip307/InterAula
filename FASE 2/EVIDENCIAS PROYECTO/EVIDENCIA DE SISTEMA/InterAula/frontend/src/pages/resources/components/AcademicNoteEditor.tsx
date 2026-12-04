@@ -514,7 +514,6 @@ function resolverPasoAPaso(entrada) {
         .filter(Boolean);
 
       const targetDraft = typeof overrideDraft === 'boolean' ? overrideDraft : isDraft;
-      const markdown = htmlToMarkdown(htmlToSave);
       const contentJson = buildContentJsonPayload(currentSlides);
 
       try {
@@ -528,7 +527,6 @@ function resolverPasoAPaso(entrada) {
             category,
             folder: folder.trim() || 'General',
             content_html: htmlToSave,
-            content_markdown: markdown,
             content_json: contentJson,
             tags: parsedTags,
             visibility,
@@ -544,7 +542,6 @@ function resolverPasoAPaso(entrada) {
             category,
             folder: folder.trim() || 'General',
             content_html: htmlToSave,
-            content_markdown: markdown,
             content_json: contentJson,
             source_type: 'editor',
             tags: parsedTags,

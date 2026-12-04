@@ -4,9 +4,11 @@ import {adminService,type ManagedUserPage,type ManagedUser,type AccountRestricti
 import {useInventoryRevision} from '../../hooks/useInventoryRevision';
 import {useAuth} from '../../context/AuthContext';
 import GovernancePending from './GovernancePending';
+import {useWorkspaceAccess} from '../../context/WorkspaceAccessContext';
 
 export default function UserDirectory({refreshKey}: {refreshKey: number}) {
   const {user}=useAuth();
+  const {access}=useWorkspaceAccess();
   const revision=useInventoryRevision();
   const [search,setSearch]=useState(''),[page,setPage]=useState(1),[retry,setRetry]=useState(0);
   const [data,setData]=useState<ManagedUserPage|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState('');
@@ -47,7 +49,7 @@ export default function UserDirectory({refreshKey}: {refreshKey: number}) {
           {data.governanceReady&&<p><strong>{account.restrictions?.length?'Cuenta suspendida':'Sin suspensión de cuenta'}</strong></p>}
           {account.restrictions?.map(restriction=><div className="ia-admin-restriction" key={restriction.id}><p>{restriction.reason}</p><p>{restriction.endsAt?'Hasta '+new Date(restriction.endsAt).toLocaleString('es-CL'):'Sin vencimiento automático'}</p>{restriction.appealed&&<p>La persona solicitó una revisión independiente.</p>}{restriction.canRevoke?<button type="button" className="ia-btn-secondary" disabled={busy} onClick={()=>beginAction(account,restriction)}>Retirar suspensión</button>:<p>Esta medida requiere revisión por otro responsable autorizado.</p>}</div>)}
         </div>
-        <div className="ia-admin-user-actions">{!account.isAdmin&&account.id!==user?.id&&<Link className="ia-btn-secondary" to={'/admin?section=validators&email='+encodeURIComponent(account.email)}>{account.isProfessor?'Revisar permiso docente':'Designar profesor'}</Link>}
+        <div className="ia-admin-user-actions">{(access?.roleSource==='centralized'||!account.isAdmin)&&account.id!==user?.id&&<Link className="ia-btn-secondary" to={'/admin?section=validators&email='+encodeURIComponent(account.email)}>{access?.roleSource==='centralized'?'Gestionar rol':account.isProfessor?'Revisar permiso docente':'Designar profesor'}</Link>}
           {!account.isAdmin&&account.id!==user?.id&&!account.restrictions?.length&&<button type="button" className="ia-btn-secondary" disabled={!data.governanceReady||busy} onClick={()=>beginAction(account)}>Suspender cuenta</button>}
         </div>
       </article>)}</div>

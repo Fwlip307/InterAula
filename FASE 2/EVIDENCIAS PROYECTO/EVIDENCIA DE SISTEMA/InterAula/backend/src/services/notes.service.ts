@@ -10,6 +10,7 @@ import type { AuthenticatedUser } from '../types/index.js';
 import { sanitizeNoteHtml, sanitizeNoteJson } from '../lib/html.js';
 import { env } from '../config/env.js';
 import { remoteNotesService } from './remote/notes.service.js';
+import {noteMarkdownFromHtml} from '../lib/noteContent.js';
 
 export function validateUploadedFileMeta(body: {
   source_type?: 'editor' | 'upload';
@@ -62,7 +63,7 @@ export function mapNoteToDto(item: any) {
     title: item.title,
     summary: item.summary || '',
     contentHtml: sanitizeNoteHtml(item.content_html || ''),
-    contentMarkdown: item.content_markdown || '',
+    contentMarkdown: item.content_html ? noteMarkdownFromHtml(sanitizeNoteHtml(item.content_html)) : item.content_markdown || '',
     contentJson: sanitizeNoteJson(item.content_json || {}),
     sourceType: item.source_type || 'editor',
     fileUrl: item.file_url || null,

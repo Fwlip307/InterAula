@@ -1,0 +1,54 @@
+{
+  "localDeployment": true,
+  "remoteSchemaChanged": false,
+  "activation": "pending",
+  "activationFile": "supabase/ACTIVAR_ROLES_Y_LIMPIEZA.sql",
+  "existingPublicTables": 53,
+  "targetPublicTables": 51,
+  "backendTests": 196,
+  "frontendTests": 86,
+  "browserChecks": 49,
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "path": "/admin",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "path": "/profesor",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "path": "/api/admin/users",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "path": "/api/academic/catalog",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "path": "/api/support/incidents?queue=review",
+      "status": 401,
+      "expected": 401
+    },
+    {
+      "path": "/api/admin/roles",
+      "method": "POST",
+      "status": 401,
+      "expected": 401
+    }
+  ]
+}

@@ -39,7 +39,10 @@ export function mapPostToDto(item: any, currentUserId?: string, votedPostIds?: S
     authorInstitution: institution,
     category: item.category || 'General',
     postType: item.post_type || 'pregunta',
+    challengeDifficulty:item.challenge_difficulty||null,challengeState:item.challenge_state||null,challengeDeadline:item.challenge_deadline||null,
+    challengeResources:item.challenge_resources||[],challengeFeedback:item.challenge_feedback||null,challengeVersion:item.challenge_version||1,
     subjectId: item.subject_id || null,
+    subjectName:item.subject?.name||null,
     tags: Array.isArray(item.tags) ? item.tags : [],
     repliesCount: item.replies_count ?? 0,
     votesCount: item.votes_count ?? 0,
@@ -71,6 +74,9 @@ export function mapReplyToDto(item: any) {
     content: item.content,
     votesCount: item.votes_count ?? 0,
     isAccepted: Boolean(item.is_accepted),
+    replyKind:item.reply_kind||'comment',parentReplyId:item.parent_reply_id||null,reasoning:item.reasoning||null,
+    isFeatured:!!item.is_featured,reviewFeedback:item.review_feedback||null,reviewedBy:item.reviewed_by||null,reviewedAt:item.reviewed_at||null,replyVersion:item.reply_version||1,
+    reviewerName:item.reviewer?.display_name||[item.reviewer?.first_name,item.reviewer?.last_name].filter(Boolean).join(' ')||null,
     createdAt: item.created_at,
     updatedAt: item.updated_at || item.created_at,
     timeAgo: formatTimeAgo(item.created_at),
@@ -81,7 +87,7 @@ export interface ForumQueryOptions {
   category?: string;
   search?: string;
   postType?: string;
-  status?: 'all' | 'open' | 'solved';
+  status?: 'all' | 'open' | 'solved' | 'under_review' | 'closed';
   subjectId?: string;
   sort?: 'recent' | 'popular' | 'activity';
   currentUserId?: string;
@@ -629,7 +635,8 @@ const localForumService = {
     user: AuthenticatedUser,
     token: string,
     postId: string,
-    content: string
+    content: string,
+    extra:Record<string,unknown>={}
   ) {
     const client = getAuthenticatedSupabase(token);
     const authorSummary = await resolveProfileSummary(user.id, user.email);
@@ -641,6 +648,7 @@ const localForumService = {
         post_id: postId,
         author_id: user.id,
         content: content.trim(),
+        ...extra,
       })
       .select(`
         id,
@@ -662,6 +670,7 @@ const localForumService = {
       author_name: authorSummary.name,
       author_institution: authorSummary.institution,
       content: content.trim(),
+      ...extra,
       votes_count: data?.votes_count ?? 0,
       is_accepted: Boolean(data?.is_accepted),
       created_at: data?.created_at || now,
@@ -691,9 +700,13 @@ const localForumService = {
     user: AuthenticatedUser,
     token: string,
     replyId: string,
-    content: string
+    content: string,
+    reasoning?:string,
+    expectedVersion?:number
   ) {
     const client = getAuthenticatedSupabase(token);
+    void reasoning;
+    void expectedVersion;
     const store = persistentStore.read();
     const localReply = store.forum_replies.find((r) => r.id === replyId);
 

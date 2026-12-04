@@ -1,3 +1,4 @@
+// Pre-037 installation contracts; accountRoles.test.ts exercises the migrated authority.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -14,7 +15,7 @@ import {requireDatabaseResult,HttpError} from '../lib/httpError.js';
 const id=(n:number)=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 async function fixture(){
  const db=await createTestPostgres(),dir=path.resolve(import.meta.dirname,'../../../supabase/migrations');
- for(const file of(await fs.readdir(dir)).filter(file=>file.endsWith('.sql')).sort())await db.exec(await fs.readFile(path.join(dir,file),'utf8'));
+ for(const file of(await fs.readdir(dir)).filter(file=>file.endsWith('.sql')&&Number(file.slice(0,3))<=36).sort())await db.exec(await fs.readFile(path.join(dir,file),'utf8'));
  await db.exec('GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role');
  const [admin,otherAdmin,teacher,member,student]=[88001,88002,88003,88004,88005].map(id);
  for(const who of [admin,otherAdmin,teacher,member,student])await db.query('INSERT INTO auth.users(id,email,email_confirmed_at,raw_app_meta_data) VALUES($1,$2,now(),$3)',[who,who+'@isolated.example.test',JSON.stringify([admin,otherAdmin].includes(who)?{interaula_permissions:['catalog_admin']}:{})]);

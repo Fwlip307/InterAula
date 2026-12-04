@@ -1,0 +1,25 @@
+.ia-forum{min-width:0;color:var(--ia-text-main)}.ia-forum-embedded{max-width:1180px;margin:0 auto;width:100%}
+.ia-forum-sections,.ia-challenge-row{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.ia-forum-sections{margin:0 0 20px}
+.ia-create-challenge{background:#0f766e!important}.ia-challenge-card{border-top:4px solid #0f766e!important}
+.ia-challenge-overview{margin:18px 0;padding:16px;border:1px solid var(--ia-border);border-left:4px solid #0f766e;border-radius:12px;background:var(--ia-bg-body)}
+.ia-challenge-overview h3{font-size:1rem}.ia-challenge-overview a{overflow-wrap:anywhere;color:var(--ia-primary);text-decoration:underline}
+.ia-challenge-fields{border:1px solid var(--ia-border);border-radius:12px;padding:16px;min-width:0}.ia-challenge-fields legend{font-weight:700;padding:0 6px}
+.ia-challenge-fields p,.ia-challenge-note{font-size:.85rem;line-height:1.6;color:var(--ia-text-muted)}
+.ia-challenge-field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px}
+.ia-challenge-fields label,.ia-challenge-form label,.ia-challenge-review label{display:grid;gap:8px;font-size:.9rem}
+.ia-challenge-resource-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:12px;align-items:end;margin-top:14px}
+.ia-challenge-thread{display:grid;gap:18px}.ia-challenge-thread .ia-card{margin:0;min-width:0}.ia-challenge-thread h3{font-size:1.15rem}.ia-challenge-thread h4{font-size:.95rem;margin:16px 0 10px}
+.ia-challenge-form{display:grid;gap:16px;margin-top:16px}.ia-challenge-form button{justify-self:start}
+.ia-challenge-fields input,.ia-challenge-fields select,.ia-challenge-thread textarea,.ia-challenge-thread select{width:100%;min-width:0;box-sizing:border-box}
+.ia-challenge-thread textarea{min-height:110px}.ia-challenge-state summary,.ia-challenge-review summary{cursor:pointer;font-weight:650;line-height:1.5}
+.ia-challenge-state{padding:20px}.ia-challenge-contribution{border:1px solid var(--ia-border);border-radius:12px;padding:18px;margin-top:16px;background:var(--ia-bg-body);min-width:0}
+.ia-challenge-contribution.is-featured{border:2px solid var(--ia-success);background:var(--ia-success-bg)}
+.ia-challenge-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}.ia-challenge-date{font-size:.78rem;color:var(--ia-text-muted)}
+.ia-challenge-feedback{padding:14px;border-left:3px solid #0f766e;background:var(--ia-bg-card);border-radius:8px;margin:14px 0}
+.ia-challenge-comment{margin:10px 0 10px 8px;padding:12px;border-left:2px solid var(--ia-border);background:var(--ia-bg-card);border-radius:8px}
+.ia-challenge-review{border-top:1px solid var(--ia-border);padding-top:14px;margin-top:16px}.ia-challenge-review label{margin-top:12px}
+.ia-forum-embedded .ia-content-grid{grid-template-columns:minmax(0,1fr) minmax(230px,.35fr)}
+.ia-forum button,.ia-forum input,.ia-forum textarea,.ia-forum select{max-width:100%}
+@media(max-width:1000px){.ia-forum-embedded .ia-content-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ia-challenge-resource-form{grid-template-columns:minmax(0,1fr)}.ia-forum .ia-page-actions{width:100%;flex-wrap:wrap}.ia-challenge-contribution{padding:13px}.ia-challenge-comment{margin-left:0}.ia-forum .ia-page-title{font-size:1.6rem}}
+

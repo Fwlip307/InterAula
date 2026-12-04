@@ -18,6 +18,7 @@ import {recommendationsService} from '../../src/services/recommendations.service
 import {messagingService} from '../../src/services/messaging.service';
 import {supportService} from '../../src/services/support.service';
 import {moderationService} from '../../src/services/moderation.service';
+import {forumService} from '../../src/services/forum.service';
 import {getVisualWelcomeStorageKey} from '../../src/utils/visualPreferences';
 
 type Role='student'|'professor'|'admin'|'both';
@@ -25,7 +26,7 @@ let root:Root|undefined,role:Role='student',options:Record<string,boolean>={},li
 const calls:{method:string;document?:unknown}[]=[];
 const subject={id:'00000000-0000-4000-8000-000000070001',name:'Programación de prueba',category:'Informática'};
 const id=(who:Role)=>'00000000-0000-4000-8000-'+({student:'000000070010',professor:'000000070011',admin:'000000070012',both:'000000070013'}[who]);
-const access=()=>({canManageCatalog:role==='admin'||role==='both',canReviewTutors:(role==='professor'||role==='both')&&!options.revoked,schemaReady:!options.schemaMissing,...(options.restricted?{accountRestricted:true}:{})});
+const access=()=>({canManageCatalog:role==='admin'||role==='both',canReviewTutors:(role==='professor'||role==='both')&&!options.revoked,schemaReady:!options.schemaMissing,roleSource:options.centralized?'centralized':'legacy',canReviewIncidents:!!options.centralized&&(role==='admin'||role==='both'),...(options.restricted?{accountRestricted:true}:{})});
 const user=()=>({id:id(role),email:role+'@isolated.example.test',user_metadata:{display_name:role==='professor'?'Profesora de prueba':role==='admin'?'Administración de prueba':'Cuenta de prueba'},app_metadata:{}});
 const profile=()=>({...user(),display_name:user().user_metadata.display_name,institution:'Institución de prueba',career:'Informática',accessibility_preferences:{themeMode:'light',visualOnboardingCompleted:true}});
 const initialRequest=()=>({id:'00000000-0000-4000-8000-000000070020',tutor_id:id('student'),subject_id:subject.id,status:'under_review',practical_exercise_title:'Resolver el caso de prueba',practical_submission:'Solución sintética para validar la interfaz.',defense_notes:'Defensa sintética para validar la interfaz.',reviewer_feedback:null,reviewed_by:null,reviewed_at:null,assigned_validator_id:id(role),created_at:'2026-11-29T12:00:00Z',updated_at:'2026-11-30T12:00:00Z',subject,tutor:{id:id('student'),display_name:'Tutor de prueba'}});
@@ -33,8 +34,28 @@ let requests:any[]=[];
 let restrictions:any[]=[],rules:any[]=[];
 const initialProposal=()=>({id:'00000000-0000-4000-8000-000000070070',owner_id:id('student'),kind:'subjects',name:'Materia propuesta por un tutor',category:'Ciencias',aliases:[],reason:'Esta materia permite preparar mejores ejemplos y prácticas para la comunidad.',status:'pending',version:1,reviewer_feedback:null,reviewed_at:null,catalog_entry_id:null,created_at:'2026-11-30T12:00:00Z',updated_at:'2026-11-30T12:00:00Z',owner:{display_name:'Tutor de prueba'}});
 let proposals:any[]=[];
+let managedRole='user',claimed=false,resolvedCase=false;
+const caseId='00000000-0000-4000-8000-000000070080';
+const incident=()=>({id:caseId,targetKind:'profile',category:'other',status:resolvedCase?'resolved':claimed?'under_review':'open',updatedAt:'2026-12-04T12:00:00Z',role:'reviewer',targetId:id('student'),description:'Antecedentes de prueba para comprobar el seguimiento administrativo.',sharedSummary:null,resolution:resolvedCase?'Se revisaron los antecedentes y se comunicó la decisión de prueba.':null,revision:1+(claimed?1:0)+(resolvedCase?1:0),createdAt:'2026-12-04T12:00:00Z',assignedToMe:claimed,assigned:claimed,canClaim:!claimed,canAppeal:false,appealUsed:false,events:[]});
 const record=(method:string,document?:unknown)=>calls.push({method,document});
 const error=()=>{throw Error('Servicio de prueba temporalmente no disponible.');};
+const forumId=(n:number)=>'00000000-0000-4000-8000-'+String(90000+n).padStart(12,'0');
+const initialForumPosts=()=>[
+ {id:forumId(1),title:'Pregunta de programación de la comunidad',description:'¿Cómo podemos explicar una solución usando pasos y ejemplos verificables?',author:'Estudiante de prueba',authorInstitution:'Institución de prueba',authorId:id('student'),postType:'pregunta',category:'Programación',tags:['programación'],votesCount:0,repliesCount:0,isSolved:false,createdAt:'2026-12-04T12:00:00Z',updatedAt:'2026-12-04T12:00:00Z',timeAgo:'Reciente'},
+ {id:forumId(2),title:'Desafío de algoritmos para la comunidad',description:'Diseña una solución que ordene las tareas y explica por qué funciona para diferentes entradas.',author:'Profesora de prueba',authorInstitution:'Institución de prueba',authorId:id('professor'),postType:'desafio',category:'Programación',subjectId:subject.id,tags:['algoritmos'],votesCount:0,repliesCount:0,isSolved:false,challengeDifficulty:'intermediate',challengeState:'open',challengeVersion:1,challengeResources:[{title:'Referencia pública',url:'https://example.org/referencia'}],createdAt:'2026-12-04T12:00:00Z',updatedAt:'2026-12-04T12:00:00Z',timeAgo:'Reciente'}
+];
+let forumPosts:any[]=[],forumReplies:any[]=[];
+Object.assign(forumService,{
+ context:async()=>({ready:!options.forumMissing,canPublishChallenges:!options.forumMissing&&(role!=='student'||!!options.challengePublisher),canParticipate:!options.forumMissing&&!options.forumRestricted}),
+ getPosts:async()=>{record('forum-posts');return [...forumPosts];},
+ getPostById:async(postId:string)=>{record('forum-thread',{postId});const post=forumPosts.find(p=>p.id===postId);return post?{...post,replies:forumReplies.filter(r=>r.postId===postId)}:null;},
+ getReplies:async(postId:string)=>forumReplies.filter(r=>r.postId===postId),
+ createPost:async(document:any)=>{record('forum-create',document);const post={...initialForumPosts()[document.post_type==='desafio'?1:0],id:forumId(forumPosts.length+1),title:document.title,description:document.description,postType:document.post_type,authorId:id(role),author:user().user_metadata.display_name,category:document.category,tags:document.tags,subjectId:document.subject_id,challengeDifficulty:document.challenge_difficulty,challengeDeadline:document.challenge_deadline,challengeResources:document.challenge_resources||[]};forumPosts=[post,...forumPosts];return {success:true,post};},
+ createReply:async(postId:string,content:string,extra:any={})=>{record('forum-reply',{postId,content,...extra});const reply={id:forumId(100+forumReplies.length),postId,authorId:id(role),authorName:user().user_metadata.display_name,authorInstitution:'Institución de prueba',content,replyKind:extra.reply_kind||'comment',parentReplyId:extra.parent_reply_id||null,reasoning:extra.reasoning||null,isAccepted:false,isFeatured:false,replyVersion:1,votesCount:0,createdAt:'2026-12-04T12:00:00Z'};forumReplies=[...forumReplies,reply];forumPosts=forumPosts.map(post=>post.id===postId?{...post,repliesCount:post.repliesCount+1}:post);return {success:true,reply};},
+ upvotePost:async(postId:string)=>{const post=forumPosts.find(p=>p.id===postId);post.hasVoted=!post.hasVoted;post.votesCount+=post.hasVoted?1:-1;record('forum-vote',{postId});return {success:true,hasVoted:post.hasVoted,votesCount:post.votesCount};},
+ challengeState:async(post:any,state:string,feedback:string)=>{record('challenge-state',{state,feedback});forumPosts=forumPosts.map(p=>p.id===post.id?{...p,challengeState:state,challengeFeedback:feedback,challengeVersion:p.challengeVersion+1,isSolved:state==='resolved'}:p);return {};},
+ reviewSolution:async(reply:any,featured:boolean,feedback:string)=>{record('solution-review',{featured,feedback});forumReplies=forumReplies.map(r=>r.id===reply.id?{...r,isFeatured:featured,reviewFeedback:feedback,reviewedBy:id(role),reviewedAt:'2026-12-04T12:00:00Z',replyVersion:r.replyVersion+1}:r);return {};},
+});
 Object.assign(supabase.auth,{
   getSession:async()=>({data:{session:{user:user(),access_token:'isolated-token',expires_at:9999999999}},error:null}),
   onAuthStateChange:(listener:Function)=>{listeners.push(listener);return {data:{subscription:{unsubscribe:()=>{listeners=listeners.filter(item=>item!==listener);}}}};},
@@ -43,13 +64,14 @@ Object.assign(supabase.auth,{
 Object.assign(adminService,{
   context:async()=>{record('context');if(options.contextError)return error();return access();},
   overview:async()=>({users:21,professors:2,subjects:1,topics:22,verifiedOffers:3,pendingRequests:1}),
-  users:async(search='',page=1)=>{record('users',{search,page});if(options.dataError)return error();return {items:search&&!('tutor de prueba student@isolated.example.test'.includes(search.toLowerCase()))?[]:[{...profile(),id:id('student'),display_name:'Tutor de prueba',email:'student@isolated.example.test',isProfessor:false,isTutor:true,isAdmin:false,restrictions}],total:search?1:21,page,pageSize:20,governanceReady:!options.governanceMissing};},
+  users:async(search='',page=1)=>{record('users',{search,page});if(options.dataError)return error();return {items:search&&!('tutor de prueba student@isolated.example.test'.includes(search.toLowerCase()))?[]:[{...profile(),id:id('student'),display_name:'Tutor de prueba',email:'student@isolated.example.test',isProfessor:managedRole==='professor',isTutor:true,isAdmin:managedRole==='admin',restrictions}],total:search?1:21,page,pageSize:20,governanceReady:!options.governanceMissing};},
   governance:async()=>({ready:!options.governanceMissing}),
   suspend:async(accountId:string,document:any)=>{record('suspend',{accountId,...document});restrictions=[{id:'00000000-0000-4000-8000-000000070050',caseId:'00000000-0000-4000-8000-000000070051',reason:document.reason,startsAt:'2026-11-30T12:00:00Z',endsAt:null,canRevoke:true}];return {};},
   restore:async(restrictionId:string,document:any)=>{record('restore',{restrictionId,...document});restrictions=[];return {};},
   wordRules:async()=>({items:rules,total:rules.length,page:1,pageSize:20}),
   saveWordRule:async(document:any)=>{record('word-rule',document);const rule={...document,id:document.id||'00000000-0000-4000-8000-000000070060',version:(document.expected_version||0)+1,created_at:'2026-11-30T12:00:00Z',updated_at:'2026-11-30T12:00:00Z'};rules=[rule];return rule;},
   designate:async(document:unknown)=>{record('designate',document);return {};},
+  assignRole:async(document:any)=>{record('assign-role',document);managedRole=document.role;return {};},
   audit:async()=>[],
 });
 Object.assign(academicService,{
@@ -80,7 +102,8 @@ Object.assign(tutoringService,{getMySessionsAsStudent:async()=>[],getMySessionsA
 Object.assign(learningSpaceService,{getOverview:async()=>({paths:[],tasks:[],assessments:[],config:{}})});
 Object.assign(recommendationsService,{getFeed:async()=>({mode:'starter',items:[],personalizationEnabled:false,hiddenCount:0})});
 Object.assign(messagingService,{getUnreadCount:async()=>({unreadCount:0})});
-Object.assign(supportService,{inbox:async()=>({unreadCount:0,items:[]})});
+Object.assign(supportService,{inbox:async()=>({unreadCount:0,items:[],canReview:!!options.centralized,limit:100}),list:async()=>({canReview:!!options.centralized,items:[incident()]}),detail:async()=>incident(),act:async(_id:string,action:string)=>{record('incident-action',{action});if(action==='claim')claimed=true;if(action==='resolve')resolvedCase=true;return incident();}});
+Object.assign(moderationService,{context:async()=>({canSanction:true,canSuspendAccounts:true,hasMeasure:false,needsMeasureAppeal:false,finding:null,relatedFindings:[],subjects:[],measures:[]})});
 Object.assign(moderationService,{summary:async()=>({enabled:true,account:Boolean(options.restricted),tutoring:false,community:false}),mine:async()=>({summary:{enabled:true,account:Boolean(options.restricted),tutoring:false,community:false},strikes:0,windowDays:90,items:[]})});
 
 // Any unexpected service call fails locally instead of reaching real user data.
@@ -89,7 +112,8 @@ window.fetch=(input,init)=>{const url=new URL(typeof input==='string'?input:inpu
 (window as any).__workspaces={
   calls,
   mount(nextRole:Role,path:string,nextOptions:Record<string,boolean>={}){
-    root?.unmount();role=nextRole;options=nextOptions;requests=[initialRequest()];restrictions=[];rules=[];proposals=[initialProposal()];calls.length=0;
+    root?.unmount();role=nextRole;options=nextOptions;requests=[initialRequest()];restrictions=[];rules=[];proposals=[initialProposal()];managedRole='user';claimed=false;resolvedCase=false;calls.length=0;
+    if(!options.keepForumData){forumPosts=initialForumPosts();forumReplies=[];}
     if(!options.keepPreference)sessionStorage.removeItem(`interaula:workspace:${id(role)}`);
     localStorage.setItem(getVisualWelcomeStorageKey(id(role)),'true');
     history.replaceState({},'',path);root=createRoot(document.getElementById('root')!);root.render(<App/>);

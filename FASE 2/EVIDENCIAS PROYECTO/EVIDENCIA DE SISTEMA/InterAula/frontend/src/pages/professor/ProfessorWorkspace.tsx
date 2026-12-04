@@ -10,6 +10,7 @@ import {getUserDisplayName,formatAcademicLevel} from '../../utils/formatters';
 import {professorDestinations} from '../../navigation/professorNavigation';
 import AcademicReview from '../../components/academic/AcademicReview';
 import AcademicCatalog from '../../components/academic/AcademicCatalog';
+import Forum from '../forum/Forum';
 import {InclusiveReviewQueue} from '../profile/components/InclusiveAccreditationSection';
 import '../../styles/administration.css';
 
@@ -33,7 +34,7 @@ export default function ProfessorWorkspace() {
   const subjectId=params.get('subject')||'';
   // Each section loads only the sources it displays. A failed read never becomes an empty success.
   useEffect(()=>{
-    if(!destination||section==='inclusion'||section==='subjects')return;
+    if(!destination||['inclusion','subjects','forum'].includes(section))return;
     let active=true;setLoading(true);setError('');
     const load=async()=>{
       const tasks:Promise<void>[]=[];
@@ -48,6 +49,7 @@ export default function ProfessorWorkspace() {
     return()=>{active=false;};
   },[section,Boolean(destination),revision,reload]);
   if(!destination)return <section className="ia-card"><h1>Sección no disponible</h1><p>Elige una sección de tu panel académico.</p><Link className="ia-btn-primary" to="/profesor">Volver al resumen</Link></section>;
+  if(section==='forum')return <Forum embedded/>;
   const pending=requests.filter(item=>!resolved(item));
   const decisions=requests.filter(resolved);
   const filtered=requests.filter(item=>(!subjectId||item.subject_id===subjectId)&&(!params.get('request')||item.id===params.get('request')));

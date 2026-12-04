@@ -1,5 +1,5 @@
 import {apiClient} from '../lib/apiClient';
-export interface AdminContext {canManageCatalog:boolean;canReviewTutors:boolean;schemaReady:boolean;accountRestricted?:boolean}
+export interface AdminContext {canManageCatalog:boolean;canReviewTutors:boolean;schemaReady:boolean;accountRestricted?:boolean;role?:'user'|'professor'|'admin';roleSource?:'centralized'|'legacy';canReviewIncidents?:boolean}
 export interface CatalogEntry {id:string;name:string;category:string|null;aliases?:string[];catalog_version:number}
 export interface CatalogPage {items:CatalogEntry[];total:number;page:number;pageSize:number}
 export interface AccountRestriction {id:string;caseId:string;reason:string;startsAt:string;endsAt:string|null;canRevoke:boolean;appealed?:boolean}
@@ -9,6 +9,7 @@ export interface WordRule {id:string;term:string;enabled:boolean;version:number;
 export interface WordRulePage {items:WordRule[];total:number;page:number;pageSize:number}
 export const adminService={
  context:()=>apiClient.get<AdminContext>('/admin/context'),
+ assignRole:(document:{email:string;role:'user'|'professor'|'admin';expected_role:'user'|'professor'|'admin';identity_checked:true;reason:string})=>apiClient.post('/admin/roles',document),
  overview:()=>apiClient.get<Record<string,number>>('/admin/overview'),
  users:(search='',page=1)=>apiClient.get<ManagedUserPage>('/admin/users',{params:{search,page}}),
  governance:()=>apiClient.get<{ready:boolean}>('/admin/governance'),

@@ -1,0 +1,15 @@
+{
+  "remoteWrites": false,
+  "backupCreated": true,
+  "backupFile": "affected-data-1796414012964.local",
+  "counts": {
+    "academic_validators": 1,
+    "community_reviewers": 0,
+    "profiles": 12,
+    "project_positions": 1,
+    "direct_conversation_participants": 6,
+    "learning_adaptive_quizzes": 0
+  },
+  "activation": "pending",
+  "activationFile": "supabase/ACTIVAR_ROLES_Y_LIMPIEZA.sql"
+}

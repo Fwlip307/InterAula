@@ -1,3 +1,4 @@
+// Pre-037 installation contracts; accountRoles.test.ts exercises the migrated authority.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -19,7 +20,7 @@ test('PostgreSQL: reporte privado, revisión independiente, historial, apelació
  const get=(caseId:string)=>value('SELECT public.get_incident($1) AS value',[caseId]);
  const act=async(c:any,action:string,message='')=>value('SELECT public.act_on_incident($1,$2,$3,$4) AS value',[c.id,action,message,c.revision]);
  try{
-  for(const file of(await fs.readdir(dir)).filter(f=>f.endsWith('.sql')).sort())await db.exec(await fs.readFile(path.join(dir,file),'utf8'));
+  for(const file of(await fs.readdir(dir)).filter(f=>f.endsWith('.sql')&&Number(f.slice(0,3))<=36).sort())await db.exec(await fs.readFile(path.join(dir,file),'utf8'));
   for(const actor of[reporter,respondent,reviewer,second,outsider])await db.query('INSERT INTO auth.users(id,email) VALUES($1,$2)',[actor,actor+'@example.test']);
   const subject=(await db.query<any>('SELECT id FROM public.subjects LIMIT 1')).rows[0].id;
   await db.exec('SET session_replication_role=replica');
@@ -70,7 +71,7 @@ test('PostgreSQL: avisos de tutorías y recordatorio deduplicado sin exponer not
  const as=async(actor:string)=>{await db.exec('RESET ROLE');await db.query("SELECT set_config('request.jwt.claim.sub',$1,false),set_config('request.jwt.claim.role','authenticated',false)",[actor]);await db.exec('SET ROLE authenticated');};
  const inbox=async()=> (await db.query<any>('SELECT public.get_my_inbox(true) AS value')).rows[0].value;
  try{
-  for(const file of(await fs.readdir(dir)).filter(f=>f.endsWith('.sql')).sort())await db.exec(await fs.readFile(path.join(dir,file),'utf8'));
+  for(const file of(await fs.readdir(dir)).filter(f=>f.endsWith('.sql')&&Number(f.slice(0,3))<=36).sort())await db.exec(await fs.readFile(path.join(dir,file),'utf8'));
   for(const actor of[student,tutor])await db.query('INSERT INTO auth.users(id,email) VALUES($1,$2)',[actor,actor+'@example.test']);
   const subject=(await db.query<any>('SELECT id FROM public.subjects LIMIT 1')).rows[0].id;
   await db.query('UPDATE public.profiles SET available_for_tutoring=true WHERE id=$1',[tutor]);

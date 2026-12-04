@@ -2,6 +2,10 @@ import { Router } from 'express';
 import { forumController } from '../controllers/forum.controller.js';
 import { requireAuth, optionalAuth } from '../middlewares/auth.middleware.js';
 import { validateRequest, validateUuidParams } from '../middlewares/validate.middleware.js';
+import {forumChallengeService} from '../services/forumChallenge.service.js';
+import {challengeStateSchema,solutionReviewSchema} from '../schemas/forum.schema.js';
+import type {AuthenticatedRequest} from '../types/index.js';
+import {createRateLimiter} from '../middlewares/rateLimit.middleware.js';
 import {
   createForumPostSchema,
   updateForumPostSchema,
@@ -12,6 +16,9 @@ import {
 
 const router = Router();
 validateUuidParams(router);
+router.get('/context',requireAuth,async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await forumChallengeService.context(req.token!)});}catch(error){next(error);}});
+router.patch('/posts/:id/challenge/state',requireAuth,createRateLimiter(30),validateRequest({body:challengeStateSchema}),async(req:AuthenticatedRequest,res,next)=>{try{await forumChallengeService.state(req.token!,req.params.id,req.body);res.json({success:true,data:{success:true}});}catch(error){next(error);}});
+router.patch('/replies/:replyId/review',requireAuth,createRateLimiter(30),validateRequest({body:solutionReviewSchema}),async(req:AuthenticatedRequest,res,next)=>{try{await forumChallengeService.review(req.token!,req.params.replyId,req.body);res.json({success:true,data:{success:true}});}catch(error){next(error);}});
 
 // Consultar publicaciones en el foro (público con sesión opcional para saber votos propios)
 router.get('/posts', optionalAuth, forumController.getPosts);

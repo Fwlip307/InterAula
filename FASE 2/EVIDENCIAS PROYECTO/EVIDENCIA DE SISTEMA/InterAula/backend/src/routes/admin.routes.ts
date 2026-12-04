@@ -4,7 +4,7 @@ import {requireAuth} from '../middlewares/auth.middleware.js';
 import {validateRequest} from '../middlewares/validate.middleware.js';
 import {createRateLimiter} from '../middlewares/rateLimit.middleware.js';
 import type {AuthenticatedRequest} from '../types/index.js';
-import {adminService,catalogQuerySchema,catalogDocumentSchema,validatorDesignationSchema,usersQuerySchema} from '../services/admin.service.js';
+import {adminService,catalogQuerySchema,catalogDocumentSchema,validatorDesignationSchema,usersQuerySchema,accountRoleSchema} from '../services/admin.service.js';
 import {governanceService,accountRestrictionSchema,restoreAccountSchema,wordRuleQuery,wordRuleSchema} from '../services/governance.service.js';
 const router=Router();
 router.use(requireAuth,createRateLimiter(60));
@@ -19,5 +19,6 @@ router.post('/word-rules',validateRequest({body:wordRuleSchema}),async(req:Authe
 router.get('/catalog',validateRequest({query:catalogQuerySchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await adminService.catalog(req.user!,catalogQuerySchema.parse(req.query))});}catch(e){next(e);}});
 router.post('/catalog/:kind',validateRequest({params:z.object({kind:z.enum(['subjects','topics'])}),body:catalogDocumentSchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await adminService.save(req.user!,req.params.kind as 'subjects'|'topics',req.body)});}catch(e){next(e);}});
 router.post('/validators',validateRequest({body:validatorDesignationSchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await adminService.designate(req.user!,req.body)});}catch(e){next(e);}});
+router.post('/roles',validateRequest({body:accountRoleSchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await adminService.assignRole(req.user!,req.body)});}catch(e){next(e);}});
 router.get('/audit',async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await adminService.audit(req.user!)});}catch(e){next(e);}});
 export default router;

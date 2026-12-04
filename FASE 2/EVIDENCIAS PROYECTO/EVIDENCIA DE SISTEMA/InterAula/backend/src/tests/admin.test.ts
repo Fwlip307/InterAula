@@ -1,3 +1,4 @@
+// Pre-037 installation contracts; accountRoles.test.ts exercises the migrated authority.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -16,7 +17,7 @@ test('Administración SQL: autoridad de servidor, versiones, auditoría, roles s
  const actor=id(3001),teacher=id(3002),student=id(3003);
  const scalar=async(sql:string,args:any[]=[])=> (await db.query<any>(sql,args)).rows[0].value;
  try{
-  for(const file of(await fs.readdir(path.join(dir,'migrations'))).filter(f=>f.endsWith('.sql')).sort())await db.exec(await fs.readFile(path.join(dir,'migrations',file),'utf8'));
+  for(const file of(await fs.readdir(path.join(dir,'migrations'))).filter(f=>f.endsWith('.sql')&&Number(f.slice(0,3))<=36).sort())await db.exec(await fs.readFile(path.join(dir,'migrations',file),'utf8'));
   for(const who of [actor,teacher,student])await db.query('INSERT INTO auth.users(id,email,email_confirmed_at,raw_app_meta_data) VALUES($1,$2,now(),$3)',[who,who+'@example.test',JSON.stringify(who===actor?{interaula_permissions:['catalog_admin']}:{})]);
   const activate=await fs.readFile(path.join(dir,'ACTIVAR_ADMINISTRACION.sql'),'utf8');await db.exec(activate);await db.exec(activate);
   assert.equal(await scalar("SELECT has_function_privilege('authenticated','public.admin_save_catalog_entry(uuid,text,jsonb)','EXECUTE') AS value"),false);
@@ -60,7 +61,8 @@ test('Administración SQL: autoridad de servidor, versiones, auditoría, roles s
 test('API administrativa: no acepta roles del perfil, metadatos editables ni cuerpos con privilegios',async t=>{
  const user={id:id(4000),user_metadata:{interaula_permissions:['catalog_admin'],role:'admin'},app_metadata:{}};
  assert.equal(canManageCatalog(user),false);
- assert.equal(canManageCatalog({...user,app_metadata:{interaula_permissions:['catalog_admin']}}),true);
+ assert.equal(canManageCatalog({...user,app_metadata:{interaula_permissions:['catalog_admin']}}),false);
+ assert.equal(canManageCatalog({...user,platformAccess:{role:'admin',source:'centralized'}}),true);
  assert.equal(canManageCatalog({...user,app_metadata:{interaula_permissions:['catalog_admin'],interaula_demo_set:'fictitious'}}),false);
  for(const url of ['/api/admin/context','/api/admin/catalog','/api/admin/overview','/api/admin/audit','/api/admin/users'])assert.equal((await request(app).get(url)).status,401);
  t.mock.method(supabasePublic.auth,'getUser',async()=>({data:{user},error:null}));
@@ -76,9 +78,9 @@ test('API administrativa: no acepta roles del perfil, metadatos editables ni cue
   t.mock.method(Object.getPrototypeOf(supabasePublic),'rpc',async(name:string)=>({data:name==='is_academic_validator'?false:null,error:name==='assert_catalog_administrator'&&!complete?{code:'PGRST202'}:null}));
   t.mock.method(Object.getPrototypeOf(supabasePublic),'from',()=>({select:(columns:string)=>({limit:async()=>({data:[],error:columns==='catalog_version'&&!complete?{code:'42703'}:null})})}));
   const admin={...user,app_metadata:{interaula_permissions:['catalog_admin']}};
-  assert.deepEqual(await adminService.context(admin,'isolated'),{canManageCatalog:true,canReviewTutors:false,schemaReady:false});
+  assert.deepEqual(await adminService.context(admin,'isolated'),{canManageCatalog:true,canReviewTutors:false,schemaReady:false,role:'admin',roleSource:'legacy',canReviewIncidents:false});
   complete=true;
-  assert.deepEqual(await adminService.context(admin,'isolated'),{canManageCatalog:true,canReviewTutors:false,schemaReady:true});
+  assert.deepEqual(await adminService.context(admin,'isolated'),{canManageCatalog:true,canReviewTutors:false,schemaReady:true,role:'admin',roleSource:'legacy',canReviewIncidents:false});
  }finally{env.supabaseServiceRoleKey=previousKey;}
  const calls:any[]=[];t.mock.method(adminService,'context',async(...args:any[])=>{calls.push(args);return {canManageCatalog:false,canReviewTutors:false,schemaReady:false};});
  assert.equal((await request(app).get('/api/admin/context').set('Authorization','Bearer isolated')).status,200);

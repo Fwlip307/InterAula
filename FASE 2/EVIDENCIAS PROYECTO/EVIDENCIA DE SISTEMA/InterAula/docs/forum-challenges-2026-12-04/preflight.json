@@ -1,0 +1,13 @@
+{
+  "remoteWrites": false,
+  "backupCreated": true,
+  "backupFile": "forum-before-1796418096000.local",
+  "counts": {
+    "forum_posts": 2,
+    "forum_replies": 0,
+    "forum_post_votes": 0
+  },
+  "centralizedRoles": true,
+  "challengeActivation": "pending",
+  "directSqlConfigured": false
+}
