@@ -1,4 +1,5 @@
 import { HttpError } from '../../lib/httpError.js';
+import {requireNoteWrite} from '../../lib/roleAreas.js';
 import { sanitizeNoteHtml, sanitizeNoteJson } from '../../lib/html.js';
 import { mapNoteToDto, validateUploadedFileMeta, type NotesQueryOptions } from '../notes.service.js';
 import type { AuthenticatedUser } from '../../types/index.js';
@@ -65,6 +66,7 @@ export const remoteNotesService = {
     return row ? dto(row,token) : null;
   },
   async createNote(user: AuthenticatedUser, token: string, body: Record<string,any>): Promise<any> {
+    await requireNoteWrite(user,token,body.visibility);
     const row = await result(clientFor(token).from('academic_notes')
       .insert({...payload(body,user.id),author_id:user.id,version:1,downloads_count:0}).select('*').single(),
       'No se pudo guardar el apunte. Tus cambios siguen en el editor.');
@@ -73,6 +75,7 @@ export const remoteNotesService = {
   async updateNote(user: AuthenticatedUser, token: string, id: string, body: Record<string,any>): Promise<any> {
     if (!Number.isInteger(body.expected_version)) throw new HttpError(400,'Indica la versión del apunte antes de guardar.');
     const current = await existing(clientFor(token).from('academic_notes').select('*').eq('id',id).maybeSingle(),'Apunte no encontrado');
+    await requireNoteWrite(user,token,body.visibility??current.visibility);
     validateUploadedFileMeta({...current,...body});
     if (current.author_id !== user.id) throw new HttpError(403,'Solo el autor puede editar este apunte.');
     const row = await result(clientFor(token).from('academic_notes')

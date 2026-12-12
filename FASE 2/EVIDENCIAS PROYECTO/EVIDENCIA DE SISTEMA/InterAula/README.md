@@ -1,4 +1,26 @@
-# 🎓 InterAula — Plataforma de Tutorías Universitarias y Aprendizaje Colaborativo
+# InterAula — Aprendizaje colaborativo para Duoc UC
+
+**Reorganización de roles — 12 de diciembre (SQL 041 pendiente):** el administrador
+gestiona materias, temas y propuestas; el profesor conserva acreditaciones y foro,
+consulta tutores sin solicitar sesiones, publica sus propios apuntes, revisa sus
+dictámenes y accede a talleres como colaborador sin inscripción ni cupos. Las mallas
+Duoc del profesor son de consulta. El estudiante puede iniciar acreditación con su
+carrera guardada, sin tener que ingresar una institución. No se agregan tablas ni
+se reasignan cuentas. La migración 041 fue probada con PostgreSQL embebido, incluida
+su repetición, y **no se ejecutó en Supabase remoto**; los permisos nuevos que la
+requieren permanecen bloqueados hasta instalarla. Auditoría, archivos, matriz,
+pruebas y activación: [Roles y permisos](docs/ROLES_Y_PERMISOS_2026_12.md).
+
+Las entradas fechadas más abajo describen entregas anteriores; la reorganización
+actual sustituye la asignación anterior del catálogo al profesor.
+
+**Enfoque Duoc UC — 12 de diciembre:** catálogo exclusivo de Duoc, 9 escuelas,
+91 carreras del índice público y 96 mallas al incluir especializaciones. Se
+extrajeron 1.429 nombres de asignatura con códigos y fuentes; Supabase conserva
+45 materias anteriores y suma 1.421 nuevas, para un total de 1.466. El perfil
+utiliza Duoc UC como institución fija, la comunidad se organiza por sedes y el
+profesor puede explorar las mallas. Usuarios, roles y acreditaciones se conservan.
+[Fuentes, cobertura e importación](docs/CATALOGO_DUOC_UC.md).
 
 **Foro y desafíos — 4 de diciembre (SQL 039 pendiente):** profesores y administradores incorporan «Foro y desafíos» dentro de sus propios paneles. Comparten el foro con estudiantes: preguntas, debates, respuestas y votos en publicaciones. Los desafíos reutilizan `forum_posts` y sus propuestas y comentarios reutilizan `forum_replies`; no se añaden tablas. Incluyen materia, categoría, dificultad, fecha límite opcional, hasta cinco enlaces públicos HTTPS, propuestas con razonamiento, debate por propuesta, retroalimentación y múltiples soluciones destacadas. El responsable y los administradores gestionan estados abierto, en revisión, resuelto y cerrado. Se impide destacar una solución propia y se conservan las propuestas destacadas y los desafíos con aportes. Este reconocimiento no concede acreditaciones de tutor.
 
@@ -255,8 +277,8 @@ Todos los endpoints tienen el prefijo `/api`.
 | `POST` | `/` | Requerida | Crear taller grupal (fuerza `tutor_id = user.id`, cupo mínimo 2). |
 | `POST` | `/:id/enroll` | Requerida | Inscripción de estudiante con control estricto de cupo y anti-dueño. |
 | `DELETE`| `/:id/enroll` | Requerida | Cancelar inscripción a taller. |
-| `PATCH`| `/:id/status` | Requerida | Cambiar estado del taller (solo tutor propietario o administrador). |
-| `DELETE`| `/:id` | Requerida | Eliminar taller (solo tutor propietario o administrador). |
+| `PATCH`| `/:id/status` | Requerida | Cambiar estado del taller (solo tutor propietario). |
+| `DELETE`| `/:id` | Requerida | Eliminar taller (solo tutor propietario). |
 | `GET` | `/me/as-student` | Requerida | Talleres donde el estudiante está inscrito. |
 | `GET` | `/me/as-tutor` | Requerida | Talleres creados por el tutor autenticado. |
 

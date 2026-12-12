@@ -19,6 +19,9 @@ import {
 
 import {integrityEventSchema} from '../services/assessment.service.js';
 const router = Router();
+router.get('/my-decisions',requireAuth,requireAcademicValidator,async(req:import('../types/index.js').AuthenticatedRequest,res,next)=>{
+ try{const {verificationBackendService}=await import('../services/verification.service.js');res.json({success:true,data:await verificationBackendService.getOwnDecisions(req.user!,req.token!)});}catch(error){next(error);}
+});
 
 // Comprobar si un usuario es validador
 router.get('/check-validator', optionalAuth, verificationController.checkIsValidator);

@@ -1,0 +1,17 @@
+{
+  "checkedOn": "2026-12-12",
+  "liveLocalApp": "http://localhost",
+  "apiHealthy": true,
+  "catalogRows": 1466,
+  "officialSubjectNames": 1429,
+  "previousSubjectsPreserved": 45,
+  "added": 1421,
+  "allOfficialSubjectsAvailable": true,
+  "uniqueSubjectIds": 1466,
+  "frontendDuocTitle": true,
+  "generatedCatalogsIdentical": true,
+  "backendTests": 208,
+  "frontendTests": 87,
+  "isolatedBrowserChecks": 8,
+  "browserExceptions": 0
+}

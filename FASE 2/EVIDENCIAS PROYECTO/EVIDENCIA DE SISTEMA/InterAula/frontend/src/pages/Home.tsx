@@ -146,7 +146,7 @@ export default function Home() {
             <div>
               <div className="ia-landing-badge">
                 <CompassIcon size={15} />
-                <span>Plataforma académica colaborativa, inclusiva y adaptable</span>
+                <span>Aprendizaje colaborativo para la comunidad Duoc UC</span>
               </div>
 
               <h1 className="ia-landing-title">
@@ -158,8 +158,8 @@ export default function Home() {
 
               <p className="ia-landing-desc">
                 Organiza tu estudio a tu ritmo, recibe explicaciones adaptadas y encuentra apoyo en
-                tutorías entre estudiantes. Comparte apuntes y participa en proyectos con personas de
-                distintas carreras.
+                tutorías entre estudiantes de Duoc UC. Comparte apuntes y participa en proyectos con personas de
+                distintas carreras y sedes.
               </p>
 
               <div className="ia-landing-hero-actions">
@@ -481,7 +481,7 @@ export default function Home() {
             <div className="ia-section-photo-card">
               <img
                 src="/images/academic/tutoria-pares.jpg"
-                alt="Compañeros de universidad resolviendo dudas juntos en una sesión de tutoría en biblioteca"
+                alt="Estudiantes de Duoc UC resolviendo dudas juntos en una sesión de tutoría en biblioteca"
                 loading="lazy"
               />
               <div className="ia-section-photo-card__caption">

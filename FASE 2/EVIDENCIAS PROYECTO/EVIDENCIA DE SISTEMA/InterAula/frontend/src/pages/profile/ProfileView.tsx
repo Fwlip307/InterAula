@@ -51,11 +51,13 @@ import ProfileLearningTab from './components/ProfileLearningTab';
 import InterestPreferences from '../../components/recommendations/InterestPreferences';
 import {
   getAllInstitutions,
+  DUOC_INSTITUTION_NAME,
   getCareersForInstitution,
   getSedesForInstitution,
   findInstitutionByName,
 } from '../../data/institutionsAndCareers';
 import { getSuggestedSubjectsForCareer } from '../../services/catalogResolver';
+import {hasRequiredAcademicProfile} from '../../utils/academicProfile';
 
 export default function ProfileView() {
   const { user } = useAuth();
@@ -145,10 +147,7 @@ export default function ProfileView() {
 
   const accreditedSubjects = offeredSubjects.filter(subject=>subject.is_verified===true);
 
-  const isProfileInstitutionComplete = Boolean(
-    profile?.institution && profile.institution.trim() !== '' &&
-    profile?.career && profile.career.trim() !== ''
-  );
+  const isProfileAcademicComplete = hasRequiredAcademicProfile(profile);
 
   const availableForEvaluation = useMemo(() => {
     // 1. Obtener materias sugeridas para la carrera del perfil desde el nuevo catálogo JSON chileno
@@ -227,7 +226,7 @@ export default function ProfileView() {
           setMyNotes(userNotes);
 
           if (p) {
-            setSelectedInstitution(p.institution || '');
+            setSelectedInstitution(DUOC_INSTITUTION_NAME);
             setSelectedCareer(p.career || '');
             setAvailableForTutoring(offered.some(subject=>subject.is_verified===true) ? (p.available_for_tutoring ?? true) : false);
             setLearningPreferences(p.learning_preferences || []);
@@ -278,7 +277,7 @@ export default function ProfileView() {
   };
 
   const handleCancelEditPersonal = () => {
-    setSelectedInstitution(profile?.institution || '');
+    setSelectedInstitution(DUOC_INSTITUTION_NAME);
     setSelectedCareer(profile?.career || '');
     setIsEditingPersonal(false);
     setSearchParams({ tab: 'personal' });
@@ -688,7 +687,7 @@ export default function ProfileView() {
           {/* GUÍA DESPLEGABLE PARA CERTIFICARSE COMO TUTOR */}
           <details
             className="ia-card ia-accreditation-guide-disclosure"
-            open={accreditedSubjects.length === 0 && !isProfileInstitutionComplete}
+            open={accreditedSubjects.length === 0 && !isProfileAcademicComplete}
           >
             <summary className="ia-accreditation-guide-summary">
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
@@ -732,7 +731,7 @@ export default function ProfileView() {
                   {
                     step: '1',
                     title: 'Identificación académica',
-                    desc: 'Completa tu Institución y Carrera en tus datos personales.',
+                    desc: 'Completa tu carrera en tus datos personales. Duoc UC ya está definido.',
                   },
                   {
                     step: '2',
@@ -856,7 +855,7 @@ export default function ProfileView() {
           )}
 
           {/* BANNER DE IDENTIFICACIÓN INSTITUCIONAL */}
-          {!isProfileInstitutionComplete ? (
+          {!isProfileAcademicComplete ? (
             <div
               style={{
                 backgroundColor: 'var(--ia-amber-bg)',
@@ -892,7 +891,7 @@ export default function ProfileView() {
                     Identificación académica requerida para habilitarte como tutor
                   </div>
                   <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--ia-text-body)', lineHeight: 1.45 }}>
-                    Indica previamente tu <strong>Institución de Educación Superior</strong> y tu <strong>Carrera</strong> en tu perfil personal.
+                    Indica previamente tu <strong>Carrera</strong> en tu perfil personal.
                   </p>
                 </div>
               </div>
@@ -905,7 +904,7 @@ export default function ProfileView() {
                 }}
                 className="ia-btn-primary"
               >
-                Completar mi Institución y Carrera
+                Completar mi carrera
               </button>
             </div>
           ) : (
@@ -1005,7 +1004,7 @@ export default function ProfileView() {
             <button
               type="button"
               onClick={() => {
-                if (!isProfileInstitutionComplete) {
+                if (!isProfileAcademicComplete) {
                   setActiveTab('personal');
                   setIsEditingPersonal(true);
                   return;
@@ -1021,13 +1020,13 @@ export default function ProfileView() {
                 padding: '10px 20px',
                 fontSize: '0.88rem',
                 fontWeight: 700,
-                opacity: isProfileInstitutionComplete ? 1 : 0.8,
+                opacity: isProfileAcademicComplete ? 1 : 0.8,
               }}
             >
-              {!isProfileInstitutionComplete ? (
+              {!isProfileAcademicComplete ? (
                 <>
                   <LockIcon size={16} color="#ffffff" />
-                  <span>Requiere Institución y Carrera</span>
+                  <span>Requiere carrera</span>
                 </>
               ) : (
                 <>
@@ -1106,7 +1105,7 @@ export default function ProfileView() {
               <button
                 type="button"
                 onClick={() => {
-                  if (!isProfileInstitutionComplete) {
+                  if (!isProfileAcademicComplete) {
                     setActiveTab('personal');
                     setIsEditingPersonal(true);
                     return;
@@ -1123,13 +1122,13 @@ export default function ProfileView() {
                   gap: '8px',
                   backgroundColor: '#0f172a',
                   borderColor: '#0f172a',
-                  opacity: isProfileInstitutionComplete ? 1 : 0.8,
+                  opacity: isProfileAcademicComplete ? 1 : 0.8,
                 }}
               >
-                {!isProfileInstitutionComplete ? (
+                {!isProfileAcademicComplete ? (
                   <>
                     <LockIcon size={15} color="#ffffff" />
-                    <span>Requiere Institución</span>
+                    <span>Requiere carrera</span>
                   </>
                 ) : (
                   <>

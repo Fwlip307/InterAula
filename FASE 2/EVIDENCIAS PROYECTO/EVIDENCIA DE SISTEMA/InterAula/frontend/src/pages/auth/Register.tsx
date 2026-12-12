@@ -113,6 +113,7 @@ export default function Register() {
         email: email.trim(),
         password,
         options: {
+          data: {institution: 'Duoc UC'},
           emailRedirectTo: `${window.location.origin}/auth/callback`,
         },
       });
@@ -198,7 +199,7 @@ export default function Register() {
             <input
               id="reg-email"
               type="email"
-              placeholder="alumno@universidad.cl"
+              placeholder="alumno@duocuc.cl"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required

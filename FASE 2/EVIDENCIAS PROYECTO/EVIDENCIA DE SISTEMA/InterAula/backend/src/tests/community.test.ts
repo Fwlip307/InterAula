@@ -24,7 +24,7 @@ const campus=institution.sedes[0];
 const prefs:CommunityPreferences={institutionId:institution.id,campusId:campus.id,scope:'all',modality:'any'};
 const origin={institution:institution.name,location:campus.name};
 test('Comunidad: catálogo, pertenencia de sede y campos privados permitidos',()=>{
-  assert.equal(communityCatalog.length,130);
+  assert.equal(communityCatalog.length,1);
   assert.deepEqual(validateCommunity(prefs),prefs);
   assert.throws(()=>validateCommunity({...prefs,campusId:'inventada'}));
   assert.throws(()=>validateCommunity({...prefs,institutionId:null,scope:'institution'}));
@@ -34,10 +34,11 @@ test('Comunidad: catálogo, pertenencia de sede y campos privados permitidos',()
 test('Comunidad: sede y comuna se comparan dentro de su institución y región',()=>{
   assert.equal(matchCommunity({...prefs,scope:'campus'},origin).scopeMatch,true);
   assert.equal(matchCommunity({...prefs,scope:'campus'},{institution:institution.name,location:institution.sedes[1].name}).scopeMatch,false);
-  const neighbor=communityCatalog.flatMap(i=>i.sedes.map(s=>({i,s}))).find(({i,s})=>i.id!==institution.id&&s.comuna===campus.comuna&&s.region===campus.region)!;
-  assert.ok(neighbor,'An institution sharing this commune should exist in the public catalog');
-  assert.equal(matchCommunity({...prefs,scope:'nearby'},{institution:neighbor.i.name,location:neighbor.s.name}).scopeMatch,true);
-  assert.equal(matchCommunity({...prefs,scope:'campus'},{institution:neighbor.i.name,location:neighbor.s.name}).scopeMatch,false);
+  const outside={institution:'Otra institución',location:campus.name};
+  assert.equal(matchCommunity({...prefs,scope:'nearby'},origin).scopeMatch,true);
+  assert.equal(matchCommunity({...prefs,scope:'all'},outside).scopeMatch,false);
+  assert.equal(matchCommunity({...prefs,scope:'nearby'},outside).scopeMatch,false);
+  assert.equal(matchCommunity({...prefs,scope:'campus'},outside).scopeMatch,false);
   assert.equal(matchCommunity({...prefs,scope:'nearby'},{}).scopeMatch,false);
 });
 test('Recomendaciones: afinidad primero, localidad desempata y online permite diversidad',()=>{

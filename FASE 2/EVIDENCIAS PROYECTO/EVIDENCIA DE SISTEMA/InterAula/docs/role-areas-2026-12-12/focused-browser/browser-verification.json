@@ -1,0 +1,37 @@
+{
+  "checks": [
+    {
+      "name": "Historial separa dictámenes propios aprobados/rechazados y permite búsqueda",
+      "passed": true
+    },
+    {
+      "name": "Profesor publica apuntes desde el editor existente sin salir de su panel",
+      "passed": true
+    },
+    {
+      "name": "Profesor entra al taller completo usando permiso docente y sin cargar una sesión privada",
+      "passed": true
+    },
+    {
+      "name": "Sala privada o inexistente se rechaza y devuelve al panel docente",
+      "passed": true
+    },
+    {
+      "name": "Permisos SQL pendientes muestran consulta y bloquean la entrada docente",
+      "passed": true
+    },
+    {
+      "name": "Administrador no carga talleres docentes ni tutorías privadas",
+      "passed": true
+    },
+    {
+      "name": "Carrera guardada permite iniciar acreditación aunque la institución del perfil anterior esté vacía",
+      "passed": true
+    },
+    {
+      "name": "Nuevas secciones docentes caben en pantallas de 390 y 320 píxeles",
+      "passed": true
+    }
+  ],
+  "exceptions": []
+}

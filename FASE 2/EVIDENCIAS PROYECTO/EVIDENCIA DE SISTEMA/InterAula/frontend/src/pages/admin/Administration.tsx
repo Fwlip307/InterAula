@@ -9,6 +9,7 @@ import UserDirectory from '../../components/admin/UserDirectory';
 import WordRules from '../../components/admin/WordRules';
 import SupportCenter from '../SupportCenter';
 import Forum from '../forum/Forum';
+import AcademicCatalog from '../../components/academic/AcademicCatalog';
 import '../../styles/administration.css';
 
 export default function Administration() {
@@ -43,15 +44,16 @@ function AdminSectionContent({destination}: {destination: AdminDestination}) {
   if(!access)return null;
   if(section==='forum')return <Forum embedded/>;
   return <div className="ia-admin">
-    <header className="ia-admin-page-heading"><div><span className="ia-admin-eyebrow">INTERAULA / ADMINISTRACIÓN</span><h1>{section==='overview'?'Tu panel de administración':destination.label}</h1><p>{section==='overview'?'Organiza las cuentas, designa responsables y cuida la convivencia de la comunidad.':destination.description}</p></div><button type="button" className="ia-btn-secondary" disabled={loading} onClick={()=>setReload(value=>value+1)}>Actualizar datos</button></header>
+    <header className="ia-admin-page-heading"><div><span className="ia-admin-eyebrow">INTERAULA / ADMINISTRACIÓN</span><h1>{section==='overview'?'Tu panel de administración':destination.label}</h1><p>{section==='overview'?'Organiza el catálogo, las cuentas y la convivencia de la comunidad.':destination.description}</p></div><button type="button" className="ia-btn-secondary" disabled={loading} onClick={()=>setReload(value=>value+1)}>Actualizar datos</button></header>
     {!ready&&<section className="ia-card" role="status"><h2>Administración pendiente de habilitar</h2><p>La gestión de cuentas y su historial todavía no están disponibles. Contacta al responsable de la plataforma para completar la habilitación.</p></section>}
     {loading&&<p role="status">Actualizando datos de administración…</p>}
     {error&&<div className="ia-card" role="alert"><p>{error}</p><button type="button" className="ia-btn-secondary" onClick={()=>setReload(value=>value+1)}>Reintentar</button></div>}
     {section==='overview'&&<>
       {overview&&<div className="ia-admin-stats">{[['users','Usuarios registrados'],['professors','Profesores responsables']].map(([key,label])=><div className="ia-card" key={key}><strong>{overview[key]??0}</strong><span>{label}</span></div>)}</div>}
       <section className="ia-admin-actions-grid" aria-label="Secciones de administración">{adminDestinations(access).filter(item=>item.section!=='overview').map(item=><Link className="ia-card ia-admin-action-card" key={item.section} to={item.href}><h2>{item.label}</h2><p>{item.description}</p></Link>)}</section>
-      <section className="ia-card ia-admin-role-note"><h2>Tu responsabilidad</h2><p>Gestiona las cuentas, designa profesores y mantén las reglas de convivencia. Cada decisión conserva su motivo e historial.</p><p>Los profesores organizan las materias y los temas de intereses, revisan propuestas y acompañan a los tutores en su desarrollo.</p></section>
+      <section className="ia-card ia-admin-role-note"><h2>Tu responsabilidad</h2><p>Gestiona las cuentas, designa profesores y mantén las reglas de convivencia. Cada decisión conserva su motivo e historial.</p><p>Mantén las materias y los temas de intereses y revisa las propuestas de los tutores. Las acreditaciones y su acompañamiento corresponden al profesor.</p></section>
     </>}
+    {ready&&section==='catalog'&&<AcademicCatalog refreshKey={reload}/>}
     {ready&&section==='users'&&<UserDirectory refreshKey={reload}/>}
     {ready&&section==='word-rules'&&<WordRules refreshKey={reload}/>}
     {ready&&section==='incidents'&&(access.canReviewIncidents?<SupportCenter administrative/>:<section className="ia-card" role="status"><h2>Revisión de reportes pendiente de habilitar</h2><p>La centralización de roles conectará los reportes y las apelaciones a este panel. Las suspensiones actuales conservan su seguimiento.</p></section>)}

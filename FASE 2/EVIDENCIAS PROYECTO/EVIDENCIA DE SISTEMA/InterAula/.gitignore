@@ -17,6 +17,8 @@ node_modules
 __pycache__/
 *.pyc
 .venv/
+.catalog-tools/
+tools/catalog/.cache/
 ml/wheels/*
 !ml/wheels/.gitkeep
 backend/npm-cache/*

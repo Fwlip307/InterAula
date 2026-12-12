@@ -12,6 +12,10 @@ export default function WorkspaceRoute({workspace, children}: {workspace: Worksp
   if (loading) return <div className="auth-loading-screen" role="status"><div className="auth-spinner"/><p>Preparando tu espacio de InterAula…</p></div>;
   if (error || !access) return <div className="ia-workspace-status ia-card" role="alert"><h1>No pudimos abrir tu espacio</h1><p>{error || 'Vuelve a comprobar la sesión.'}</p><button type="button" className="ia-btn-primary" onClick={retry}>Reintentar</button><button type="button" className="ia-btn-secondary" onClick={() => void signOut()}>Cerrar sesión</button></div>;
   if (workspace !== selected) {
+    if(location.pathname==='/resources'&&selected==='professor'){
+      const next=new URLSearchParams(location.search);next.set('section','notes');
+      return <Navigate to={'/profesor?'+next.toString()} replace/>;
+    }
     if(location.pathname==='/forum'&&selected!=='student'){
       const next=new URLSearchParams(location.search);next.set('section','forum');
       return <Navigate to={workspaceHomes[selected]+'?'+next.toString()} replace/>;

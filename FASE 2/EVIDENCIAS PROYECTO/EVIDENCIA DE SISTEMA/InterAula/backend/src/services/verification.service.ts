@@ -13,6 +13,19 @@ async function decorateVerification(value: any, token: string): Promise<any> {
 }
 
 export const verificationBackendService = {
+  async getOwnDecisions(user:AuthenticatedUser,token:string){
+    const client=getAuthenticatedSupabase(token);
+    const validator=await client.from('academic_validators').select('profile_id').eq('profile_id',user.id).maybeSingle();
+    if(validator.error||!validator.data)throw new HttpError(403,'Se requiere un profesor validador.');
+    const rows:any[]=[];
+    for(let offset=0;;offset+=500){
+      const response=await client.from('tutor_verification_requests').select(VERIFICATION_REQUEST_SELECT)
+        .eq('reviewed_by',user.id).in('status',['approved','rejected']).order('reviewed_at',{ascending:false}).order('id').range(offset,offset+499);
+      if(response.error)throw new HttpError(503,'No pudimos cargar tus dictámenes.');
+      const page=response.data||[];rows.push(...page);if(page.length<500)break;
+    }
+    return decorateVerification(rows,token);
+  },
   /**
    * Crear solicitud de acreditación
    */
@@ -105,14 +118,14 @@ export const verificationBackendService = {
       .eq('profile_id', user.id)
       .maybeSingle();
 
-    if (!isVal && user.role !== 'admin' && user.role !== 'teacher') {
+    if (!isVal) {
       throw new Error('Acceso denegado: Se requiere rol de validador académico');
     }
 
     const { data, error } = await client
       .from('tutor_verification_requests')
       .select(VERIFICATION_REQUEST_SELECT)
-      .or(`assigned_validator_id.is.null,assigned_validator_id.eq.${user.id}`)
+      .or(`assigned_validator_id.is.null,assigned_validator_id.eq.${user.id},reviewed_by.eq.${user.id}`)
       .order('created_at', { ascending: false });
 
     if (error) {
@@ -129,7 +142,7 @@ export const verificationBackendService = {
     const client = getAuthenticatedSupabase(token);
 
     // Verificación de rol docente validador
-    if (user.role !== 'admin' && user.role !== 'teacher') {
+    {
       const { data: isVal } = await client
         .from('academic_validators')
         .select('profile_id')
@@ -214,7 +227,7 @@ export const verificationBackendService = {
     }
 
     // Verificación de rol docente validador
-    if (user.role !== 'admin' && user.role !== 'teacher') {
+    {
       const { data: isVal } = await client
         .from('academic_validators')
         .select('profile_id')

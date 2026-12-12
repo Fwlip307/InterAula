@@ -1,4 +1,5 @@
 import { verificationService } from '../../../services/verification.service';
+import FixedInstitutionField from '../../../components/common/FixedInstitutionField';
 import React, { useState, useEffect } from 'react';
 import {
   XIcon,
@@ -24,7 +25,7 @@ export default function TeacherEndorsementModal({
   onClose,
   availableSubjects,
   defaultSubjectId,
-  userInstitution,
+  userInstitution: _userInstitution,
   userName,
   onSuccess,
 }: TeacherEndorsementModalProps) {
@@ -43,7 +44,7 @@ export default function TeacherEndorsementModal({
   }, [isOpen, defaultSubjectId, availableSubjects]);
   const [professorName, setProfessorName] = useState('');
   const [professorEmail, setProfessorEmail] = useState('');
-  const [institutionName, setInstitutionName] = useState(userInstitution || '');
+  const institutionName = 'Duoc UC';
   const [customMessage, setCustomMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -307,7 +308,7 @@ export default function TeacherEndorsementModal({
                   <input
                     type="email"
                     className="ia-input"
-                    placeholder="profesor@tu-universidad.cl"
+                    placeholder="profesor@duocuc.cl"
                     value={professorEmail}
                     onChange={(e) => setProfessorEmail(e.target.value)}
                     style={{ width: '100%', fontSize: '0.88rem', paddingLeft: '34px' }}
@@ -323,17 +324,10 @@ export default function TeacherEndorsementModal({
 
               {/* Institución / Universidad */}
               <div>
-                <label className="ia-label" style={{ display: 'block', marginBottom: '4px', fontWeight: 700 }}>
-                  Institución o universidad:
+                <label htmlFor="teacher-institution" className="ia-label" style={{ display: 'block', marginBottom: '4px', fontWeight: 700 }}>
+                  Institución:
                 </label>
-                <input
-                  type="text"
-                  className="ia-input"
-                  placeholder="Ej: INACAP, Duoc UC, Universidad de Chile, etc."
-                  value={institutionName}
-                  onChange={(e) => setInstitutionName(e.target.value)}
-                  style={{ width: '100%', fontSize: '0.88rem' }}
-                />
+                <FixedInstitutionField id="teacher-institution" />
               </div>
 
               {/* Mensaje opcional para el docente */}

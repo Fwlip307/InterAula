@@ -17,6 +17,8 @@ function changed(id:string,event:string){
   void channel?.send({type:'broadcast',event,payload:{id}});
 }
 export const workshopService={
+  professorContext:()=>apiClient.get<{ready:boolean}>('/workshops/professor-context'),
+  getProfessorWorkshopById:(id:string)=>apiClient.get<TutoringWorkshop>('/workshops/'+encodeURIComponent(id)+'/professor-room'),
   getUpcomingWorkshops(subjectId?:string):Promise<TutoringWorkshop[]>{
     ensureChannel();return apiClient.get(API_ENDPOINTS.WORKSHOPS.BASE,{params:{subjectId}});
   },

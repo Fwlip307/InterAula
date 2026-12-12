@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-12",
+  "backend": {
+    "tests": 214,
+    "failed": 0,
+    "focusedRecheckTests": 4,
+    "focusedRecheckFailed": 0,
+    "lint": "passed with warnings",
+    "build": "passed"
+  },
+  "frontend": {
+    "tests": 88,
+    "failed": 0,
+    "lint": "passed with warnings",
+    "build": "passed",
+    "regressionBrowserChecks": 62,
+    "focusedBrowserChecks": 8,
+    "uncaughtBrowserExceptions": 0,
+    "viewports": [
+      1440,
+      390,
+      320
+    ]
+  },
+  "database": {
+    "migration": "041_role_areas_catalog_and_professor_participation.sql",
+    "testedWith": "PGlite PostgreSQL, all migrations and repeated 041",
+    "remoteApplied": false,
+    "remotePolicyProbe": "PGRST202",
+    "newTables": 0,
+    "accountsReassigned": 0
+  },
+  "docker": {
+    "frontend": "healthy",
+    "backend": "healthy",
+    "ml": "healthy",
+    "frontendHttp": 200,
+    "healthHttp": 200,
+    "catalogHttp": 200,
+    "subjectCount": 1466
+  },
+  "limitations": [
+    "La migración 041 sigue pendiente en Supabase.",
+    "La migración 040 de institución fija sigue como pendiente independiente.",
+    "No se comprobaron audio/video de Jitsi ni escritura de apuntes con sesión real en Supabase; se verificaron servicios aislados y RLS en PostgreSQL embebido."
+  ]
+}

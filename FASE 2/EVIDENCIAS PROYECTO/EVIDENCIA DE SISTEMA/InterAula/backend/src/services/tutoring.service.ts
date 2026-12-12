@@ -4,6 +4,7 @@ import {clearTutorStatisticsCache} from './tutorStatistics.service.js';
 import {reputationService} from './reputation.service.js';
 import type { AuthenticatedUser } from '../types/index.js';
 import { HttpError } from '../lib/httpError.js';
+import {requireAreaRole} from '../lib/roleAreas.js';
 import { clientFor, result, existing, attachProfiles } from './remote/database.js';
 
 async function sessionsWithProfiles(rows:any[],token:string):Promise<any[]> {
@@ -52,6 +53,7 @@ export const tutoringBackendService={
         ...profile.profile_offered_subjects.map((item:any)=>item.subject?.name)].join(' ').toLowerCase().includes(term));
   },
   async requestSession(user:AuthenticatedUser,token:string,body:{tutor_id:string;subject_id:string;scheduled_at:string;duration_minutes:number;modality:string;notes?:string}):Promise<any> {
+    await requireAreaRole(user,'user');
     if(body.tutor_id===user.id)throw new HttpError(400,'No puedes agendar una tutoría contigo mismo.');
     if(!Number.isFinite(new Date(body.scheduled_at).getTime())||new Date(body.scheduled_at).getTime()<=Date.now())throw new HttpError(400,'La fecha y hora de la tutoría deben ser en el futuro.');
     const client=clientFor(token);
@@ -64,6 +66,7 @@ export const tutoringBackendService={
     return (await sessionsWithProfiles([row],token))[0];
   },
   async getSessionById(user:AuthenticatedUser,token:string,id:string):Promise<any> {
+    await requireAreaRole(user,'user');
     const session=await existing(clientFor(token).from('tutoring_sessions').select('*,subject:subjects(*),review:tutoring_reviews(*)').eq('id',id).maybeSingle(),'Sesión no encontrada.');
     if(![session.tutor_id,session.student_id].includes(user.id))throw new HttpError(403,'No perteneces a esta sesión.');
     return (await sessionsWithProfiles([session],token))[0];

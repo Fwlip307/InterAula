@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { communityCatalog } from '../data/communityCatalog.js';
+import { communityCatalog, DUOC_INSTITUTION_ID, isDuocInstitution } from '../data/communityCatalog.js';
 import { clientFor, result } from './remote/database.js';
 import { HttpError } from '../lib/httpError.js';
 
@@ -14,9 +14,9 @@ const normalize=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').to
 export function resolveAcademicOrigin(origin:AcademicOrigin) {
   const name=normalize(origin.institution||'');
   const institution=communityCatalog.find(i=>i.id===origin.institution||normalize(i.name)===name)
-    ||(name.includes('duoc')?communityCatalog.find(i=>normalize(i.name).includes('duoc')):undefined);
+    ||(isDuocInstitution(origin.institution || '')?communityCatalog[0]:undefined);
   const location=normalize(origin.location||'');
-  const campus=institution?.sedes.find(s=>s.id===origin.location||normalize(s.name)===location);
+  const campus=institution?.sedes.find(s=>s.id===origin.location||normalize(s.name)===location||normalize(s.name+' '+(s.comuna||''))===location);
   return {institution,campus};
 }
 export function validateCommunity(document:CommunityPreferences):CommunityPreferences {
@@ -27,7 +27,7 @@ export function validateCommunity(document:CommunityPreferences):CommunityPrefer
   if(document.scope!=='all'&&!institution)throw new HttpError(400,'Elige una institución para limitar la comunidad.');
   if(['campus','nearby'].includes(document.scope)&&!campus)throw new HttpError(400,'Elige una sede para esta búsqueda.');
   if(document.scope==='nearby'&&(!campus?.comuna||!campus.region))throw new HttpError(400,'Esta sede no tiene una comuna registrada. Puedes buscar por institución.');
-  return document;
+  return {...document,institutionId:DUOC_INSTITUTION_ID};
 }
 export function matchCommunity(preferences:CommunityPreferences,origin:AcademicOrigin) {
   const ref=communityCatalog.find(i=>i.id===preferences.institutionId);
@@ -38,8 +38,9 @@ export function matchCommunity(preferences:CommunityPreferences,origin:AcademicO
   const sameArea=!!campus?.comuna&&!!campus.region&&!!candidate.campus?.comuna
     &&normalize(campus.comuna)===normalize(candidate.campus.comuna)
     &&normalize(campus.region)===normalize(candidate.campus.region||'');
-  const scopeMatch=preferences.scope==='all'||(preferences.scope==='institution'&&sameInstitution)
-    ||(preferences.scope==='campus'&&sameCampus)||(preferences.scope==='nearby'&&sameArea);
+  const belongsToCommunity=!origin.institution||!!candidate.institution;
+  const scopeMatch=belongsToCommunity&&(preferences.scope==='all'||(preferences.scope==='institution'&&sameInstitution)
+    ||(preferences.scope==='campus'&&sameCampus)||(preferences.scope==='nearby'&&sameInstitution&&sameArea));
   const mode=origin.modality;
   const modalityMatch=preferences.modality==='any'||!mode||mode===preferences.modality
     ||(mode==='hybrid'&&['online','in_person'].includes(preferences.modality));
@@ -56,7 +57,10 @@ export const communityService={
     } else if(response.error)await result(Promise.resolve(response));
     const origin=resolveAcademicOrigin(profile||{});
     const saved=communitySchema.safeParse(profile?.community_preferences);
-    const preferences:CommunityPreferences=saved.success?saved.data:{institutionId:origin.institution?.id||null,campusId:origin.campus?.id||null,scope:'all',modality:'any'};
+    const validSaved=saved.success&&(!saved.data.institutionId||saved.data.institutionId===DUOC_INSTITUTION_ID)
+      &&(!saved.data.campusId||communityCatalog[0].sedes.some(s=>s.id===saved.data.campusId));
+    const preferences:CommunityPreferences=validSaved?{...saved.data,institutionId:DUOC_INSTITUTION_ID}
+      :{institutionId:DUOC_INSTITUTION_ID,campusId:origin.campus?.id||null,scope:'all',modality:saved.success?saved.data.modality:'any'};
     return {preferences,activationRequired};
   },
   async save(userId:string,token:string,document:CommunityPreferences) {

@@ -89,6 +89,7 @@ export interface ServerAssessmentAnswer {
 }
 
 export const verificationService = {
+  getOwnDecisions:()=>apiClient.get<TutorVerificationRequest[]>('/verification/my-decisions'),
   /**
    * Crea una nueva solicitud de verificación para una asignatura ofrecida por el estudiante.
    * Admite DTO { subject_id }, (subjectId) o (tutorId, subjectId).

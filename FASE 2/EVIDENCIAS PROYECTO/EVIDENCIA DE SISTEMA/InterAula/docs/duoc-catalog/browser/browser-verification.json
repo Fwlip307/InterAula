@@ -1,0 +1,39 @@
+{
+  "isolated": true,
+  "remoteWrites": false,
+  "checks": [
+    {
+      "name": "Escuelas Duoc UC disponibles a 1440 px",
+      "passed": true
+    },
+    {
+      "name": "Búsqueda por carrera y código con enlace oficial a 1440 px",
+      "passed": true
+    },
+    {
+      "name": "Comunidad Duoc UC fija y guardado por sede a 1440 px",
+      "passed": true
+    },
+    {
+      "name": "Perfil con institución Duoc UC fija a 1440 px",
+      "passed": true
+    },
+    {
+      "name": "Escuelas Duoc UC disponibles a 390 px",
+      "passed": true
+    },
+    {
+      "name": "Búsqueda por carrera y código con enlace oficial a 390 px",
+      "passed": true
+    },
+    {
+      "name": "Comunidad Duoc UC fija y guardado por sede a 390 px",
+      "passed": true
+    },
+    {
+      "name": "Perfil con institución Duoc UC fija a 390 px",
+      "passed": true
+    }
+  ],
+  "exceptions": []
+}

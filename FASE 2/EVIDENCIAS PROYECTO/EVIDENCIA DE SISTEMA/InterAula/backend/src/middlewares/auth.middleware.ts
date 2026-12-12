@@ -3,7 +3,7 @@ import {HttpError} from '../lib/httpError.js';
 import type { Response, NextFunction } from 'express';
 import type { AuthenticatedRequest } from '../types/index.js';
 import { supabasePublic, getAuthenticatedSupabase } from '../lib/supabase.js';
-import {canManageCatalog} from '../lib/administrationPermissions.js';
+import {canManageCatalog,requireCatalogAdmin} from '../lib/administrationPermissions.js';
 import {accountAccessService} from '../lib/accountAccess.js';
 
 /**
@@ -165,6 +165,11 @@ export async function requireVerifiedTutorOrValidator(
  * Middleware que verifica si el usuario autenticado posee rol de docente validador académico
  * registrado en la tabla academic_validators o rol administrativo.
  */
+export async function requireCatalogAdministrator(req:AuthenticatedRequest,res:Response,next:NextFunction):Promise<void>{
+ if(!req.user){res.status(401).json({success:false,error:'No autenticado.'});return;}
+ try{await requireCatalogAdmin(req.user);next();}catch(error){next(error);}
+}
+
 export async function requireAcademicValidator(
   req: AuthenticatedRequest,
   res: Response,

@@ -1,0 +1,10 @@
+{
+  "checkedOn": "2026-12-12",
+  "localAppAvailable": true,
+  "institutionFieldDisabled": true,
+  "frontendTestsPassed": 87,
+  "focusedBackendTestsPassed": 7,
+  "isolatedBrowserChecksPassed": 8,
+  "sqlGuardTestedLocally": true,
+  "sqlRemoteActivation": "pending"
+}

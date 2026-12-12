@@ -103,7 +103,7 @@ test('Área académica SQL: catálogo del profesor, propuestas privadas, correcc
 });
 test('API académica: autenticación, separación de roles y validación estricta',async t=>{
  for(const url of ['/api/academic/context','/api/academic/catalog','/api/academic/proposals','/api/academic/proposals/mine','/api/academic/history'])assert.equal((await request(app).get(url)).status,401);
- const user={id:id(92001),app_metadata:{interaula_permissions:['catalog_admin']},user_metadata:{role:'professor'}};
+ const user={id:id(92001),app_metadata:{},user_metadata:{role:'admin'}};
  t.mock.method(supabasePublic.auth,'getUser',async()=>({data:{user},error:null}));
  for(const url of ['/api/academic/context','/api/academic/catalog','/api/academic/proposals','/api/academic/history'])assert.equal((await request(app).get(url).set('Authorization','Bearer isolated')).status,403);
  await assert.rejects(academicService.catalog(user,'isolated',{kind:'subjects',search:'',page:1}),(error:any)=>error.status===403);

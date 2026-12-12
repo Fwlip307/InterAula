@@ -11,6 +11,7 @@ import { sanitizeNoteHtml, sanitizeNoteJson } from '../lib/html.js';
 import { env } from '../config/env.js';
 import { remoteNotesService } from './remote/notes.service.js';
 import {noteMarkdownFromHtml} from '../lib/noteContent.js';
+import {requireNoteWrite} from '../lib/roleAreas.js';
 
 export function validateUploadedFileMeta(body: {
   source_type?: 'editor' | 'upload';
@@ -248,6 +249,7 @@ const localNotesService = {
    * Crear nuevo apunte o registrar archivo subido
    */
   async createNote(user: AuthenticatedUser, token: string, body: Record<string, any>) {
+    await requireNoteWrite(user,token,body.visibility);
     validateUploadedFileMeta(body);
 
     const client = getAuthenticatedSupabase(token);
@@ -338,6 +340,7 @@ const localNotesService = {
     const client = getAuthenticatedSupabase(token);
     const store = persistentStore.read();
     const localNote = store.academic_notes.find((n) => n.id === noteId);
+    await requireNoteWrite(user,token,body.visibility??localNote?.visibility??'public');
 
     let ownerId = localNote?.author_id;
     let currentVersion = localNote?.version ?? 1;

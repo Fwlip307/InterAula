@@ -13,6 +13,7 @@ import {notesService} from '../../src/services/notes.service';
 import {verificationService} from '../../src/services/verification.service';
 import {profileService} from '../../src/services/profile.service';
 import {tutoringService} from '../../src/services/tutoring.service';
+import {workshopService} from '../../src/services/workshop.service';
 import {learningSpaceService} from '../../src/services/learningSpace.service';
 import {recommendationsService} from '../../src/services/recommendations.service';
 import {messagingService} from '../../src/services/messaging.service';
@@ -28,7 +29,7 @@ const subject={id:'00000000-0000-4000-8000-000000070001',name:'Programación de 
 const id=(who:Role)=>'00000000-0000-4000-8000-'+({student:'000000070010',professor:'000000070011',admin:'000000070012',both:'000000070013'}[who]);
 const access=()=>({canManageCatalog:role==='admin'||role==='both',canReviewTutors:(role==='professor'||role==='both')&&!options.revoked,schemaReady:!options.schemaMissing,roleSource:options.centralized?'centralized':'legacy',canReviewIncidents:!!options.centralized&&(role==='admin'||role==='both'),...(options.restricted?{accountRestricted:true}:{})});
 const user=()=>({id:id(role),email:role+'@isolated.example.test',user_metadata:{display_name:role==='professor'?'Profesora de prueba':role==='admin'?'Administración de prueba':'Cuenta de prueba'},app_metadata:{}});
-const profile=()=>({...user(),display_name:user().user_metadata.display_name,institution:'Institución de prueba',career:'Informática',accessibility_preferences:{themeMode:'light',visualOnboardingCompleted:true}});
+const profile=()=>({...user(),display_name:user().user_metadata.display_name,institution:options.emptyInstitution?'':'Duoc UC',career:'Ingeniería en Informática',accessibility_preferences:{themeMode:'light',visualOnboardingCompleted:true}});
 const initialRequest=()=>({id:'00000000-0000-4000-8000-000000070020',tutor_id:id('student'),subject_id:subject.id,status:'under_review',practical_exercise_title:'Resolver el caso de prueba',practical_submission:'Solución sintética para validar la interfaz.',defense_notes:'Defensa sintética para validar la interfaz.',reviewer_feedback:null,reviewed_by:null,reviewed_at:null,assigned_validator_id:id(role),created_at:'2026-11-29T12:00:00Z',updated_at:'2026-11-30T12:00:00Z',subject,tutor:{id:id('student'),display_name:'Tutor de prueba'}});
 let requests:any[]=[];
 let restrictions:any[]=[],rules:any[]=[];
@@ -86,6 +87,7 @@ Object.assign(academicService,{
  history:async()=>[],
 });
 Object.assign(verificationService,{
+  getOwnDecisions:async()=>{record('own-decisions');return options.historyFixtures?[{...initialRequest(),id:'own-approved',status:'approved',reviewed_by:id(role),reviewer_feedback:'Dictamen propio aprobado.'},{...initialRequest(),id:'own-rejected',status:'rejected',reviewed_by:id(role),reviewer_feedback:'Dictamen propio rechazado.'},{...initialRequest(),id:'foreign-decision',status:'approved',reviewed_by:id('student'),reviewer_feedback:'Dictamen ajeno que no debe mostrarse.'}]:requests.filter(item=>['approved','rejected'].includes(item.status));},
   getVerificationRequestsForValidator:async()=>{record('academic-requests');if(options.dataError)return error();return requests;},
   getInclusiveAccreditationsForValidator:async()=>[],
   getMyVerificationRequests:async()=>[],
@@ -96,11 +98,18 @@ Object.assign(verificationService,{
 });
 Object.assign(profileService,{getMyProfile:async()=>profile(),getSubjects:async()=>[subject],updateMyProfile:async()=>profile(),getOfferedSubjects:async()=>options.tutorVerified?[{id:subject.id,profile_id:id('student'),subject_id:subject.id,subject,is_verified:true,level:'basic'}]:[],getNeededSubjects:async()=>[]});
 Object.assign(projectService,{getMyProjects:async()=>[]});
-Object.assign(notesService,{getMyNotes:async()=>[]});
+const note=()=>({id:'00000000-0000-4000-8000-000000070110',authorId:id(role),authorName:'Profesor de prueba',authorInstitution:'Duoc UC',subjectId:subject.id,subjectName:subject.name,career:'Ingeniería en Informática',category:'Apunte de Clase',folder:'General',title:'Apunte docente de prueba',summary:'Una explicación para la comunidad.',contentHtml:'<p>Contenido académico de prueba.</p>',contentMarkdown:'Contenido académico de prueba.',contentJson:{},sourceType:'editor',fileUrl:null,fileName:null,fileMime:null,fileSize:0,fileExtension:null,tags:[],visibility:'public',isDraft:false,downloadsCount:0,version:1,createdAt:'2026-12-12T12:00:00Z',updatedAt:'2026-12-12T12:00:00Z'});
+Object.assign(notesService,{getNotes:async()=>options.filledNotes?[note()]:[],getMyNotes:async()=>options.filledNotes?[note()]:[],createNote:async(document:any)=>{record('create-note',document);return {...note(),title:document.title};},updateNote:async(_id:string,document:any)=>{record('update-note',document);return {...note(),title:document.title};},deleteNote:async(noteId:string)=>{record('delete-note',{noteId});return {success:true};}});
 Object.assign(tutoringService,{getTutorStats:async()=>null,getUserBadges:async()=>[],getReputation:async()=>({status:'activation_required'})});
-Object.assign(tutoringService,{getMySessionsAsStudent:async()=>[],getMySessionsAsTutor:async()=>[],getAvailableTutors:async()=>[{profile:{id:id('student'),display_name:'Tutor de prueba',institution:'Institución de prueba'},offeredSubjects:[{subject_id:subject.id,subject,is_verified:true,level:'basic'}],badges:[],statistics:null}]});
+Object.assign(tutoringService,{getMySessionsAsStudent:async()=>[],getMySessionsAsTutor:async()=>[],getAvailableTutors:async()=>[{profile:{id:id('student'),display_name:'Tutor de prueba',institution:'Duoc UC',available_for_tutoring:true},offeredSubjects:[{subject_id:subject.id,subject,is_verified:true,level:'basic'}],badges:[],statistics:null}]});
+const workshop=()=>({id:'00000000-0000-4000-8000-000000070120',room_id:'ia-isolated-workshop',tutor_id:id('student'),tutor:{id:id('student'),display_name:'Tutor de prueba'},title:'Taller académico de prueba',subject_id:subject.id,subject,status:'scheduled',scheduled_at:'2026-12-20T15:00:00Z',duration_minutes:60,max_students:2,enrollments_count:2,is_enrolled:false,created_at:'2026-12-12T12:00:00Z',updated_at:'2026-12-12T12:00:00Z'});
+Object.assign(workshopService,{professorContext:async()=>({ready:!options.roleAreasMissing}),getUpcomingWorkshops:async()=>[workshop()],getProfessorWorkshopById:async(workshopId:string)=>{record('professor-room',{workshopId});if(options.roleAreasMissing||workshopId!==workshop().id)throw Error('Solo puedes entrar como profesor a un taller autorizado.');return {...workshop(),professor_observer:true};}});
+Object.assign(tutoringService,{getSessionById:async()=>{record('private-session-request');throw Error('Sesión privada no disponible.');},getRoomSignals:async()=>[],setRoomSignal:async()=>({})});
 Object.assign(learningSpaceService,{getOverview:async()=>({paths:[],tasks:[],assessments:[],config:{}})});
-Object.assign(recommendationsService,{getFeed:async()=>({mode:'starter',items:[],personalizationEnabled:false,hiddenCount:0})});
+Object.assign(recommendationsService,{getFeed:async()=>({mode:'starter',items:[],personalizationEnabled:false,hiddenCount:0}),
+ getCommunity:async()=>({preferences:{institutionId:'ies_111',campusId:null,scope:'all',modality:'any'},activationRequired:false}),
+ saveCommunity:async(preferences:any)=>{record('community-save',preferences);return {preferences,activationRequired:false};},
+});
 Object.assign(messagingService,{getUnreadCount:async()=>({unreadCount:0})});
 Object.assign(supportService,{inbox:async()=>({unreadCount:0,items:[],canReview:!!options.centralized,limit:100}),list:async()=>({canReview:!!options.centralized,items:[incident()]}),detail:async()=>incident(),act:async(_id:string,action:string)=>{record('incident-action',{action});if(action==='claim')claimed=true;if(action==='resolve')resolvedCase=true;return incident();}});
 Object.assign(moderationService,{context:async()=>({canSanction:true,canSuspendAccounts:true,hasMeasure:false,needsMeasureAppeal:false,finding:null,relatedFindings:[],subjects:[],measures:[]})});

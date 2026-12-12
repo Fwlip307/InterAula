@@ -9,6 +9,12 @@ import {
 import { updateSessionPrepSchema } from '../schemas/tutoring.schema.js';
 
 const router = Router();
+router.get('/professor-context',requireAuth,async(req:import('../types/index.js').AuthenticatedRequest,res,next)=>{
+ try{const {requireAreaRole,roleAreaPolicyReady}=await import('../lib/roleAreas.js');await requireAreaRole(req.user!,'professor');res.json({success:true,data:{ready:await roleAreaPolicyReady(req.token!)}});}catch(error){next(error);}
+});
+router.get('/:id/professor-room',requireAuth,async(req:import('../types/index.js').AuthenticatedRequest,res,next)=>{
+ try{const {workshopBackendService}=await import('../services/workshop.service.js');res.json({success:true,data:await workshopBackendService.professorRoom(req.user!,req.token!,req.params.id)});}catch(error){next(error);}
+});
 
 // Próximos talleres (público / auth opcional para marcar is_enrolled)
 router.get('/', optionalAuth, workshopController.getUpcomingWorkshops);

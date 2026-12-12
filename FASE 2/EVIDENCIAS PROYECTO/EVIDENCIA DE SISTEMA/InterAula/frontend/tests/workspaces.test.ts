@@ -35,7 +35,9 @@ test('Profesor y administrador tienen un único panel con responsabilidades sepa
   assert.ok(adminDestinations(admin).every(item=>new URL(item.href,'https://isolated.example.test').pathname==='/admin'));
   assert.ok(professorDestinations.every(item=>new URL(item.href,'https://isolated.example.test').pathname==='/profesor'));
   assert.ok(!adminDestinations(admin).some(item=>(item.section as string)==='applications'));
-  assert.ok(!adminDestinations(admin).some(item=>['subjects','topics'].includes(item.section)));
+  assert.ok(adminDestinations(admin).some(item=>item.section==='catalog'));
+  assert.ok(professorDestinations.some(item=>item.section==='notes'));
+  assert.ok(professorDestinations.some(item=>item.section==='workshops'));
   assert.ok(professorDestinations.some(item=>item.section==='subjects'));
   assert.ok(!professorDestinations.some(item=>(item.section as string)==='users'));
 });

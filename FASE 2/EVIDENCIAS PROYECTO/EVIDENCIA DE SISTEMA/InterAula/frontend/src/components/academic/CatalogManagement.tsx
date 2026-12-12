@@ -1,5 +1,4 @@
 import {useEffect,useState} from 'react';
-import {Link} from 'react-router-dom';
 import {useInventoryRevision} from '../../hooks/useInventoryRevision';
 import type {CatalogEntry,CatalogPage} from '../../services/admin.service';
 import {academicService} from '../../services/academic.service';
@@ -26,7 +25,7 @@ export default function Catalog({kind,onSaved,ready,refreshKey=0}:{kind:'subject
    <div className="ia-admin-row"><button className="ia-btn-primary" disabled={busy}>{busy?'Guardando…':'Guardar cambio'}</button><button type="button" className="ia-btn-secondary" disabled={busy} onClick={()=>setEditing(undefined)}>Cancelar</button></div>
   </form>}
   {loading&&<p role="status">Actualizando catálogo…</p>}
-  {data&&<><p>{data.total} registros coinciden con la búsqueda. Página {data.page} de {Math.max(1,Math.ceil(data.total/data.pageSize))}.</p><div className="ia-admin-list">{data.items.map(item=><article key={item.id}><div><strong>{item.name}</strong><p>{item.category||'Sin categoría'} · versión {item.catalog_version}</p></div><div className="ia-admin-user-actions">{kind==='subjects'&&<Link className="ia-btn-secondary" to={'/profesor?section=applications&subject='+encodeURIComponent(item.id)}>Ver postulaciones</Link>}<button type="button" className="ia-btn-secondary" disabled={!ready||busy} onClick={()=>edit(item)}>Editar</button></div></article>)}</div>
+  {data&&<><p>{data.total} registros coinciden con la búsqueda. Página {data.page} de {Math.max(1,Math.ceil(data.total/data.pageSize))}.</p><div className="ia-admin-list">{data.items.map(item=><article key={item.id}><div><strong>{item.name}</strong><p>{item.category||'Sin categoría'} · versión {item.catalog_version}</p></div><div className="ia-admin-user-actions"><button type="button" className="ia-btn-secondary" disabled={!ready||busy} onClick={()=>edit(item)}>Editar</button></div></article>)}</div>
    <div className="ia-admin-row"><button type="button" disabled={page<=1||loading} onClick={()=>setPage(v=>v-1)}>Anterior</button><button type="button" disabled={page*data.pageSize>=data.total||loading} onClick={()=>setPage(v=>v+1)}>Siguiente</button></div></>}
  </section>;
 }

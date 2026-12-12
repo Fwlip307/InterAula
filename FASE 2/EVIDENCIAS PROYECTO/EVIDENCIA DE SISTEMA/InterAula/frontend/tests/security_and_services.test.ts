@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import './workspaces.test.ts';
 import './tutorDevelopment.test.ts';
+import './duocCatalog.test.ts';
 
 // Test 1: Evaluador semántico de preguntas de redacción (aiQuestionEngine)
 import { evaluateRedactionAnswer } from '../src/services/aiQuestionEngine.ts';
@@ -692,17 +693,17 @@ describe('Catálogo completo de acreditación',()=>{
     assert.ok(choices.some(s=>s.name.toLowerCase().includes('biología')));
     assert.ok(choices.some(s=>s.name.toLowerCase().includes('marketing')));
     assert.ok(choices.filter(s=>s.id!==id).every(s=>s.id.startsWith('catalog:')));
-    assert.equal(choices.find(s=>s.name==='Marketing Digital')?.verified,true);
+    assert.equal(choices.find(s=>s.name.toLowerCase()==='marketing digital')?.verified,true);
   });
   it('presenta un solo nombre sin DEMO y conserva las identidades para preselección',()=>{
     const demoId='00000000-0000-0000-0000-000000000778';
     const realId='00000000-0000-0000-0000-000000000779';
     const choices=assessmentSubjectChoices([
-      {id:demoId,name:'[DEMO]  Álgebra'},
-      {id:realId,name:'  ALGEBRA  '},
-      {id:demoId,name:'[DEMO] Álgebra'},
+      {id:demoId,name:'[DEMO]  Fundamentos de programación'},
+      {id:realId,name:'  FUNDAMENTOS DE PROGRAMACIÓN  '},
+      {id:demoId,name:'[DEMO] Fundamentos de programación'},
     ]);
-    const algebra=choices.filter(s=>s.name==='Álgebra');
+    const algebra=choices.filter(s=>s.name.toLowerCase()==='fundamentos de programación');
     assert.equal(algebra.length,1);
     assert.equal(algebra[0].id,realId);
     assert.ok(algebra[0].aliases.includes(demoId));
@@ -714,13 +715,13 @@ describe('Catálogo completo de acreditación',()=>{
     const demoId='00000000-0000-0000-0000-000000000780';
     const ownId='00000000-0000-0000-0000-000000000781';
     const choices=assessmentSubjectChoices([
-      {id:demoId,name:'[DEMO] Álgebra'},
+      {id:demoId,name:'[DEMO] Fundamentos de programación'},
       {id:ownId,name:'[DEMO 17] Python y análisis de datos'},
       {id:'00000000-0000-0000-0000-000000000782',name:'[DEMO] Programación I'},
       {id:'00000000-0000-0000-0000-000000000783',name:'[DEMO] Programación II'},
-    ],['[DEMO] Álgebra','[DEMO 17] Python y análisis de datos']);
-    assert.equal(choices.find(s=>s.name==='Álgebra')?.verified,false);
-    assert.notEqual(choices.find(s=>s.name==='Álgebra')?.id,demoId);
+    ],['[DEMO] Fundamentos de programación','[DEMO 17] Python y análisis de datos']);
+    assert.equal(choices.find(s=>s.name.toLowerCase()==='fundamentos de programación')?.verified,false);
+    assert.notEqual(choices.find(s=>s.name.toLowerCase()==='fundamentos de programación')?.id,demoId);
     const own=choices.find(s=>s.name==='Python y análisis de datos');
     assert.equal(own?.id,ownId);
     assert.equal(own?.verified,true);

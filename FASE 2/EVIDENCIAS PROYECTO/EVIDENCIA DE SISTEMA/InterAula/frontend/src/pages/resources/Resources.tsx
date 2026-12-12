@@ -57,14 +57,14 @@ function formatFileSize(bytes?: number): string {
   return `${(kb / 1024).toFixed(2)} MB`;
 }
 
-export default function Resources() {
+export default function Resources({embedded=false}:{embedded?:boolean}) {
   const { user } = useAuth();
   const inventoryRevision=useInventoryRevision();
   const { preferences, updatePreferences } = useCalmMode();
   const [recommendationParams] = useSearchParams();
   const recommendedNoteId = recommendationParams.get('note');
 
-  const [activeTab,setActiveTab]=useModuleTab(['community','mine','drafts'] as const,'community');
+  const [activeTab,setActiveTab]=useModuleTab(['community','mine','drafts'] as const,embedded?'mine':'community');
   const navigationLocation=useLocation();
   const [notes, setNotes] = useState<AcademicNote[]>([]);
   const [myNotes, setMyNotes] = useState<AcademicNote[]>([]);
@@ -658,7 +658,7 @@ export default function Resources() {
       {/* VISTA LECTOR DETALLADO DE APUNTE */}
       {viewMode === 'reader' && selectedNote ? (
         <div className="ia-card" style={{ padding: '28px' }}>
-          {selectedNote.authorId!==user?.id&&<ReportLink kind="note" targetId={selectedNote.id}/>}
+          {!embedded&&selectedNote.authorId!==user?.id&&<ReportLink kind="note" targetId={selectedNote.id}/>}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
               <span className="ia-badge ia-badge-blue">{selectedNote.category}</span>
@@ -720,7 +720,7 @@ export default function Resources() {
           >
             <div>
               Autor:{' '}
-              {selectedNote.authorId ? (
+              {selectedNote.authorId && !embedded ? (
                 <Link
                   to={`/profile/${selectedNote.authorId}`}
                   style={{ color: 'var(--ia-primary)', fontWeight: 700, textDecoration: 'none' }}
@@ -1059,7 +1059,7 @@ export default function Resources() {
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', color: 'var(--ia-text-muted)', marginBottom: '10px' }}>
                           <span>
                             Por{' '}
-                            {note.authorId ? (
+                            {note.authorId && !embedded ? (
                               <Link
                                 to={`/profile/${note.authorId}`}
                                 style={{ color: 'var(--ia-primary)', fontWeight: 600, textDecoration: 'none' }}

@@ -1,4 +1,5 @@
 import {z} from 'zod';
+import {academicService} from './academic.service.js';
 import type {AuthenticatedUser} from '../types/index.js';
 import {getAdminSupabase} from '../lib/supabase.js';
 import {HttpError,requireDatabaseResult} from '../lib/httpError.js';
@@ -46,8 +47,7 @@ export const adminService={
   return Object.fromEntries(entries);
  },
  async catalog(user:AuthenticatedUser,query:z.infer<typeof catalogQuerySchema>){
-  void user;void query;
-  throw new HttpError(403,'El catálogo académico se gestiona desde el panel de profesor.');
+  return academicService.catalog(user,'',query);
  },
  async users(user:AuthenticatedUser,query:z.infer<typeof usersQuerySchema>){
   await requireCatalogAdmin(user);const db=getAdminSupabase();
@@ -68,8 +68,7 @@ export const adminService={
   return {items:rows.map(row=>({...row,isProfessor:professors.has(row.id),isTutor:tutors.has(row.id),...(governance.ready?{isAdmin:states.get(row.id)?.isAdmin??false,restrictions:states.get(row.id)?.restrictions??[]}: {})})),total:response.count||0,page:query.page,pageSize:20,governanceReady:governance.ready};
  },
  async save(user:AuthenticatedUser,kind:'subjects'|'topics',document:z.infer<typeof catalogDocumentSchema>){
-  void user;void kind;void document;
-  throw new HttpError(403,'Las materias y los temas se gestionan desde el panel de profesor.');
+  return academicService.save(user,'',kind,document);
  },
  async designate(user:AuthenticatedUser,document:z.infer<typeof validatorDesignationSchema>){
   await requireCatalogAdmin(user);

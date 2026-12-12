@@ -146,7 +146,7 @@ export default function Login() {
             <input
               id="login-email"
               type="email"
-              placeholder="tu.correo@universidad.cl"
+              placeholder="tu.correo@duocuc.cl"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required

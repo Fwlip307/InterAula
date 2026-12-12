@@ -6,6 +6,7 @@ import PublicOnlyRoute from '../components/routing/PublicOnlyRoute';
 import AppLayout from '../components/layout/AppLayout';
 import AdminLayout from '../components/layout/AdminLayout';
 import WorkspaceRoute from '../components/routing/WorkspaceRoute';
+import ClassroomRoute from '../components/routing/ClassroomRoute';
 import LegacyManagementRoute from '../components/routing/LegacyManagementRoute';
 
 // Carga diferida (lazy loading) para reducir el tamaño del bundle inicial
@@ -144,7 +145,7 @@ export default function AppRouter() {
         {/* Aula Virtual de Tutoría (experiencia full-screen dedicada y abierta a invitados) */}
         <Route
           path="/tutoring/room/:sessionId"
-          element={<ProtectedRoute><WorkspaceRoute workspace="student"><VirtualClassroom /></WorkspaceRoute></ProtectedRoute>}
+          element={<ProtectedRoute><ClassroomRoute><VirtualClassroom /></ClassroomRoute></ProtectedRoute>}
         />
 
         {/* Fallback para cualquier otra ruta */}

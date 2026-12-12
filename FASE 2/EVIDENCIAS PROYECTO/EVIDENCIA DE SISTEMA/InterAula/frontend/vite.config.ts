@@ -19,7 +19,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('chileEducationCatalog2026.json') || id.includes('subjectsCatalog.json')) {
+          if (id.includes('duocCatalog.json')) {
             return 'education-catalog';
           }
           if (id.includes('node_modules/@supabase')) {

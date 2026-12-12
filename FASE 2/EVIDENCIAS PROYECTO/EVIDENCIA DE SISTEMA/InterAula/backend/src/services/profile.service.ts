@@ -2,6 +2,8 @@ import { HttpError } from '../lib/httpError.js';
 import { env } from '../config/env.js';
 import { getAuthenticatedSupabase, supabasePublic } from '../lib/supabase.js';
 import type { AuthenticatedUser } from '../types/index.js';
+import {withDuocMetadata} from '../data/duocSubjects.js';
+import {DUOC_INSTITUTION_NAME} from '../data/communityCatalog.js';
 
 export const profileBackendService = {
   async getMyProfile(user: AuthenticatedUser, token: string) {
@@ -34,7 +36,7 @@ export const profileBackendService = {
       last_name: user.user_metadata?.last_name || '',
       display_name: fallbackName,
       avatar_url: user.user_metadata?.avatar_url || null,
-      institution: '',
+      institution: 'Duoc UC',
       career: '',
       bio: '',
       location: '',
@@ -77,6 +79,9 @@ export const profileBackendService = {
   },
 
   async updateMyProfile(user: AuthenticatedUser, token: string, updates: Record<string, any>) {
+    if(updates.institution!==undefined&&updates.institution!==DUOC_INSTITUTION_NAME){
+      throw new HttpError(400,'La institución está bloqueada en Duoc UC y no se puede modificar.');
+    }
     const client = getAuthenticatedSupabase(token);
 
     // Protección anti mass-assignment: eliminar campos que nunca deben ser asignados por el cliente
@@ -89,6 +94,7 @@ export const profileBackendService = {
 
     const payload = {
       ...sanitizedUpdates,
+      institution: DUOC_INSTITUTION_NAME,
       updated_at: new Date().toISOString(),
     };
 
@@ -224,22 +230,20 @@ export const profileBackendService = {
   },
 
   async getCatalogSubjects(onlyPilot?: boolean) {
-    let query = supabasePublic
-      .from('subjects')
-      .select('*')
-      .order('pilot_priority', { ascending: true })
-      .order('name', { ascending: true });
-
-    if (onlyPilot) {
-      query = query.eq('is_pilot', true);
+    const subjects:({name:string}&Record<string,unknown>)[]=[];
+    // Supabase limits each response: the Duoc catalog now exceeds 1,000 subjects.
+    for(let offset=0;;offset+=500){
+      let query=supabasePublic.from('subjects').select('*')
+        .order('pilot_priority',{ascending:true}).order('name',{ascending:true}).order('id',{ascending:true});
+      if(onlyPilot)query=query.eq('is_pilot',true);
+      const {data,error}=await query.range(offset,offset+499);
+      if(error){
+        if(env.persistenceMode==='local')return [];
+        throw new HttpError(503,'No se pudo cargar el catálogo de asignaturas. Intenta nuevamente.');
+      }
+      const rows=data||[];subjects.push(...rows);
+      if(rows.length<500)break;
     }
-
-    const { data, error } = await query;
-    if (error) {
-      if (env.persistenceMode === 'local') return [];
-      throw new HttpError(503, 'No se pudo cargar el catálogo de asignaturas. Intenta nuevamente.');
-    }
-
-    return data || [];
+    return subjects.map(withDuocMetadata);
   },
 };

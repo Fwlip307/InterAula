@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import {useWorkspaceAccess} from '../../context/WorkspaceAccessContext';
+import {workshopService} from '../../services/workshop.service';
 import { tutoringService } from '../../services/tutoring.service';
 import type {
   TutoringSession,
@@ -45,6 +47,8 @@ declare global {
 
 
 export default function VirtualClassroom() {
+  const {workspace}=useWorkspaceAccess();
+  const isProfessor=workspace==='professor';
   const { sessionId } = useParams<{ sessionId: string }>();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -146,6 +150,11 @@ export default function VirtualClassroom() {
       setLoading(true);
       setError(null);
 
+      if(isProfessor){
+        const data=await workshopService.getProfessorWorkshopById(sessionId);
+        setWorkshop(data);setSession(null);setAttendanceVerified(false);
+        return;
+      }
       // Intentar primero como sesión 1 a 1
       try {
         const data = await tutoringService.getSessionById(sessionId);
@@ -179,19 +188,19 @@ export default function VirtualClassroom() {
     } finally {
       setLoading(false);
     }
-  }, [sessionId, user]);
+  }, [sessionId, user, isProfessor]);
 
   useEffect(() => {
     loadSession();
   }, [loadSession]);
 
   const isWorkshop = Boolean(workshop);
-  const isStudent = isWorkshop
+  const isStudent = !isProfessor && (isWorkshop
     ? user?.id !== workshop?.tutor_id
-    : user?.id === session?.student_id;
-  const isTutor = isWorkshop
-    ? Boolean(user && (user.id === workshop?.tutor_id || workshop?.tutor_id === 'live-host'))
-    : user?.id === session?.tutor_id;
+    : user?.id === session?.student_id);
+  const isTutor = !isProfessor && (isWorkshop
+    ? Boolean(user && user.id === workshop?.tutor_id)
+    : user?.id === session?.tutor_id);
 
   const currentSubject = isWorkshop ? workshop?.subject : session?.subject;
   const classroomTitle = isWorkshop ? workshop?.title : (currentSubject?.name || 'Materia de Tutoría');
@@ -359,7 +368,7 @@ export default function VirtualClassroom() {
           height: '100%',
           parentNode: jitsiContainerRef.current,
           userInfo: {
-            displayName: myDisplayName,
+            displayName: isProfessor?'Profesor · '+myDisplayName:myDisplayName,
             email: user?.email || '',
           },
           configOverwrite: {
@@ -465,7 +474,7 @@ export default function VirtualClassroom() {
     return () => {
       isMounted = false;
     };
-  }, [hasEnteredRoom, loading, session, workshop, user, isStudent, isTutor, roomId, isWorkshop]);
+  }, [hasEnteredRoom, loading, session, workshop, user, isStudent, isTutor, roomId, isWorkshop, isProfessor]);
 
   // Temporizador de duración en vivo y heartbeat cada 60s
   useEffect(() => {
@@ -530,7 +539,7 @@ export default function VirtualClassroom() {
         }
         setShowFinishConfirm(false);
         setShowExitConfirm(false);
-        navigate('/tutoring');
+        navigate(isProfessor?'/profesor?section=workshops':'/tutoring');
         return;
       }
 
@@ -540,12 +549,12 @@ export default function VirtualClassroom() {
         await tutoringService.updateSessionStatus(session.id, 'completed');
         setShowFinishConfirm(false);
         setShowExitConfirm(false);
-        navigate('/my-tutoring');
+        navigate(isProfessor?'/profesor?section=workshops':'/my-tutoring');
         return;
       }
     } catch (err: any) {
       console.error('[VirtualClassroom] Error al finalizar la clase:', err);
-      navigate(workshop ? '/tutoring' : '/my-tutoring');
+      navigate(isProfessor?'/profesor?section=workshops':workshop ? '/tutoring' : '/my-tutoring');
     } finally {
       setFinishingClass(false);
     }
@@ -565,16 +574,16 @@ export default function VirtualClassroom() {
           return;
         } catch {}
       }
-      navigate('/my-tutoring');
+      navigate(isProfessor?'/profesor?section=workshops':'/my-tutoring');
       return;
     }
 
     if (workshop) {
-      navigate('/tutoring');
+      navigate(isProfessor?'/profesor?section=workshops':'/tutoring');
       return;
     }
 
-    navigate('/my-tutoring');
+    navigate(isProfessor?'/profesor?section=workshops':'/my-tutoring');
   };
 
   if (loading) {
@@ -594,8 +603,8 @@ export default function VirtualClassroom() {
           No fue posible acceder al Aula Virtual
         </h2>
         <p style={{ color: '#64748b', marginBottom: '24px' }}>{error || 'Sesión no encontrada o sin permisos suficientes.'}</p>
-        <Link to="/my-tutoring" className="ia-btn ia-btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-          <ArrowLeftIcon size={16} /> Volver a Mis Tutorías
+        <Link to={isProfessor?'/profesor?section=workshops':'/my-tutoring'} className="ia-btn ia-btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+          <ArrowLeftIcon size={16} /> {isProfessor?'Volver a talleres':'Volver a Mis Tutorías'}
         </Link>
       </div>
     );
@@ -690,7 +699,7 @@ export default function VirtualClassroom() {
                   letterSpacing: '0.05em',
                 }}
               >
-                <VideoIcon size={12} /> {isWorkshop ? 'Taller Grupal en Vivo' : 'Aula Virtual'}
+                <VideoIcon size={12} /> {isProfessor?'Taller · Profesor colaborador':isWorkshop ? 'Taller Grupal en Vivo' : 'Aula Virtual'}
               </span>
               <h1 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: '#f8fafc' }}>
                 {classroomTitle}
@@ -2057,7 +2066,7 @@ export default function VirtualClassroom() {
 
       <ClassroomFinishedNoticeModal
         isOpen={classFinishedByTutor}
-        onProceed={() => navigate('/tutoring')}
+        onProceed={() => navigate(isProfessor?'/profesor?section=workshops':'/tutoring')}
       />
 
       {/* 4. MODAL DE EVALUACIÓN DOCENTE POST-CLASE (Solo para el estudiante en sesiones 1 a 1) */}
@@ -2065,9 +2074,9 @@ export default function VirtualClassroom() {
         <ReviewModal
           session={session}
           isOpen={isReviewModalOpen}
-          onClose={() => navigate('/my-tutoring')}
+          onClose={() => navigate(isProfessor?'/profesor?section=workshops':'/my-tutoring')}
           onSuccess={() => {
-            navigate('/my-tutoring');
+            navigate(isProfessor?'/profesor?section=workshops':'/my-tutoring');
           }}
         />
       )}

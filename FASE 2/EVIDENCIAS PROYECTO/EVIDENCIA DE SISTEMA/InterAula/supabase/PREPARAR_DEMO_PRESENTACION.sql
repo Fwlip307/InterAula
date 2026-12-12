@@ -136,7 +136,7 @@ BEGIN
  PERFORM set_config('request.jwt.claim.sub','',true);PERFORM set_config('request.jwt.claim.role','service_role',true);PERFORM set_config('request.jwt.claims','{"role":"service_role"}',true);
  IF EXISTS(SELECT 1 FROM public.subjects WHERE id IN(calc,python) AND name NOT LIKE '[DEMO 17]%') THEN RAISE EXCEPTION 'Colisión con una asignatura ajena'; END IF;
  INSERT INTO public.subjects(id,name,category) VALUES(calc,'[DEMO 17] Cálculo diferencial','ciencias'),(python,'[DEMO 17] Python y análisis de datos','tecnologia') ON CONFLICT(id) DO NOTHING;
- UPDATE public.profiles SET display_name=CASE id WHEN camila THEN '[DEMO] Camila Estudiante' WHEN diego THEN '[DEMO] Diego Tutor' WHEN valentina THEN '[DEMO] Valentina Equipo' ELSE '[DEMO] Estudiante de historial' END,institution='IP DUOC UC',career='Ingeniería en Informática',location='SEDE PLAZA VESPUCIO',profile_completed=true,
+ UPDATE public.profiles SET display_name=CASE id WHEN camila THEN '[DEMO] Camila Estudiante' WHEN diego THEN '[DEMO] Diego Tutor' WHEN valentina THEN '[DEMO] Valentina Equipo' ELSE '[DEMO] Estudiante de historial' END,institution='Duoc UC',career='Ingeniería en Informática',location='SEDE PLAZA VESPUCIO',profile_completed=true,
   bio='[DEMO 17] Perfil ficticio para ensayar InterAula. No corresponde a una persona, acreditación o actividad docente real.',
   available_for_tutoring=(id=diego),available_for_projects=true,
   community_preferences='{"institutionId":"ies_111","campusId":"sede_9","scope":"all","modality":"any"}',

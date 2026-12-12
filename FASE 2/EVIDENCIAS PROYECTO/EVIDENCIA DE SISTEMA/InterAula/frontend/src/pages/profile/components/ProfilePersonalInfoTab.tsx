@@ -9,6 +9,8 @@ import {
 } from '../../../components/common/Icons';
 import EmptyState from '../../../components/common/EmptyState';
 import SearchableCombobox from '../../../components/common/SearchableCombobox';
+import {DUOC_INSTITUTION_NAME} from '../../../data/institutionsAndCareers';
+import FixedInstitutionField from '../../../components/common/FixedInstitutionField';
 
 export interface PersonalInfoFormData {
   firstName: string;
@@ -57,15 +59,12 @@ export default function ProfilePersonalInfoTab({
   saving,
   successMsg,
   errorMsg,
-  institutionOptions,
   careerOptions,
   sedeOptions,
-  allInstitutionsCount,
   availableCareersCount,
   availableSedesCount,
   selectedInstitution,
   selectedCareer,
-  onInstitutionChange,
   onCareerChange,
 }: ProfilePersonalInfoTabProps) {
   const [firstName, setFirstName] = useState(profile?.first_name || '');
@@ -96,7 +95,7 @@ export default function ProfilePersonalInfoTab({
     onSave({
       firstName,
       lastName,
-      institution: selectedInstitution,
+      institution: DUOC_INSTITUTION_NAME,
       career: selectedCareer,
       location,
       phone,
@@ -196,17 +195,10 @@ export default function ProfilePersonalInfoTab({
                     Institución Educativa
                   </label>
                   <span style={{ fontSize: '0.72rem', color: '#64748b' }}>
-                    {allInstitutionsCount} planteles (Escribe para buscar)
+                    Comunidad Duoc UC
                   </span>
                 </div>
-                <SearchableCombobox
-                  id="institution"
-                  options={institutionOptions}
-                  value={selectedInstitution}
-                  onChange={onInstitutionChange}
-                  placeholder="Escribe el nombre de tu universidad o instituto..."
-                  required
-                />
+                <FixedInstitutionField id="institution" />
               </div>
 
               {/* Carrera con Combobox vinculada a la institución */}
@@ -216,7 +208,7 @@ export default function ProfilePersonalInfoTab({
                     Carrera
                   </label>
                   <span style={{ fontSize: '0.72rem', color: '#64748b' }}>
-                    {availableCareersCount} carreras en {selectedInstitution || 'tu institución'}
+                    {availableCareersCount} opciones de carrera y especialización en Duoc UC
                   </span>
                 </div>
                 <SearchableCombobox
@@ -246,8 +238,8 @@ export default function ProfilePersonalInfoTab({
                     options={sedeOptions}
                     value={location}
                     onChange={setLocation}
-                    placeholder="Escribe o selecciona tu sede o campus..."
-                    allowCustom={true}
+                    placeholder="Selecciona tu sede Duoc UC..."
+                    allowCustom={false}
                   />
                 ) : (
                   <input
@@ -375,7 +367,7 @@ export default function ProfilePersonalInfoTab({
               <div>
                 <span style={{ fontSize: '0.74rem', color: 'var(--ia-text-muted, #64748b)', fontWeight: 700, textTransform: 'uppercase' }}>Institución Educativa</span>
                 <div style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--ia-primary, #1e40af)' }}>
-                  {profile?.institution || 'No especificada'}
+                  {DUOC_INSTITUTION_NAME}
                 </div>
               </div>
 

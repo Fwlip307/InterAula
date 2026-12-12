@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import {DUOC_INSTITUTION_NAME} from '../data/communityCatalog.js';
 
 export const accessibilityPreferencesSchema = z
   .object({
@@ -30,7 +31,7 @@ export const updateProfileSchema = z
     first_name: z.string().trim().max(60, 'El nombre no puede exceder 60 caracteres').nullable().optional(),
     last_name: z.string().trim().max(60, 'El apellido no puede exceder 60 caracteres').nullable().optional(),
     display_name: z.string().trim().max(80, 'El nombre público no puede exceder 80 caracteres').nullable().optional(),
-    institution: z.string().trim().max(120, 'La institución no puede exceder 120 caracteres').nullable().optional(),
+    institution: z.literal(DUOC_INSTITUTION_NAME, {error:'La institución está bloqueada en Duoc UC y no se puede modificar.'}).optional(),
     career: z.string().trim().max(120, 'La carrera no puede exceder 120 caracteres').nullable().optional(),
     bio: z.string().trim().max(1000, 'La biografía no puede exceder 1000 caracteres').nullable().optional(),
     location: z.string().trim().max(120, 'La sede o ciudad no puede exceder 120 caracteres').nullable().optional(),
