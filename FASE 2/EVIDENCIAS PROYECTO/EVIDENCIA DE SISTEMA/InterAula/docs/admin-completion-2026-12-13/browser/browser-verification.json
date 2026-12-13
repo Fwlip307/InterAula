@@ -1,0 +1,43 @@
+{
+  "isolated": true,
+  "remoteWrites": false,
+  "checks": [
+    {
+      "name": "Resumen incluye pendientes reales y acceso visible a roles",
+      "passed": true
+    },
+    {
+      "name": "Pendientes abre directamente la revisión de propuestas",
+      "passed": true
+    },
+    {
+      "name": "Asigna y retira profesor y administrador sin conceder ni perder acreditaciones",
+      "passed": true
+    },
+    {
+      "name": "Cuenta propia, correo sin confirmar y permisos no disponibles bloquean asignaciones",
+      "passed": true
+    },
+    {
+      "name": "Un cambio concurrente conserva la decisión sin reenviar permisos hasta consultar de nuevo",
+      "passed": true
+    },
+    {
+      "name": "Directorio permite filtrar por rol usando consultas paginadas",
+      "passed": true
+    },
+    {
+      "name": "Historial presenta responsable y cambio de rol, con búsqueda, paginación y fechas válidas",
+      "passed": true
+    },
+    {
+      "name": "Reportes distingue casos por atender y apelaciones dentro del panel",
+      "passed": true
+    },
+    {
+      "name": "Resumen, roles e historial caben en móviles de 390 y 320 píxeles",
+      "passed": true
+    }
+  ],
+  "exceptions": []
+}

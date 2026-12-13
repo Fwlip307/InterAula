@@ -41,6 +41,8 @@ export default function SupportCenter({administrative=false}:{administrative?:bo
   catch(cause:any){setError(cause.message||'No pudimos registrar la acción. Conservamos tu texto.');}finally{setBusy(false);}
  }
  async function read(id?:string){setBusy(true);setError('');try{await supportService.read(id);refresh();window.dispatchEvent(new Event('interaula:inbox-change'));}catch(cause:any){setError(cause.message||'No pudimos marcar el aviso.');}finally{setBusy(false);}}
+ const statusFilter=administrative?params.get('status')||'all':'all';
+ const visibleCases=cases.filter(item=>statusFilter==='appealed'?item.status==='appealed':statusFilter==='pending'?['open','under_review','awaiting_reply'].includes(item.status):true);
  const format=(value:string)=>new Date(value).toLocaleString('es-CL');
  return <div className="ia-support">
   <header><p className="ia-support-eyebrow">Seguimiento privado y avisos discretos</p>{administrative?<h2>Reportes y apelaciones</h2>:<h1>Avisos y ayuda</h1>}<p>{administrative?'Revisa los antecedentes y registra una decisión justificada. Las apelaciones requieren revisión independiente.':'Revisa lo que requiere tu atención o informa un problema. Los reportes se revisan antes de tomar medidas.'}</p></header>
@@ -72,7 +74,8 @@ export default function SupportCenter({administrative=false}:{administrative?:bo
    </form>}
    {!loading&&!error&&<section aria-labelledby="cases-title"><h2 id="cases-title">{tab==='review'?'Cola de revisión':'Tu seguimiento'}</h2>
     <p>Las incidencias sin revisor asignado permanecen pendientes. Las apelaciones requieren una persona distinta de quien resolvió primero.</p>
-    {!cases.length?<p>No hay incidencias en esta lista. Para informar un problema, abre la sesión, perfil o contenido y elige «Informar un problema».</p>:<ul className="ia-support-list">{cases.map(item=><li key={item.id}><Link className="ia-support-case-link" to={(administrative?'/admin?section=incidents&case=':'/support?case=')+item.id}>{REPORT_KINDS[item.targetKind]} · {REPORT_CATEGORIES[item.category]||item.category}<span>{INCIDENT_STATUSES[item.status]}</span></Link></li>)}</ul>}
+    {administrative&&<label>Mostrar incidencias<select value={statusFilter} onChange={event=>{const next=new URLSearchParams(params);next.set('status',event.target.value);next.delete('case');setParams(next);}}><option value="all">Todos los estados</option><option value="pending">Reportes por atender</option><option value="appealed">Apelaciones pendientes</option></select></label>}
+    {!visibleCases.length?<p>No hay incidencias en esta lista. Para informar un problema, abre la sesión, perfil o contenido y elige «Informar un problema».</p>:<ul className="ia-support-list">{visibleCases.map(item=><li key={item.id}><Link className="ia-support-case-link" to={(administrative?'/admin?section=incidents&case=':'/support?case=')+item.id}>{REPORT_KINDS[item.targetKind]} · {REPORT_CATEGORIES[item.category]||item.category}<span>{INCIDENT_STATUSES[item.status]}</span></Link></li>)}</ul>}
     {cases.length===100&&<p>Se muestran las 100 incidencias actualizadas más recientemente.</p>}
    </section>}
    {!loading&&detail&&<section className="ia-support-card" aria-labelledby="incident-title">

@@ -1,5 +1,14 @@
 .ia-admin{max-width:1100px;margin:auto;display:grid;gap:18px;color:var(--ia-text-main)}.ia-admin h1{font-size:1.6rem}.ia-admin h2{font-size:1.2rem}.ia-admin p{line-height:1.6}.ia-admin-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}.ia-admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.ia-admin-stats .ia-card{display:grid;gap:8px;margin:0}.ia-admin-stats strong{font-size:1.8rem}.ia-admin-stats span{font-size:.85rem}.ia-admin-section{display:grid;gap:16px}.ia-admin-form{display:grid;gap:14px;padding:16px;border:1px solid var(--ia-border);border-radius:12px}.ia-admin-form label,.ia-admin-review label{display:grid;gap:6px}.ia-admin-list{display:grid;gap:10px}.ia-admin-list article{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;border:1px solid var(--ia-border);border-radius:10px}.ia-admin-list p{margin:6px 0;font-size:.85rem}.ia-admin-review{display:grid;gap:14px;border:1px solid var(--ia-border);border-radius:12px;padding:18px}.ia-admin textarea{min-height:90px}.ia-admin button{max-width:100%}.ia-admin label:has(input[type=checkbox]){display:flex;align-items:flex-start;gap:10px}.ia-admin nav{justify-content:flex-start}.ia-admin-form p{font-size:.85rem;color:var(--ia-text-muted)}
 
+.ia-admin-role-guide,.ia-admin-pending-card {padding:16px;border:1px solid var(--ia-border);border-radius:12px;overflow-wrap:anywhere;min-width:0}
+.ia-admin-role-guide h3,.ia-admin-pending-card h3 {margin:0 0 8px;font-size:1rem}
+.ia-admin-role-guide p,.ia-admin-pending-card p {margin:0;color:var(--ia-text-muted);font-size:.875rem;line-height:1.6}
+.ia-admin-pending-card {display:grid;gap:8px;background:var(--ia-bg-card)}
+.ia-admin-pending-card>strong {font-size:1.7rem;color:var(--ia-primary)}
+.ia-admin-role-lookup {display:grid;gap:8px}
+.ia-admin-role-lookup input {flex:1;min-width:0}
+.ia-admin-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.ia-admin-filters label {display:grid;gap:6px}
 .ia-admin-shell {display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100vh;background:var(--ia-bg-body);color:var(--ia-text-main);font-family:var(--ia-font)}
 .ia-admin-sidebar {background:#14243c;color:#e9eff9;padding:28px 18px;display:flex;flex-direction:column;gap:22px;min-width:0}
 .ia-admin-brand {display:flex;gap:10px;align-items:center;font-size:1.3rem;font-weight:750;padding:0 10px}

@@ -1,5 +1,5 @@
 import {useEffect,useState,type FormEvent} from 'react';
-import {Link} from 'react-router-dom';
+import {Link,useSearchParams} from 'react-router-dom';
 import {adminService,type ManagedUserPage,type ManagedUser,type AccountRestriction} from '../../services/admin.service';
 import {useInventoryRevision} from '../../hooks/useInventoryRevision';
 import {useAuth} from '../../context/AuthContext';
@@ -10,14 +10,16 @@ export default function UserDirectory({refreshKey}: {refreshKey: number}) {
   const {user}=useAuth();
   const {access}=useWorkspaceAccess();
   const revision=useInventoryRevision();
-  const [search,setSearch]=useState(''),[page,setPage]=useState(1),[retry,setRetry]=useState(0);
+  const [params]=useSearchParams();
+  const [role,setRole]=useState(params.get('role')||'all');
+  const [search,setSearch]=useState(params.get('search')||''),[page,setPage]=useState(1),[retry,setRetry]=useState(0);
   const [data,setData]=useState<ManagedUserPage|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState('');
   const [action,setAction]=useState<{account:ManagedUser;restriction?:AccountRestriction}|null>(null),[reason,setReason]=useState(''),[days,setDays]=useState(7),[confirmed,setConfirmed]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
   useEffect(()=>{
     let active=true;setLoading(true);setError('');
-    const timer=setTimeout(()=>{adminService.users(search,page).then(value=>{if(active)setData(value);}).catch(cause=>{if(active){setError(cause instanceof Error?cause.message:'No pudimos cargar las cuentas.');setData(null);}}).finally(()=>{if(active)setLoading(false);});},200);
+    const timer=setTimeout(()=>{adminService.users(search,page,role).then(value=>{if(active)setData(value);}).catch(cause=>{if(active){setError(cause instanceof Error?cause.message:'No pudimos cargar las cuentas.');setData(null);}}).finally(()=>{if(active)setLoading(false);});},200);
     return()=>{active=false;clearTimeout(timer);};
-  },[search,page,retry,revision,refreshKey]);
+  },[search,page,role,retry,revision,refreshKey]);
   function beginAction(account:ManagedUser,restriction?:AccountRestriction){setAction({account,restriction});setReason('');setDays(7);setConfirmed(false);setError('');setMessage('');}
   async function apply(event:FormEvent){
     event.preventDefault();if(!action||busy||!confirmed||!data?.governanceReady)return;setBusy(true);setError('');
@@ -30,7 +32,9 @@ export default function UserDirectory({refreshKey}: {refreshKey: number}) {
   }
   return <section className="ia-card ia-admin-section" aria-busy={loading}>
     <h2>Cuentas de la comunidad</h2>
-    <label>Buscar por nombre o correo<input className="ia-input" type="search" maxLength={100} value={search} onChange={event=>{setSearch(event.target.value);setPage(1);}}/></label>
+    <label>Buscar por nombre o correo<input className="ia-input" type="search" maxLength={254} value={search} onChange={event=>{setSearch(event.target.value);setPage(1);}}/></label>
+    {access?.roleSource==='centralized'&&<label>Filtrar por rol<select className="ia-input" value={role} onChange={event=>{setRole(event.target.value);setPage(1);}}><option value="all">Todas las cuentas</option><option value="user">Usuarios</option><option value="tutor">Usuarios con acreditación de tutor</option><option value="professor">Profesores</option><option value="admin">Administradores</option></select></label>}
+    <p>Profesor y Administrador son roles asignados. Tutor es una acreditación por materia de una cuenta de Usuario.</p>
     {loading&&<p role="status">Buscando cuentas…</p>}
     {message&&<p role="status">{message}</p>}
     {error&&<div role="alert"><p>{error}</p><button type="button" onClick={()=>setRetry(value=>value+1)}>Reintentar</button></div>}
@@ -45,7 +49,7 @@ export default function UserDirectory({refreshKey}: {refreshKey: number}) {
     </form>}
     {data&&!loading&&<><p>{data.total} cuentas encontradas. Página {data.page} de {Math.max(1,Math.ceil(data.total/data.pageSize))}.</p>
       <div className="ia-admin-list">{data.items.map(account=><article key={account.id}>
-        <div className="ia-admin-user-detail"><strong>{account.display_name||[account.first_name,account.last_name].filter(Boolean).join(' ')||'Cuenta sin nombre'}</strong><p>{account.email}</p><p>{[account.institution,account.career].filter(Boolean).join(' · ')||'Sin institución o carrera registrada'}</p><div className="ia-workspace-badges"><span>{account.isAdmin?'Administrador':account.isProfessor?'Profesor':'Usuario y tutor'}</span>{!account.isAdmin&&!account.isProfessor&&account.isTutor&&<span>Tutor acreditado</span>}</div>
+        <div className="ia-admin-user-detail"><strong>{account.display_name||[account.first_name,account.last_name].filter(Boolean).join(' ')||'Cuenta sin nombre'}</strong><p>{account.email}</p><p>{[account.institution,account.career].filter(Boolean).join(' · ')||'Sin institución o carrera registrada'}</p><div className="ia-workspace-badges"><span>{account.isAdmin?'Administrador':account.isProfessor?'Profesor':'Usuario'}</span>{!account.isAdmin&&!account.isProfessor&&account.isTutor&&<span>Tutor acreditado{account.verifiedSubjects?' · '+account.verifiedSubjects+' materias':''}</span>}</div>
           {data.governanceReady&&<p><strong>{account.restrictions?.length?'Cuenta suspendida':'Sin suspensión de cuenta'}</strong></p>}
           {account.restrictions?.map(restriction=><div className="ia-admin-restriction" key={restriction.id}><p>{restriction.reason}</p><p>{restriction.endsAt?'Hasta '+new Date(restriction.endsAt).toLocaleString('es-CL'):'Sin vencimiento automático'}</p>{restriction.appealed&&<p>La persona solicitó una revisión independiente.</p>}{restriction.canRevoke?<button type="button" className="ia-btn-secondary" disabled={busy} onClick={()=>beginAction(account,restriction)}>Retirar suspensión</button>:<p>Esta medida requiere revisión por otro responsable autorizado.</p>}</div>)}
         </div>

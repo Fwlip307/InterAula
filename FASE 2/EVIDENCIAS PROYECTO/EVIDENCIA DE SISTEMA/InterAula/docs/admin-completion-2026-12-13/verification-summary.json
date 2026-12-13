@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-13",
+  "scope": "Panel de administrador",
+  "backend": {
+    "tests": 222,
+    "passed": 222,
+    "failed": 0,
+    "newAdminTests": 8,
+    "lint": "passed with warnings",
+    "build": "passed",
+    "sqlTestEnvironment": "Current source in ignored isolated copy; historical SQL from ac747be; existing workspace SQL deletions preserved"
+  },
+  "frontend": {
+    "tests": 88,
+    "passed": 88,
+    "failed": 0,
+    "lint": "passed with warnings",
+    "build": "passed",
+    "browserRegressionChecks": 62,
+    "browserAdminChecks": 9,
+    "browserExceptions": 0,
+    "mobileWidths": [
+      320,
+      390
+    ]
+  },
+  "supabase": {
+    "readOnlyVerification": true,
+    "centralRolesAvailable": true,
+    "rolePolicyVersion": 41,
+    "roleFiltersVerified": [
+      "user",
+      "tutor",
+      "professor",
+      "admin"
+    ],
+    "exactIdentityLookupVerified": true,
+    "auditVerified": true,
+    "remoteRoleMutations": 0,
+    "newMigrations": 0,
+    "newTables": 0
+  },
+  "docker": {
+    "backend": "healthy",
+    "frontend": "healthy",
+    "ml": "healthy",
+    "homeHttp": 200,
+    "healthHttp": 200,
+    "subjectsHttp": 200,
+    "subjects": 1466,
+    "unauthenticatedLookupHttp": 401,
+    "unauthenticatedHistoryHttp": 401
+  },
+  "limitations": [
+    "Los SQL históricos eliminados del workspace se mantuvieron eliminados; la regresión SQL se ejecutó en una copia aislada.",
+    "La cola existente de incidencias muestra las 100 más recientes; el resumen consulta sus totales.",
+    "Los cambios de rol se probaron con fixtures y PostgreSQL embebido, sin cambiar permisos de personas reales."
+  ]
+}

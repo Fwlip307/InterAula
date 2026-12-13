@@ -1,14 +1,22 @@
 # InterAula — Aprendizaje colaborativo para Duoc UC
 
-**Reorganización de roles — 12 de diciembre (SQL 041 pendiente):** el administrador
+**Administrador — 13 de diciembre:** roles y permisos con consulta exacta de cuenta,
+confirmación de identidad y retirada de responsabilidades; directorio filtrado por
+rol y acreditación de tutor; resumen de pendientes e historial paginado con
+responsables, motivos y cambios de rol. Se conservan catálogo, propuestas,
+suspensiones, filtro público de palabras, reportes, apelaciones y foro. No se
+agregan tablas ni migraciones: Supabase ya tiene la versión 41 de permisos activa,
+verificada por lectura. Guía, archivos y evidencias: [Panel de administrador](docs/ADMINISTRADOR_2026_12_13.md).
+
+**Reorganización de roles — 12 de diciembre (041 confirmada el 13 de diciembre):** el administrador
 gestiona materias, temas y propuestas; el profesor conserva acreditaciones y foro,
 consulta tutores sin solicitar sesiones, publica sus propios apuntes, revisa sus
 dictámenes y accede a talleres como colaborador sin inscripción ni cupos. Las mallas
 Duoc del profesor son de consulta. El estudiante puede iniciar acreditación con su
 carrera guardada, sin tener que ingresar una institución. No se agregan tablas ni
 se reasignan cuentas. La migración 041 fue probada con PostgreSQL embebido, incluida
-su repetición, y **no se ejecutó en Supabase remoto**; los permisos nuevos que la
-requieren permanecen bloqueados hasta instalarla. Auditoría, archivos, matriz,
+su repetición. El 13 de diciembre se confirmó por lectura que la versión 41 ya
+está instalada en Supabase; esta intervención no ejecutó DDL remoto. Auditoría, archivos, matriz,
 pruebas y activación: [Roles y permisos](docs/ROLES_Y_PERMISOS_2026_12.md).
 
 Las entradas fechadas más abajo describen entregas anteriores; la reorganización

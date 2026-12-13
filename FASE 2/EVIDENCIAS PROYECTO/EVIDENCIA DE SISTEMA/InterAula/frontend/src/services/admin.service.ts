@@ -3,15 +3,21 @@ export interface AdminContext {canManageCatalog:boolean;canReviewTutors:boolean;
 export interface CatalogEntry {id:string;name:string;category:string|null;aliases?:string[];catalog_version:number}
 export interface CatalogPage {items:CatalogEntry[];total:number;page:number;pageSize:number}
 export interface AccountRestriction {id:string;caseId:string;reason:string;startsAt:string;endsAt:string|null;canRevoke:boolean;appealed?:boolean}
-export interface ManagedUser {id:string;display_name:string|null;first_name:string|null;last_name:string|null;email:string;institution:string|null;career:string|null;created_at:string;isProfessor:boolean;isTutor:boolean;isAdmin?:boolean;restrictions?:AccountRestriction[]}
+export interface ManagedUser {id:string;display_name:string|null;first_name:string|null;last_name:string|null;email:string;institution:string|null;career:string|null;created_at:string;role?:'user'|'professor'|'admin';emailConfirmed?:boolean;verifiedSubjects?:number;isProfessor:boolean;isTutor:boolean;isAdmin?:boolean;restrictions?:AccountRestriction[]}
 export interface ManagedUserPage {items:ManagedUser[];total:number;page:number;pageSize:number;governanceReady?:boolean}
 export interface WordRule {id:string;term:string;enabled:boolean;version:number;created_at:string;updated_at:string}
 export interface WordRulePage {items:WordRule[];total:number;page:number;pageSize:number}
+export interface AdminOverview {users:number|null;professors:number|null;administrators:number|null;subjects:number|null;topics:number|null;pendingProposals:number|null;openReports:number|null;appeals:number|null;activeSuspensions:number|null;expiringSuspensions:number|null;wordRules:number|null;rolesReady:boolean}
+export interface AdminAuditEntry {id:string;actor_id:string|null;action:string;entity_kind:string;entity_id:string;reason:string;created_at:string;actor:{name:string;email:string}|null;target:{name:string;email:string}|null;beforeRole:string|null;afterRole:string|null}
+export interface AdminHistoryQuery {search?:string;kind?:string;page?:number;from?:string;to?:string}
+export interface AdminHistoryPage {items:AdminAuditEntry[];total:number;page:number;pageSize:number}
 export const adminService={
+ lookupAccount:(email:string)=>apiClient.get<{account:ManagedUser;rolesReady:boolean;governanceReady:boolean}>('/admin/accounts/lookup',{params:{email}}),
+ history:(query:AdminHistoryQuery={})=>apiClient.get<AdminHistoryPage>('/admin/history',{params:query}),
  context:()=>apiClient.get<AdminContext>('/admin/context'),
- assignRole:(document:{email:string;role:'user'|'professor'|'admin';expected_role:'user'|'professor'|'admin';identity_checked:true;reason:string})=>apiClient.post('/admin/roles',document),
- overview:()=>apiClient.get<Record<string,number>>('/admin/overview'),
- users:(search='',page=1)=>apiClient.get<ManagedUserPage>('/admin/users',{params:{search,page}}),
+ assignRole:(document:{email:string;role:'user'|'professor'|'admin';expected_role:'user'|'professor'|'admin';identity_checked:true;reason:string})=>apiClient.post<{profile_id:string;role:'user'|'professor'|'admin'}>('/admin/roles',document),
+ overview:()=>apiClient.get<AdminOverview>('/admin/overview'),
+ users:(search='',page=1,role='all')=>apiClient.get<ManagedUserPage>('/admin/users',{params:{search,page,role}}),
  governance:()=>apiClient.get<{ready:boolean}>('/admin/governance'),
  suspend:(id:string,document:{days:number;reason:string;confirmed:true})=>apiClient.post('/admin/users/'+encodeURIComponent(id)+'/restrictions',document),
  restore:(id:string,document:{reason:string;confirmed:true})=>apiClient.post('/admin/restrictions/'+encodeURIComponent(id)+'/revoke',document),
