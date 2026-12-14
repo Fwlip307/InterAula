@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import {requireAuth} from '../middlewares/auth.middleware.js';
+import type {AuthenticatedRequest} from '../types/index.js';
 import adminRoutes from './admin.routes.js';
 import academicRoutes from './academic.routes.js';
 import profileRoutes from './profile.routes.js';
@@ -26,6 +28,9 @@ router.get('/health', (_req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+// Read the role of the authenticated session without catalog/admin queries or shared admin limits.
+router.get('/session/access',requireAuth,(req:AuthenticatedRequest,res)=>{res.set('Cache-Control','private, no-store').vary('Authorization');res.json({success:true,data:{role:req.user!.platformAccess!.role}});});
 
 // Rutas de dominio
 router.use('/admin',adminRoutes);

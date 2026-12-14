@@ -39,7 +39,7 @@ try{
  await mount('admin','/admin?section=forum&post='+challenge,{centralized:true,keepForumData:true});
  await until(()=>has('Mi solución propone resolver el problema paso a paso.'));
  assert.equal(await has('Moderación del foro'),true);
- for(const label of ['Crear desafío','Nueva Consulta','Enviar propuesta','Publicar comentario','Destacar propuesta','Guardar seguimiento'])assert.equal(await has(label),false,label);
+ for(const label of ['Crear','Crear desafío','Nueva Consulta','Enviar propuesta','Publicar comentario','Destacar propuesta','Guardar seguimiento'])assert.equal(await has(label),false,label);
  assert.equal(await evaluate(()=>Boolean(document.querySelector('textarea'))),false);
  await screenshot('moderacion-conversacion');check('Administrador consulta aportes y razonamiento sin publicar, votar ni evaluar');
  await clickButton('Retirar aporte');
@@ -72,7 +72,7 @@ try{
  await clickButton('Confirmar retirada');await until(()=>has('El contenido cambió.'));
  assert.equal(await evaluate(()=>document.querySelector('.ia-admin-forum-removal textarea').value),'Motivo de revisión que debe conservarse si otra persona modifica la publicación.');
  check('Un conflicto conserva el motivo sin informar una retirada inexistente');
- await mount('professor','/profesor?section=forum',{centralized:true});await until(()=>has('Crear desafío'));
+ await mount('professor','/profesor?section=forum',{centralized:true});await until(()=>has('Crear'));
  assert.equal(await has('Foro de InterAula'),true);assert.equal(await has('Retirar publicación'),false);
  check('Profesor conserva participación y creación de desafíos sin controles administrativos');
  for(const width of [390,320]){

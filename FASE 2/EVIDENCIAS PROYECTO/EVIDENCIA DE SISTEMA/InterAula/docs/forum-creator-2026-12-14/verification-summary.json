@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-14",
+  "scope": "One Create action with publication type selector, visible own-post edit/delete controls, repeat creation and challenge resource editing.",
+  "remoteWrites": false,
+  "migrationRequiredForThisChange": false,
+  "frontendTests": {"passed": 89, "failed": 0},
+  "browserChecks": {"forumCreation": 9, "workspaces": 61, "moderation": 7, "exceptions": 0},
+  "mobileWidths": [390, 320],
+  "coverage": [
+    "One Create button, type selector and role-appropriate options",
+    "Multiple publications and updates without replacing previous posts",
+    "Challenge editing preserves subject and existing resources and allows new links",
+    "Creation from a deep-linked thread returns to the list and clears its old post parameter",
+    "Deletion requires confirmation and preserves other publications",
+    "Other authors' edit/delete controls remain unavailable",
+    "Failed updates retain editor content for retry",
+    "Challenges with contributions cannot be deleted; closed challenges require reopening to edit"
+  ]
+}

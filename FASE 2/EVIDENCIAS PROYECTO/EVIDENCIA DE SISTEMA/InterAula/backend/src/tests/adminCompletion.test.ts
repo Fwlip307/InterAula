@@ -82,5 +82,5 @@ test('Directorio: pagina acreditaciones y cuenta más de mil sin ocultar tutores
 test('Permisos: profesor no consulta administración y un rol sin cambios no crea auditoría',async()=>{
  const professor={...actor,platformAccess:{role:'professor' as const,source:'centralized' as const}};
  for(const operation of [()=>adminService.overview(professor),()=>adminService.lookupAccount(professor,'student@example.test'),()=>adminService.history(professor,{search:'',kind:'all',page:1})])await assert.rejects(operation,(error:any)=>error.status===403);
- await assert.rejects(adminService.assignRole(actor,{email:'student@example.test',role:'user',expected_role:'user',identity_checked:true,reason:'Motivo suficientemente descriptivo para verificar la operación.'}),(error:any)=>error.status===400);
+ await assert.rejects(adminService.assignRole(actor,{email:'student@example.test',role:'user',expected_role:'user'}),(error:any)=>error.status===400);
 });

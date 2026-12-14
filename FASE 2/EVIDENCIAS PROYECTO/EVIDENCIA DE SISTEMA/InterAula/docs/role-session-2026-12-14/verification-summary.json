@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-14",
+  "scope": "Open sessions switch workspaces when their effective role changes.",
+  "realUserRolesChanged": 0,
+  "migrationRequired": false,
+  "liveAccountVerification": {
+    "authenticationEmailMatchesProfile": true,
+    "emailConfirmed": true,
+    "storedRole": "professor",
+    "effectiveRole": "professor"
+  },
+  "backendFocusedTests": {"passed": 21, "failed": 0},
+  "frontendTests": {"passed": 90, "failed": 0},
+  "browserChecks": {"sameSessionRoleChanges": 7, "workspaceRegression": 61, "exceptions": 0},
+  "visiblePollingIntervalSeconds": 10,
+  "hiddenTabsPoll": false,
+  "refreshSignals": ["focus", "visibilitychange", "online", "cross-tab storage", "session token change"],
+  "sessionEndpoint": {"path": "/api/session/access", "authenticationRequired": true, "currentUserOnly": true, "cache": "private, no-store"},
+  "browserEvidence": "browser/browser-verification.json"
+}

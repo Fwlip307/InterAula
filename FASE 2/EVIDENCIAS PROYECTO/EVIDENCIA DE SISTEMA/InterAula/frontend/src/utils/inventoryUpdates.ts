@@ -9,8 +9,9 @@ export function announceInventoryChange(path:string):void {
 export function subscribeInventoryChanges(refresh:()=>void):()=>void {
   let timer:ReturnType<typeof setTimeout>|undefined;
   const schedule=()=>{clearTimeout(timer);timer=setTimeout(refresh,250);};
+  const visible=()=>{if(document.visibilityState==='visible')schedule();};
   const storage=(event:StorageEvent)=>{if(event.key===STORAGE_KEY)schedule();};
   const interval=setInterval(()=>{if(document.visibilityState==='visible')schedule();},60_000);
-  window.addEventListener(EVENT,schedule);window.addEventListener('focus',schedule);window.addEventListener('storage',storage);
-  return()=>{clearTimeout(timer);clearInterval(interval);window.removeEventListener(EVENT,schedule);window.removeEventListener('focus',schedule);window.removeEventListener('storage',storage);};
+  window.addEventListener(EVENT,schedule);window.addEventListener('focus',schedule);window.addEventListener('online',visible);document.addEventListener('visibilitychange',visible);window.addEventListener('storage',storage);
+  return()=>{clearTimeout(timer);clearInterval(interval);window.removeEventListener(EVENT,schedule);window.removeEventListener('focus',schedule);window.removeEventListener('online',visible);document.removeEventListener('visibilitychange',visible);window.removeEventListener('storage',storage);};
 }

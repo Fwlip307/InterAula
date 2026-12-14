@@ -79,15 +79,14 @@ try{
  await mount('admin','/admin?section=users',{centralized:true});await until(()=>has('Tutor de prueba'));
  assert.equal(await has('Suspender cuenta'),false);assert.equal(await has('Retirar suspensión'),false);
  assert.equal(await evaluate(()=>[...document.querySelectorAll('.ia-admin-sidebar nav a')].some(link=>link.textContent==='Roles y permisos')),false);
- await clickButton('Editar rol');await until(()=>has('Rol actual: Usuario'));
- assert.equal(await evaluate(()=>[...document.querySelectorAll('button')].find(button=>button.textContent==='Guardar rol').disabled),true);
+ await until(()=>evaluate(()=>document.querySelector('.ia-admin-inline-role select')?.value==='user'));
+ assert.equal(await evaluate(()=>document.querySelectorAll('.ia-admin-inline-role textarea,.ia-admin-inline-role input').length),0);
  check('Usuarios reúne las dos acciones y abre solo la edición de rol');
- await clickButton('Cerrar edición');
  await clickButton('Siguiente');await until(()=>evaluate(()=>window.__workspaces.calls.some(call=>call.method==='users'&&call.document.page===2)));
  check('Directorio de usuarios permite paginación');
  await fill('input[type=search]','inexistente');await until(()=>has('No hay cuentas que coincidan'));
  await fill('input[type=search]','tutor');await until(()=>has('Tutor de prueba'));check('Búsqueda de cuentas y estado sin coincidencias');
- await mount('admin','/admin?section=validators&email=student%40isolated.example.test',{centralized:true});await until(()=>has('Rol actual: Usuario'));
+ await mount('admin','/admin?section=validators&email=student%40isolated.example.test',{centralized:true});await until(()=>evaluate(()=>document.querySelector('.ia-admin-inline-role select')?.value==='user'));
  assert.equal(await evaluate(()=>new URLSearchParams(location.search).get('section')),'users');
  check('El enlace anterior de roles abre la cuenta dentro de Usuarios');
  await clickLink('/admin?section=word-rules');await until(()=>evaluate(()=>[...document.querySelectorAll('button')].some(button=>button.textContent==='Agregar expresión'&&!button.disabled)));
@@ -130,13 +129,11 @@ try{
  assert.equal(await evaluate(()=>window.__workspaces.calls.some(call=>call.method==='propose-catalog')),false);
  await screenshot('desarrollo-tutor-desktop');check('Tutor conserva su desarrollo sin enviar propuestas a un flujo retirado');
  await mount('admin','/admin?section=incidents');await until(()=>has('Revisión de reportes pendiente de habilitar'));check('Reportes pendientes de migración se muestran sin habilitar decisiones');
- await mount('admin','/admin?section=validators&email=student%40isolated.example.test',{centralized:true});await until(()=>has('Editar rol'));
- await until(()=>has('Rol actual: Usuario'));
+ await mount('admin','/admin?section=validators&email=student%40isolated.example.test',{centralized:true});await until(()=>evaluate(()=>Boolean(document.querySelector('.ia-admin-inline-role select'))));
+ await until(()=>evaluate(()=>document.querySelector('.ia-admin-inline-role select')?.value==='user'));
  assert.equal(await evaluate(()=>window.__workspaces.calls.some(call=>call.method==='assign-role')),false);
- await fill('.ia-account-role-form textarea','Se comprobó la identidad y se designa a la cuenta para acompañar el desarrollo académico.');
- await evaluate(()=>document.querySelector('.ia-account-role-form input[type=checkbox]').click());
- await clickButton('Guardar rol');await until(()=>has('El rol quedó registrado en el historial.'));
- assert.equal(await evaluate(()=>window.__workspaces.calls.some(call=>call.method==='assign-role'&&call.document.expected_role==='user'&&call.document.role==='professor')),true);check('Rol docente se asigna con identidad, motivo y versión del rol previo');
+ await fill('.ia-admin-inline-role select','professor');await until(()=>has('Rol actualizado.'));
+ assert.equal(await evaluate(()=>window.__workspaces.calls.some(call=>call.method==='assign-role'&&call.document.expected_role==='user'&&call.document.role==='professor')),true);check('Rol docente se asigna con una selección y conserva el rol anterior para evitar sobrescrituras');
  await screenshot('roles-centralizados-desktop');
  await mount('admin','/admin?section=incidents',{centralized:true});await until(()=>has('Cola de revisión'));
  await clickLink('/admin?section=incidents&case=00000000-0000-4000-8000-000000070080');await until(()=>has('Asumir revisión'));
@@ -154,12 +151,12 @@ try{
  await clickButton('Responder Consulta');await until(()=>has('El problema se puede dividir en pasos'));
  await evaluate(()=>[...document.querySelectorAll('button')].find(item=>item.textContent.includes('Útil (')).click());
  assert.equal(await evaluate(()=>window.__workspaces.calls.some(call=>call.method==='forum-vote')),true);check('Profesor participa en preguntas y votos desde su propio panel');
- await clickButton('Volver al listado');await clickButton('Crear desafío');await until(()=>has('Detalles del desafío académico'));
+ await clickButton('Volver al listado');await clickButton('Crear');await fill('#forum-post-type','desafio');await until(()=>has('Detalles del desafío académico'));
  await fill('#forum-post-title','Desafío de programación publicado');
  await fill('#forum-post-desc','Resuelve el problema de programación y explica las decisiones que tomaste para construir la solución.');
  await fill('.ia-challenge-fields select','00000000-0000-4000-8000-000000070001');
  await clickButton('Agregar enlace');await fill('.ia-challenge-resource-form input','Recurso académico público');await fill('.ia-challenge-resource-form input[type=url]','https://example.org/guia');
- await screenshot('crear-desafio-profesor-desktop');await clickButton('Publicar desafío');await until(()=>has('Desafío de programación publicado'));
+ await screenshot('crear-desafio-profesor-desktop');await clickButton('Publicar');await until(()=>has('Desafío de programación publicado'));
  const createdPost=await evaluate(()=>window.__workspaces.calls.find(call=>call.method==='forum-create').document);
  assert.equal(createdPost.post_type,'desafio');assert.equal(createdPost.challenge_resources.length,1);check('Profesor crea un desafío con materia, dificultad y recursos públicos');
  const challengeId='00000000-0000-4000-8000-000000090003';
@@ -187,7 +184,7 @@ try{
  await mount('student','/forum?post='+challengeId,{keepForumData:true});await until(()=>has('Este desafío está cerrado.'));
  assert.equal(await has('Enviar propuesta'),false);assert.equal(await has('Publicar comentario'),false);assert.equal(await has('Propuesta destacada'),true);check('Cierre conserva el reconocimiento y bloquea nuevos aportes');
  await mount('professor','/profesor?section=forum',{forumMissing:true});await until(()=>has('pendientes de habilitar'));
- assert.equal(await evaluate(()=>[...document.querySelectorAll('button')].find(button=>button.textContent.includes('Nueva Consulta')).disabled),true);check('Migración de foro pendiente mantiene la consulta sin habilitar escrituras del personal');
+ assert.equal(await evaluate(()=>[...document.querySelectorAll('button')].find(button=>button.textContent==='Crear').disabled),true);check('Migración de foro pendiente mantiene la consulta sin habilitar escrituras del personal');
  for(const width of [390,320]){
   await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:true});
   for(const [role,route,label] of [['student','/dashboard','Tu aprendizaje y tus tutorías'],['professor','/profesor','Tu panel académico'],['admin','/admin?section=users','Cuentas de la comunidad']]){

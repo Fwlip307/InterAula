@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-14",
+  "scope": "Inline role selector with immediate save, automatic server audit and stable user cards during refresh.",
+  "databaseMigrationRequired": false,
+  "realUserRolesChangedDuringVerification": 0,
+  "backendFocusedTests": {"passed": 21, "failed": 0},
+  "frontendTests": {"passed": 89, "failed": 0},
+  "browserChecks": {"rolesAndScroll": 10, "users": 9, "workspaces": 61, "exceptions": 0},
+  "liveValidation": {
+    "rolesReady": true,
+    "governanceReady": true,
+    "selectedAccountConfirmed": true,
+    "selectedAccountRestricted": false,
+    "roleRpcAvailable": true,
+    "nonexistentAccountProbeCode": "P0002"
+  },
+  "coverage": [
+    "API request requires only email, selected role and expected previous role",
+    "HTTP to isolated SQL persists role changes and automatically records audit",
+    "Self changes, non-admin actors, unconfirmed accounts and stale roles remain protected",
+    "Errors remain in the selected user's card and permit retry",
+    "Long-list save and background refresh preserve the selector DOM node and scroll position",
+    "Mobile layouts fit 390 and 320 px"
+  ]
+}

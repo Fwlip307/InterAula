@@ -13,6 +13,7 @@ export function availableWorkspaces(access: AdminContext): Workspace[] {
   return [defaultWorkspace(access)];
 }
 export function defaultWorkspace(access: AdminContext): Workspace {
+  if(access.role)return access.role==='user'?'student':access.role;
   return access.canManageCatalog ? 'admin' : access.canReviewTutors ? 'professor' : 'student';
 }
 export function resolveWorkspace(access: AdminContext, _preferred: string | null): Workspace {

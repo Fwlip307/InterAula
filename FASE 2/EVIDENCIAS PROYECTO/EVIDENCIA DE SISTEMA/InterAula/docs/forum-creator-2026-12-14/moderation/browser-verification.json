@@ -1,0 +1,35 @@
+{
+  "isolated": true,
+  "remoteWrites": false,
+  "checks": [
+    {
+      "name": "Administrador consulta aportes y razonamiento sin publicar, votar ni evaluar",
+      "passed": true
+    },
+    {
+      "name": "Retirada requiere motivo y confirmación y envía la versión del aporte",
+      "passed": true
+    },
+    {
+      "name": "Administrador retira publicaciones desde el listado sin convertirse en autor",
+      "passed": true
+    },
+    {
+      "name": "Permiso SQL pendiente permite consultar y mantiene bloqueadas las retiradas",
+      "passed": true
+    },
+    {
+      "name": "Un conflicto conserva el motivo sin informar una retirada inexistente",
+      "passed": true
+    },
+    {
+      "name": "Profesor conserva participación y creación de desafíos sin controles administrativos",
+      "passed": true
+    },
+    {
+      "name": "Moderación adaptable a móviles de 390 y 320 píxeles",
+      "passed": true
+    }
+  ],
+  "exceptions": []
+}

@@ -61,6 +61,10 @@
 .ia-admin-section h2 {margin:0}
 .ia-admin-user-detail {flex:1;min-width:0}
 .ia-admin-user-actions {display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ia-admin-inline-role{display:grid;gap:4px;max-width:100%;min-width:min(100%,160px)}
+.ia-admin-inline-role label{display:grid;gap:4px;font-size:.8rem}
+.ia-admin-inline-role select{width:100%;min-width:0}
+.ia-admin-inline-role p{max-width:260px;margin:0;font-size:.8rem;overflow-wrap:anywhere}
 .ia-admin-restriction {margin-top:12px;padding:12px;border:1px solid var(--ia-border);border-left:3px solid #c97c26;border-radius:9px}
 .ia-admin-governance-pending {padding:16px;border:1px solid var(--ia-border);border-left:3px solid #c97c26;border-radius:10px;line-height:1.6}
 .ia-admin-governance-pending p {margin-bottom:0}

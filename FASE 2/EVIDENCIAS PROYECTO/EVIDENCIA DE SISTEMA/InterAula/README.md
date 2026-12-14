@@ -1,5 +1,23 @@
 # InterAula — Aprendizaje colaborativo para Duoc UC
 
+**El panel sigue al rol de la sesión — 14 de diciembre:** las sesiones abiertas
+comprueban el rol vigente cada 10 segundos mientras la pestaña está visible y
+vuelven a consultar permisos al regresar a la pestaña, recuperar la conexión o
+renovar el token. Un cambio redirige al panel correspondiente sin cerrar sesión;
+las pestañas ocultas evitan la consulta periódica.
+
+**Roles con una selección — 14 de diciembre:** cada cuenta tiene un selector
+Cambiar rol en su propia tarjeta. Guarda automáticamente sin motivo ni casillas;
+el servidor registra el historial. La lista conserva su posición al guardar y
+actualizar datos, y los errores se muestran en la misma tarjeta.
+
+**Foro del profesor — 14 de diciembre:** un único botón Crear permite elegir
+pregunta, duda, debate, aporte o desafío. Las publicaciones propias muestran
+Editar y Eliminar; se pueden crear más publicaciones y ampliar los enlaces de
+apoyo de los desafíos. Los desafíos con propuestas conservan sus aportes mediante
+el cierre de participación. Este ajuste utiliza las operaciones existentes y no
+requiere una migración SQL nueva.
+
 **Gestión de usuarios unificada — 14 de diciembre:** el menú reúne Usuarios y
 Roles en **Usuarios**, con las acciones Editar rol y Eliminar usuario. No se editan
 datos personales. Materias incorpora eliminación de registros sin uso. Para activar

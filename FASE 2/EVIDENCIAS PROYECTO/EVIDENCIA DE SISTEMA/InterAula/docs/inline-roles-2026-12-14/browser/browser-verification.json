@@ -1,0 +1,47 @@
+{
+  "isolated": true,
+  "remoteWrites": false,
+  "checks": [
+    {
+      "name": "Resumen incluye pendientes reales y acceso visible a roles",
+      "passed": true
+    },
+    {
+      "name": "El resumen abre únicamente la gestión de materias",
+      "passed": true
+    },
+    {
+      "name": "Una selección asigna y retira roles, sin motivo ni casillas y conservando acreditaciones",
+      "passed": true
+    },
+    {
+      "name": "Los errores permanecen en la tarjeta y la cuenta propia conserva su protección",
+      "passed": true
+    },
+    {
+      "name": "Un conflicto actualiza el rol vigente y permite volver a seleccionar sin bloquear el control",
+      "passed": true
+    },
+    {
+      "name": "Guardar y refrescar conservan la tarjeta, el selector y la posición de una lista extensa",
+      "passed": true
+    },
+    {
+      "name": "Directorio permite filtrar por rol usando consultas paginadas",
+      "passed": true
+    },
+    {
+      "name": "Historial presenta responsable y cambio de rol, con búsqueda, paginación y fechas válidas",
+      "passed": true
+    },
+    {
+      "name": "Reportes distingue casos por atender y apelaciones dentro del panel",
+      "passed": true
+    },
+    {
+      "name": "Resumen, roles e historial caben en móviles de 390 y 320 píxeles",
+      "passed": true
+    }
+  ],
+  "exceptions": []
+}

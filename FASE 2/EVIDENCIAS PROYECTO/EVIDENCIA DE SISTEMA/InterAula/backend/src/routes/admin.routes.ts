@@ -12,7 +12,7 @@ const router=Router();
 router.get('/forum/context',requireAuth,async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await forumModerationService.context(req.user!)});}catch(error){next(error);}});
 router.post('/forum/remove',requireAuth,createRateLimiter(20),validateRequest({body:forumRemovalSchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await forumModerationService.remove(req.user!,req.body)});}catch(error){next(error);}});
 router.use(requireAuth,createRateLimiter(60));
-router.get('/context',async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await adminService.context(req.user!,req.token!)});}catch(e){next(e);}});
+router.get('/context',async(req:AuthenticatedRequest,res,next)=>{try{res.set('Cache-Control','private, no-store').vary('Authorization');res.json({success:true,data:await adminService.context(req.user!,req.token!)});}catch(e){next(e);}});
 router.get('/overview',async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await adminService.overview(req.user!)});}catch(e){next(e);}});
 router.get('/accounts/lookup',validateRequest({query:accountLookupSchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await adminService.lookupAccount(req.user!,accountLookupSchema.parse(req.query).email)});}catch(e){next(e);}});
 router.get('/history',validateRequest({query:auditQuerySchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await adminService.history(req.user!,auditQuerySchema.parse(req.query))});}catch(e){next(e);}});

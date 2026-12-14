@@ -39,41 +39,45 @@ try{
  assert.equal(await has('Temas de intereses'),false);assert.equal(await has('Propuestas de tutores'),false);
  check('El resumen abre únicamente la gestión de materias');
 
+ const selector='.ia-admin-inline-role select';
  await mount('admin','/admin?section=validators&email=student%40isolated.example.test',{centralized:true});
- await until(()=>has('Editar rol'));assert.equal(await has('aquí no se asigna ni se retira una acreditación'),true);
- await until(()=>has('Rol actual: Usuario'));
- assert.equal(await evaluate(()=>[...document.querySelectorAll('button')].find(button=>button.textContent==='Guardar rol').disabled),true);
+ await until(()=>evaluate(selector=>document.querySelector(selector)?.value==='user',selector));
+ assert.equal(await evaluate(()=>document.querySelectorAll('.ia-admin-inline-role textarea,.ia-admin-inline-role input').length),0);
+ assert.equal(await evaluate(()=>document.querySelector('.ia-admin-inline-role').closest('article')?.textContent.includes('Tutor de prueba')),true);
  await screenshot('asignacion-profesor');
- const setRole=async(value)=>{
-  await fill('.ia-account-role-form select',value);
-  await fill('.ia-account-role-form textarea','Identidad y responsabilidad verificadas para asignar esta área de la plataforma.');
-  await evaluate(()=>document.querySelector('.ia-account-role-form input[type=checkbox]').click());
-  await clickButton('Guardar rol');await until(()=>has('El rol quedó registrado en el historial.'));
- };
- await setRole('professor');await until(()=>has('Rol actual: Profesor'));
- await setRole('user');await until(()=>has('Rol actual: Usuario'));
- await setRole('admin');await until(()=>has('Rol actual: Administrador'));
- await setRole('user');await until(()=>has('Rol actual: Usuario'));
+ const setRole=async(value)=>{await fill(selector,value);await until(()=>evaluate(value=>document.querySelector('.ia-admin-inline-role select')?.value===value&&!document.querySelector('.ia-admin-inline-role select').disabled,value));await until(()=>has('Rol actualizado.'));};
+ await setRole('professor');await setRole('user');await setRole('admin');await setRole('user');
  const changes=await evaluate(()=>window.__workspaces.calls.filter(call=>call.method==='assign-role').map(call=>[call.document.expected_role,call.document.role]));
  assert.deepEqual(changes,[['user','professor'],['professor','user'],['user','admin'],['admin','user']]);
- assert.equal(await has('2 materias acreditadas'),true);check('Asigna y retira profesor y administrador sin conceder ni perder acreditaciones');
+ assert.equal(await evaluate(()=>window.__workspaces.calls.filter(c=>c.method==='assign-role').every(c=>Object.keys(c.document).sort().join(',')==='email,expected_role,role')),true);
+ assert.equal(await has('2 materias'),true);check('Una selección asigna y retira roles, sin motivo ni casillas y conservando acreditaciones');
  await screenshot('roles-administrador');
-
- for(const options of [{unconfirmedAccount:true},{selfAccount:true},{roleAreasMissing:true}]){
-  await mount('admin','/admin?section=validators&email=student%40isolated.example.test',{centralized:true,...options});
-  await until(()=>has('Rol actual:'));
-  assert.equal(await evaluate(()=>[...document.querySelectorAll('button')].some(button=>button.textContent==='Guardar rol'&&!button.disabled)),false);
-  assert.equal(await evaluate(()=>window.__workspaces.calls.some(call=>call.method==='assign-role')),false);
+ for(const [options,message] of [[{unconfirmedAccount:true},'correo confirmado'],[{roleAreasMissing:true},'gestión de roles está pendiente']]){
+  await mount('admin','/admin?section=users',{centralized:true,...options});await until(()=>evaluate(()=>Boolean(document.querySelector('.ia-admin-inline-role select'))));
+  await fill(selector,'professor');await until(()=>has(message));
+  assert.equal(await evaluate(()=>document.querySelector('.ia-admin-inline-role select').value),'user');
+  assert.equal(await evaluate(()=>document.querySelector('.ia-admin-inline-role [role=alert]').closest('article').textContent.includes('Tutor de prueba')),true);
  }
- check('Cuenta propia, correo sin confirmar y permisos no disponibles bloquean asignaciones');
- await mount('admin','/admin?section=validators&email=student%40isolated.example.test',{centralized:true,roleConflict:true});
- await until(()=>has('Rol actual: Usuario'));
- await fill('.ia-account-role-form textarea','Identidad comprobada y responsabilidad revisada para acompañar a los tutores.');
- await evaluate(()=>document.querySelector('.ia-account-role-form input[type=checkbox]').click());
- await clickButton('Guardar rol');await until(()=>has('El rol cambió; vuelve a consultar la cuenta.'));
- assert.equal(await evaluate(()=>[...document.querySelectorAll('button')].find(button=>button.textContent==='Guardar rol').disabled),true);
- check('Un cambio concurrente conserva la decisión sin reenviar permisos hasta consultar de nuevo');
-
+ await mount('admin','/admin?section=users',{centralized:true,selfAccount:true});await until(()=>has('Tu cuenta actual'));
+ assert.equal(await evaluate(()=>document.querySelectorAll('.ia-admin-inline-role select').length),0);
+ check('Los errores permanecen en la tarjeta y la cuenta propia conserva su protección');
+ await mount('admin','/admin?section=users',{centralized:true,roleConflict:true});await until(()=>evaluate(()=>Boolean(document.querySelector('.ia-admin-inline-role select'))));
+ await fill(selector,'professor');await until(()=>has('El rol cambió.'));
+ await until(()=>evaluate(()=>document.querySelector('.ia-admin-inline-role select').value==='professor'));
+ assert.equal(await evaluate(()=>document.querySelector('.ia-admin-inline-role select').disabled),false);
+ await setRole('admin');assert.equal(await evaluate(()=>window.__workspaces.calls.filter(c=>c.method==='assign-role').at(-1).document.expected_role),'professor');
+ check('Un conflicto actualiza el rol vigente y permite volver a seleccionar sin bloquear el control');
+ await mount('admin','/admin?section=users',{centralized:true,manyUsers:true,roleSaveDelayed:true});await until(()=>has('Cuenta de apoyo 14'));
+ const target='select[aria-label="Cambiar rol de Tutor de prueba"]';
+ await evaluate(selector=>{window.__inlineRoleControl=document.querySelector(selector);window.__inlineRoleControl.scrollIntoView({block:'center'});},target);
+ const before=await evaluate(()=>scrollY);assert.ok(before>500);
+ await fill(target,'professor');assert.equal(await evaluate(selector=>document.querySelector(selector).disabled,target),true);
+ await until(()=>has('Rol actualizado.'));
+ assert.ok(await evaluate(()=>scrollY)>=before-80);
+ await evaluate(()=>window.dispatchEvent(new Event('focus')));await until(()=>evaluate(()=>window.__workspaces.calls.filter(c=>c.method==='users').length>=2));
+ assert.equal(await evaluate(selector=>document.querySelector(selector)===window.__inlineRoleControl&&window.__inlineRoleControl.isConnected,target),true);
+ assert.equal(await evaluate(()=>window.__workspaces.calls.filter(c=>c.method==='assign-role').length),1);
+ await screenshot('rol-sin-salto-de-posicion');check('Guardar y refrescar conservan la tarjeta, el selector y la posición de una lista extensa');
  await mount('admin','/admin?section=users',{centralized:true});await until(()=>has('Tutor de prueba'));
  await fill('.ia-admin-section select','professor');
  await until(()=>evaluate(()=>window.__workspaces.calls.some(call=>call.method==='users'&&call.document.role==='professor')));
@@ -100,8 +104,8 @@ try{
   await send('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile:true});
   for(const section of ['overview','validators','history']){
    await mount('admin',section==='overview'?'/admin':'/admin?section='+section+'&email=student%40isolated.example.test',{centralized:true});
-   await until(()=>has(section==='overview'?'Lo que necesita tu atención':section==='validators'?'Editar rol':'Historial de administración'));
-   if(section==='validators'){await until(()=>has('Rol actual: Usuario'));}
+   await until(()=>has(section==='overview'?'Lo que necesita tu atención':section==='validators'?'Tutor de prueba':'Historial de administración'));
+   if(section==='validators'){await until(()=>evaluate(()=>Boolean(document.querySelector('.ia-admin-inline-role select'))));}
    assert.equal(await evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),true,section+' overflow '+width);
    await screenshot(section+'-'+width);
   }

@@ -1,0 +1,43 @@
+{
+  "isolated": true,
+  "remoteWrites": false,
+  "checks": [
+    {
+      "name": "Una sola acción Crear reemplaza los dos botones anteriores",
+      "passed": true
+    },
+    {
+      "name": "Crea y edita publicaciones propias y permite agregar más sin reemplazar las anteriores",
+      "passed": true
+    },
+    {
+      "name": "El selector incorpora desafíos y permite editar sus datos y agregar más recursos",
+      "passed": true
+    },
+    {
+      "name": "Crear desde un hilo muestra el contenido nuevo; eliminar exige confirmación y conserva los demás",
+      "passed": true
+    },
+    {
+      "name": "El profesor gestiona sus publicaciones sin editar o borrar las de otros usuarios",
+      "passed": true
+    },
+    {
+      "name": "Un fallo conserva el contenido del editor y permite reintentar",
+      "passed": true
+    },
+    {
+      "name": "Desafíos con propuestas conservan sus aportes y los cerrados requieren reapertura antes de editar",
+      "passed": true
+    },
+    {
+      "name": "Crear y las acciones Editar y Eliminar son adaptables a móviles de 390 y 320 px",
+      "passed": true
+    },
+    {
+      "name": "Estudiante conserva los tipos autorizados y administrador mantiene solo moderación",
+      "passed": true
+    }
+  ],
+  "exceptions": []
+}

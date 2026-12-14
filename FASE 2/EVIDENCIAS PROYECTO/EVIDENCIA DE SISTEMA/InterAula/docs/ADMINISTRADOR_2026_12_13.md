@@ -1,5 +1,44 @@
 # Panel de administrador completo — 13 de diciembre de 2026
 
+## Actualización del panel de las sesiones abiertas
+
+Guardar un rol y actualizar el directorio no basta para actualizar otra sesión.
+El contexto de acceso ahora consulta el rol efectivo de la sesión mediante
+`GET /api/session/access`, autenticado, sin caché y sin consultar el directorio.
+El servidor resuelve permisos en cada petición y devuelve únicamente el rol
+de quien realiza la consulta, sin aceptar otra identidad desde el cliente.
+
+La consulta se realiza cada diez segundos mientras la pestaña está visible.
+Volver a la pestaña, recuperar la conexión, recibir una notificación de otra
+pestaña o renovar el token también vuelve a consultar permisos. El panel toma
+el rol del servidor como autoridad y las rutas redirigen a Estudiante, Profesor
+o Administrador cuando cambia. No requiere cerrar sesión, cambiar metadatos
+del JWT ni migraciones SQL.
+
+Se verificaron cambios y revocaciones en una misma sesión, con identidad y carga
+de sesión constantes, además de pestañas ocultas, vuelta a primer plano,
+notificaciones entre pestañas, reconexión y renovación del token. Las comprobaciones
+no modificaron roles de cuentas reales.
+
+## Cambio de rol directo en la tarjeta
+
+Cada usuario muestra un selector **Cambiar rol**. Elegir Usuario, Profesor o
+Administrador guarda inmediatamente; no abre otro panel ni pide motivo,
+comprobación de identidad o botón adicional de guardado. La API recibe correo,
+rol elegido y rol anterior; el servidor genera el texto del historial y mantiene
+la autorización administrativa y el control de cambios concurrentes del RPC.
+
+El directorio actualiza la tarjeta y conserva los elementos durante las
+actualizaciones en segundo plano. Un fallo conserva el selector y muestra su
+mensaje en esa cuenta; un conflicto vuelve a consultar los roles vigentes.
+Los datos personales y las acreditaciones no se modifican.
+
+Se verificó el flujo HTTP completo con PostgreSQL aislado, incluida la
+persistencia de los tres roles y su auditoría automática, y la estabilidad del
+selector y de la posición en una lista extensa. La comprobación de Supabase
+confirmó permisos y disponibilidad del RPC usando un correo inexistente:
+no se cambiaron roles de cuentas reales.
+
 ## Ajuste del 14 de diciembre: Usuarios unificados y eliminación
 
 El menú muestra un único apartado **Usuarios**. El directorio conserva búsqueda,

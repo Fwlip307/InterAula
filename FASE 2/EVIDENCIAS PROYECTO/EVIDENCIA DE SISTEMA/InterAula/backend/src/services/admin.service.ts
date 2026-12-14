@@ -16,7 +16,7 @@ export const accountLookupSchema=z.object({email:z.string().trim().email().max(2
 export const auditQuerySchema=z.object({search:z.string().trim().max(100).default(''),kind:z.enum(['all','account','account_role','academic_validator','account_restriction','word_rule','subjects','topics','catalog_proposal','forum_post','forum_reply','data_cleanup']).default('all'),page:z.coerce.number().int().min(1).max(10000).default(1),from:z.iso.datetime().optional(),to:z.iso.datetime().optional()}).strict().refine(value=>!value.from||!value.to||Date.parse(value.from)<Date.parse(value.to),{message:'Revisa el intervalo de fechas.'});
 export const catalogDocumentSchema=z.object({id:z.string().max(80).optional(),name:z.string().trim().min(2).max(200).refine(realCatalogName,'Usa el nombre real del catálogo; las entradas DEMO o PRUEBA están retiradas.'),category:z.string().trim().max(120).nullable(),aliases:z.array(z.string().trim().min(1).max(120)).max(30).optional(),expected_version:z.number().int().positive().optional(),reason:z.string().trim().min(15).max(2000)}).strict();
 export const validatorDesignationSchema=z.object({email:z.string().trim().email().max(254),enabled:z.boolean(),identity_checked:z.literal(true),reason:z.string().trim().min(30).max(2000)}).strict();
-export const accountRoleSchema=z.object({email:z.string().trim().email().max(254),role:z.enum(['user','professor','admin']),expected_role:z.enum(['user','professor','admin']),identity_checked:z.literal(true),reason:z.string().trim().min(30).max(2000)}).strict();
+export const accountRoleSchema=z.object({email:z.string().trim().email().max(254),role:z.enum(['user','professor','admin']),expected_role:z.enum(['user','professor','admin'])}).strict();
 const missingSchemaCodes=['42P01','42883','PGRST202','PGRST204','PGRST205','42703'];
 const notReady=()=>new HttpError(503,'Activa la administración en Supabase antes de modificar el catálogo.','ADMIN_NOT_READY');
 function database(response:any):any {
@@ -131,7 +131,11 @@ export const adminService={
   await requireCatalogAdmin(user);
   if(user.platformAccess?.source!=='centralized')throw new HttpError(503,'La gestión central de roles está pendiente de habilitar.','ACCESS_NOT_READY');
   if(document.role===document.expected_role)throw new HttpError(400,'Selecciona un rol diferente del actual.');
-  return database(await getAdminSupabase().rpc('admin_set_account_role',{p_actor:user.id,p_email:document.email,p_role:document.role,p_expected_role:document.expected_role,p_reason:document.reason}));
+  const reason='Cambio de rol desde Usuarios: '+document.expected_role+' → '+document.role+'. Seleccionado por un administrador autenticado.';
+  const response=await getAdminSupabase().rpc('admin_set_account_role',{p_actor:user.id,p_email:document.email,p_role:document.role,p_expected_role:document.expected_role,p_reason:reason});
+  if(response.error?.code==='23514')throw new HttpError(400,'La cuenta debe tener su correo confirmado para cambiar de rol.');
+  if(response.error?.code==='40001')throw new HttpError(409,'El rol cambió. Se actualizará la cuenta; vuelve a elegir el rol.');
+  return database(response);
  },
  async history(user:AuthenticatedUser,query:z.infer<typeof auditQuerySchema>){
   await requireCatalogAdmin(user);const db=getAdminSupabase();

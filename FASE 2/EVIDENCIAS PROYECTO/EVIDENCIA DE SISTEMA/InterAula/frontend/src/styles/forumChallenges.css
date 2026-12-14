@@ -1,6 +1,6 @@
 .ia-forum{min-width:0;color:var(--ia-text-main)}.ia-forum-embedded{max-width:1180px;margin:0 auto;width:100%}
 .ia-forum-sections,.ia-challenge-row{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.ia-forum-sections{margin:0 0 20px}
-.ia-create-challenge{background:#0f766e!important}.ia-challenge-card{border-top:4px solid #0f766e!important}
+.ia-forum-editor-fields{min-width:0;border:0;margin:0;padding:0}.ia-forum-delete{color:var(--ia-danger)!important}.ia-challenge-card{border-top:4px solid #0f766e!important}
 .ia-challenge-overview{margin:18px 0;padding:16px;border:1px solid var(--ia-border);border-left:4px solid #0f766e;border-radius:12px;background:var(--ia-bg-body)}
 .ia-challenge-overview h3{font-size:1rem}.ia-challenge-overview a{overflow-wrap:anywhere;color:var(--ia-primary);text-decoration:underline}
 .ia-challenge-fields{border:1px solid var(--ia-border);border-radius:12px;padding:16px;min-width:0}.ia-challenge-fields legend{font-weight:700;padding:0 6px}

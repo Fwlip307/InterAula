@@ -1,0 +1,39 @@
+{
+  "isolated": true,
+  "remoteWrites": false,
+  "sameIdentity": {
+    "id": "00000000-0000-4000-8000-000000070010",
+    "authLoads": 1
+  },
+  "checks": [
+    {
+      "name": "Una sesión de estudiante detecta el cambio externo y abre Profesor sin iniciar sesión de nuevo",
+      "passed": true
+    },
+    {
+      "name": "Volver a una pestaña actualiza los permisos y cambia al panel de administrador",
+      "passed": true
+    },
+    {
+      "name": "Un cambio notificado desde otra pestaña actualiza el panel de la misma cuenta",
+      "passed": true
+    },
+    {
+      "name": "Renovar el token consulta el rol actual y devuelve al espacio de estudiante si se retiraron los permisos",
+      "passed": true
+    },
+    {
+      "name": "La retirada de permisos también se detecta sin eventos y abandona el panel de administración",
+      "passed": true
+    },
+    {
+      "name": "Una pestaña oculta evita consultas periódicas y al volver aplica el rol actualizado",
+      "passed": true
+    },
+    {
+      "name": "Recuperar la conexión vuelve a comprobar permisos sin cerrar la sesión",
+      "passed": true
+    }
+  ],
+  "exceptions": []
+}

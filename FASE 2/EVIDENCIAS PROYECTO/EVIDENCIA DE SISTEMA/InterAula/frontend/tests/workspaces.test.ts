@@ -18,6 +18,12 @@ test('Cada cuenta tiene una sola área, incluso con permisos antiguos de más de
   assert.equal(defaultWorkspace(admin),'admin');
   assert.equal(defaultWorkspace({...admin,canReviewTutors:true}),'admin');
 });
+test('El rol vigente del servidor determina el panel por encima de indicadores anteriores',()=>{
+  assert.equal(defaultWorkspace({...student,role:'professor'}),'professor');
+  assert.equal(defaultWorkspace({...professor,role:'admin'}),'admin');
+  assert.equal(defaultWorkspace({...admin,role:'user'}),'student');
+});
+
 test('Las preferencias de portales anteriores se ignoran y una revocación cambia el área efectiva',()=>{
   assert.equal(resolveWorkspace(student,'admin'),'student');
   assert.equal(resolveWorkspace(student,'professor'),'student');

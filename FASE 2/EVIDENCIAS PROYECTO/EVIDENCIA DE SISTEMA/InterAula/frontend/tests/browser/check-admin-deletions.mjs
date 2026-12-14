@@ -33,16 +33,14 @@ try{
  await mount('admin','/admin?section=users',{centralized:true});await until(()=>has('Tutor de prueba'));
  assert.equal(await evaluate(()=>[...document.querySelectorAll('.ia-admin-sidebar nav a')].filter(a=>a.textContent==='Usuarios').length),1);
  assert.equal(await has('Roles y permisos'),false);
- assert.deepEqual(await evaluate(()=>[...document.querySelectorAll('.ia-admin-user-actions button')].map(b=>b.textContent)),['Editar rol','Eliminar usuario']);
+ assert.deepEqual(await evaluate(()=>[...document.querySelectorAll('.ia-admin-user-actions button')].map(b=>b.textContent)),['Eliminar usuario']);
  await screenshot('usuarios-unificados');check('Un solo apartado de usuarios con edición de rol y eliminación');
- await clickButton('Editar rol');await until(()=>has('Rol actual: Usuario'));
- assert.deepEqual(await evaluate(()=>[...document.querySelectorAll('.ia-account-role-form select option')].map(o=>o.value)),['user','professor','admin']);
- assert.equal(await evaluate(()=>document.querySelector('.ia-account-role-form input[type=email]')!==null),false);
- await fill('.ia-account-role-form textarea','Identidad y responsabilidad revisadas para acompañar a los estudiantes como profesor.');
- await evaluate(()=>document.querySelector('.ia-account-role-form input[type=checkbox]').click());await clickButton('Guardar rol');
- await until(()=>has('Rol actual: Profesor'));await until(()=>evaluate(()=>document.querySelector('.ia-admin-list .ia-workspace-badges')?.textContent.includes('Profesor')));
+ await until(()=>evaluate(()=>Boolean(document.querySelector('.ia-admin-inline-role select'))));
+ assert.deepEqual(await evaluate(()=>[...document.querySelectorAll('.ia-admin-inline-role select option')].map(o=>o.value)),['user','professor','admin']);
+ assert.equal(await evaluate(()=>document.querySelector('.ia-admin-inline-role input')!==null),false);
+ await fill('.ia-admin-inline-role select','professor');await until(()=>has('Rol actualizado.'));await until(()=>evaluate(()=>document.querySelector('.ia-admin-list .ia-workspace-badges')?.textContent.includes('Profesor')));
  await screenshot('editar-rol-integrado');check('Edita únicamente el rol y actualiza el directorio sin conceder acreditaciones');
- await clickButton('Cerrar edición');await clickButton('Eliminar usuario');await until(()=>has('Confirmar eliminación'));
+ await clickButton('Eliminar usuario');await until(()=>has('Confirmar eliminación'));
  const confirmDisabled=()=>evaluate(()=>[...document.querySelectorAll('button')].find(b=>b.textContent==='Confirmar eliminación').disabled);
  assert.equal(await confirmDisabled(),true);
  await fill('.ia-admin-account-action textarea','Se revisó la cuenta seleccionada y se confirma su eliminación en esta prueba aislada.');
@@ -55,7 +53,7 @@ try{
  check('Eliminar exige motivo, correo exacto y rol vigente, y retira la cuenta de la lista');
  await mount('admin','/admin?section=users',{centralized:true,deletionMissing:true});await until(()=>has('Tutor de prueba'));
  assert.equal(await evaluate(()=>[...document.querySelectorAll('button')].find(b=>b.textContent==='Eliminar usuario').disabled),true);
- assert.equal(await evaluate(()=>[...document.querySelectorAll('button')].find(b=>b.textContent==='Editar rol').disabled),false);
+ assert.equal(await evaluate(()=>document.querySelector('.ia-admin-inline-role select').disabled),false);
  check('Sin instalación SQL, conserva roles disponibles y bloquea la eliminación');
  await mount('admin','/admin?section=users',{centralized:true,selfAccount:true});await until(()=>has('Tu cuenta actual'));
  assert.equal(await evaluate(()=>document.querySelectorAll('.ia-admin-user-actions button').length),0);
@@ -79,9 +77,9 @@ try{
  check('Materia en uso conserva su registro y presenta la dependencia');
  for(const width of [390,320]){
   await send('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile:true});
-  await mount('admin','/admin?section=users',{centralized:true});await until(()=>has('Tutor de prueba'));await clickButton('Editar rol');await until(()=>has('Rol actual: Usuario'));
+  await mount('admin','/admin?section=users',{centralized:true});await until(()=>has('Tutor de prueba'));await until(()=>evaluate(()=>Boolean(document.querySelector('.ia-admin-inline-role select'))));
   assert.equal(await evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),true);await screenshot('editar-rol-'+width);
-  await clickButton('Cerrar edición');await clickButton('Eliminar usuario');await until(()=>has('Confirmar eliminación'));
+  await clickButton('Eliminar usuario');await until(()=>has('Confirmar eliminación'));
   assert.equal(await evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),true);await screenshot('eliminar-usuario-'+width);
  }
  check('Lista, edición de roles y eliminación caben en móviles de 390 y 320 px');
