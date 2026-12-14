@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {availableWorkspaces,defaultWorkspace,resolveWorkspace} from '../src/navigation/workspaceNavigation.ts';
 import {adminDestinations} from '../src/navigation/adminNavigation.ts';
 import {professorDestinations} from '../src/navigation/professorNavigation.ts';
+import {formatBanDuration} from '../src/utils/banDuration.ts';
 
 const student={canManageCatalog:false,canReviewTutors:false,schemaReady:true};
 const professor={...student,canReviewTutors:true};
@@ -45,5 +46,23 @@ test('Profesor y administrador tienen un único panel con responsabilidades sepa
   assert.ok(professorDestinations.some(item=>item.section==='notes'));
   assert.ok(professorDestinations.some(item=>item.section==='workshops'));
   assert.ok(professorDestinations.some(item=>item.section==='subjects'));
+  assert.ok(professorDestinations.some(item=>item.section==='suspensions'));
   assert.ok(!professorDestinations.some(item=>(item.section as string)==='users'));
+});
+
+test('Formatea correctamente las duraciones de ban: 1 día, 1 semana, 1 mes y permanente',()=>{
+  const base=Date.parse('2026-12-14T15:00:00Z');
+  const perm=formatBanDuration('2026-12-14T15:00:00Z',null,base);
+  assert.equal(perm.label,'Permanente');
+  assert.equal(perm.isPermanent,true);
+
+  const day=formatBanDuration('2026-12-14T15:00:00Z','2026-12-15T15:00:00Z',base);
+  assert.equal(day.label,'1 día');
+  assert.equal(day.isPermanent,false);
+
+  const week=formatBanDuration('2026-12-14T15:00:00Z','2026-12-21T15:00:00Z',base);
+  assert.equal(week.label,'1 semana (7 días)');
+
+  const month=formatBanDuration('2026-12-14T15:00:00Z','2027-01-13T15:00:00Z',base);
+  assert.equal(month.label,'1 mes (30 días)');
 });

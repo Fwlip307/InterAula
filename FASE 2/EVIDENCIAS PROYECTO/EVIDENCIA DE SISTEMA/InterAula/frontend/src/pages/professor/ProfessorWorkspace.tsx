@@ -11,6 +11,7 @@ import AcademicReview from '../../components/academic/AcademicReview';
 import DuocCurriculumCatalog from '../../components/academic/DuocCurriculumCatalog';
 import ProfessorWorkshops from '../../components/academic/ProfessorWorkshops';
 import ProfessorDecisions from '../../components/academic/ProfessorDecisions';
+import ProfessorSuspensions from '../../components/academic/ProfessorSuspensions';
 import Resources from '../resources/Resources';
 import Forum from '../forum/Forum';
 import {InclusiveReviewQueue} from '../profile/components/InclusiveAccreditationSection';
@@ -34,7 +35,7 @@ export default function ProfessorWorkspace() {
   const subjectId=params.get('subject')||'';
   // Each section loads only the sources it displays. A failed read never becomes an empty success.
   useEffect(()=>{
-    if(!destination||['inclusion','subjects','forum','history','notes','workshops'].includes(section))return;
+    if(!destination||['inclusion','subjects','forum','history','notes','workshops','suspensions'].includes(section))return;
     let active=true;setLoading(true);setError('');
     const load=async()=>{
       const tasks:Promise<void>[]=[];
@@ -60,9 +61,9 @@ export default function ProfessorWorkspace() {
   const currentPage=Math.min(page,Math.max(1,Math.ceil(total/20)));
   const pageControls=<div className="ia-admin-row"><span>Página {currentPage} de {Math.max(1,Math.ceil(total/20))} · {total} resultados</span><div className="ia-admin-row"><button type="button" disabled={currentPage<=1} onClick={()=>setPage(currentPage-1)}>Anterior</button><button type="button" disabled={currentPage*20>=total} onClick={()=>setPage(currentPage+1)}>Siguiente</button></div></div>;
   return <div className="ia-admin ia-professor">
-    <header className="ia-admin-page-heading"><div><span className="ia-admin-eyebrow">INTERAULA / PROFESOR</span><h1>{section==='overview'?'Tu panel académico':destination.label}</h1><p>{section==='overview'?'Acompaña a los tutores, comparte apuntes y colabora en los talleres.':destination.description}</p></div><button type="button" className="ia-btn-secondary" disabled={loading&&!['inclusion','subjects','history','workshops'].includes(section)} onClick={()=>setReload(value=>value+1)}>Actualizar datos</button></header>
-    {!['inclusion','subjects','history','workshops'].includes(section)&&loading&&<p role="status">Actualizando tu actividad académica…</p>}
-    {!['inclusion','subjects','history','workshops'].includes(section)&&error&&<div className="ia-card" role="alert"><p>{error}</p><button type="button" onClick={()=>setReload(value=>value+1)}>Reintentar</button></div>}
+    <header className="ia-admin-page-heading"><div><span className="ia-admin-eyebrow">INTERAULA / PROFESOR</span><h1>{section==='overview'?'Tu panel académico':destination.label}</h1><p>{section==='overview'?'Acompaña a los tutores, comparte apuntes y colabora en los talleres.':destination.description}</p></div><button type="button" className="ia-btn-secondary" disabled={loading&&!['inclusion','subjects','history','workshops','suspensions'].includes(section)} onClick={()=>setReload(value=>value+1)}>Actualizar datos</button></header>
+    {!['inclusion','subjects','history','workshops','suspensions'].includes(section)&&loading&&<p role="status">Actualizando tu actividad académica…</p>}
+    {!['inclusion','subjects','history','workshops','suspensions'].includes(section)&&error&&<div className="ia-card" role="alert"><p>{error}</p><button type="button" onClick={()=>setReload(value=>value+1)}>Reintentar</button></div>}
     {section==='overview'&&<>
       {!loading&&!error&&<div className="ia-admin-stats">{[[pending.filter(item=>item.tutor_id!==user!.id).length,'Postulaciones pendientes'],[pending.filter(item=>item.status==='under_review'&&item.tutor_id!==user!.id).length,'Entregas por revisar'],[new Set(requests.map(item=>item.subject_id)).size,'Materias con solicitudes'],[decisions.length,'Solicitudes resueltas']].map(([count,label])=><div className="ia-card" key={label}><strong>{count}</strong><span>{label}</span></div>)}</div>}
       {!loading&&!error&&<section className="ia-card ia-academic-next"><span className="ia-admin-eyebrow">TU SIGUIENTE ACOMPAÑAMIENTO</span><h2>{nextReview?`${nextReview.status==='under_review'?'Dar retroalimentación':'Preparar una práctica'} · ${nextReview.subject?.name||'Materia'}`:'Abre nuevas oportunidades de aprendizaje'}</h2><p>{nextReview?`${getUserDisplayName(nextReview.tutor)} ${nextReview.status==='under_review'?'ya entregó su solución. Reconoce lo que logró e indica un siguiente paso concreto.':'necesita una actividad para demostrar y fortalecer sus conocimientos.'}`:'Consulta las mallas y acompaña las nuevas entregas. Administración organiza el catálogo y las propuestas.'}</p><Link className="ia-btn-primary" to={nextReview?'/profesor?section=applications&request='+nextReview.id:'/profesor?section=subjects'}>{nextReview?'Continuar acompañamiento':'Consultar mallas Duoc UC'}</Link></section>}
@@ -70,6 +71,7 @@ export default function ProfessorWorkspace() {
       <section className="ia-card ia-admin-role-note"><h2>Impulsa el crecimiento de tus tutores</h2><p>Orienta la práctica de los tutores, publica apuntes y colabora en talleres. Administración mantiene las materias, los temas y sus propuestas.</p><div className="ia-academic-principles"><div><h3>Preparar</h3><p>Define un objetivo y un ejercicio que permita observar cómo explica y resuelve el tutor.</p></div><div><h3>Acompañar</h3><p>Reconoce un avance, señala una mejora concreta y permite una nueva entrega.</p></div><div><h3>Potenciar</h3><p>Ayuda a ampliar sus aportes, compartir nuevas ideas y desarrollar un acompañamiento inclusivo.</p></div></div><p>Cada acreditación conserva sus evidencias y requiere revisión independiente. Administrar usuarios y convivencia corresponde a otro panel.</p></section>
     </>}
     {section==='subjects'&&<DuocCurriculumCatalog/>}
+    {section==='suspensions'&&<ProfessorSuspensions refreshKey={reload}/>}
     {section==='workshops'&&<ProfessorWorkshops refreshKey={reload}/>}
     {section==='applications'&&<section className="ia-card ia-admin-section"><div className="ia-admin-row"><h2>Acompañamiento y postulaciones</h2>{(subjectId||params.get('request'))&&<button type="button" onClick={()=>{const next=new URLSearchParams(params);next.delete('subject');next.delete('request');setParams(next);}}>Ver todos los procesos</button>}</div><p>Ayuda a convertir cada entrega en aprendizaje: reconoce lo conseguido, explica qué necesita mejorar y propone el siguiente intento.</p>
       {!loading&&!error&&(filtered.filter(item=>!resolved(item)).length?filtered.filter(item=>!resolved(item)).map(item=><AcademicReview key={item.id+item.updated_at} item={item} userId={user!.id} onUpdated={()=>setReload(value=>value+1)}/>):<p>No hay postulaciones pendientes para esta selección.</p>)}

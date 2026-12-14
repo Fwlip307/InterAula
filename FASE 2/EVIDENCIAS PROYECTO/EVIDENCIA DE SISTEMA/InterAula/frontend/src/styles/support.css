@@ -17,3 +17,33 @@
 .ia-moderation-panel{border-top:1px solid var(--ia-border);margin-top:24px;padding-top:15px;}.ia-moderation-status{display:flex;flex-wrap:wrap;gap:10px 16px;padding:16px;margin:12px 0 20px;border:1px solid var(--ia-border);border-left:4px solid var(--ia-primary);border-radius:10px;background:var(--ia-bg-card);font-size:.85rem;line-height:1.6}.ia-moderation-status a{font-weight:700;}
 
 .ia-class-notification-info{border:1px solid var(--ia-border);border-radius:10px;padding:16px;margin:12px 0 18px;background:var(--ia-bg-card);font-size:.86rem;line-height:1.65;}.ia-class-notification-info p{color:var(--ia-text-muted);font-size:.83rem;margin:8px 0;}.ia-class-notification-info a{font-weight:650;}
+
+.ia-banned-shell{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 16px;background:var(--ia-bg-body);color:var(--ia-text-main);}
+.ia-banned-card{width:100%;max-width:740px;background:var(--ia-bg-card);border:1px solid var(--ia-border);border-top:4px solid var(--ia-danger,#dc2626);border-radius:16px;padding:26px 28px;display:grid;gap:20px;box-shadow:var(--ia-shadow-md);}
+.ia-banned-header{display:grid;gap:10px;}
+.ia-banned-header h1{margin:0;font-size:clamp(1.35rem,2.4vw,1.7rem);line-height:1.25;color:var(--ia-text-main);}
+.ia-banned-lead{margin:0;font-size:.9rem;line-height:1.6;color:var(--ia-text-body);}
+.ia-banned-badge{display:inline-flex;align-items:center;gap:8px;width:fit-content;padding:6px 12px;border-radius:999px;font-size:.78rem;font-weight:800;background:var(--ia-danger-bg);color:var(--ia-danger,#dc2626);border:1px solid var(--ia-danger-border);}
+.ia-banned-notice{display:flex;align-items:center;gap:9px;padding:12px 14px;border-radius:10px;background:var(--ia-emerald-bg);border:1px solid var(--ia-emerald-border);color:var(--ia-text-main);font-size:.86rem;font-weight:600;}
+.ia-banned-details{display:grid;gap:14px;}
+.ia-banned-meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;}
+.ia-banned-meta-item{padding:14px 16px;border-radius:12px;background:var(--ia-bg-subtle);border:1px solid var(--ia-border);display:grid;gap:5px;}
+.ia-banned-meta-label{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--ia-text-muted);}
+.ia-banned-meta-item strong{font-size:1.05rem;color:var(--ia-text-main);}
+.ia-banned-meta-item small{font-size:.8rem;color:var(--ia-text-muted);}
+.ia-banned-permanent{color:var(--ia-danger,#dc2626)!important;}
+.ia-banned-reason-box{padding:15px 16px;border-radius:12px;background:var(--ia-bg-subtle);border:1px solid var(--ia-border);border-left:3px solid var(--ia-danger,#dc2626);}
+.ia-banned-reason-box h2{margin:0 0 6px;font-size:.92rem;color:var(--ia-text-main);}
+.ia-banned-reason-box p{margin:0;font-size:.88rem;line-height:1.6;color:var(--ia-text-body);}
+.ia-banned-appeal-form{display:grid;gap:12px;padding:18px;border-radius:12px;background:var(--ia-bg-subtle);border:1px solid var(--ia-border);}
+.ia-banned-appeal-form h2{margin:0;font-size:1.02rem;color:var(--ia-text-main);}
+.ia-banned-appeal-form p{margin:0;font-size:.85rem;line-height:1.55;color:var(--ia-text-muted);}
+.ia-banned-appeal-form label{display:grid;gap:7px;font-size:.84rem;font-weight:700;color:var(--ia-text-main);}
+.ia-banned-appeal-form textarea{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid var(--ia-border-strong);background:var(--ia-bg-card);color:var(--ia-text-main);font:inherit;resize:vertical;}
+.ia-banned-appeal-form button{justify-self:start;}
+.ia-banned-appeal-status{display:grid;gap:12px;padding:16px;border-radius:12px;background:var(--ia-primary-subtle);border:1px solid var(--ia-primary-border);}
+.ia-banned-appeal-status p{margin:0;font-size:.86rem;color:var(--ia-text-body);line-height:1.55;}
+.ia-banned-appeal-pill{display:inline-flex;align-items:center;gap:7px;font-size:.84rem;font-weight:800;color:var(--ia-primary);}
+.ia-banned-actions{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-top:6px;border-top:1px solid var(--ia-border);}
+.ia-banned-actions button{display:inline-flex;align-items:center;gap:7px;}
+@media(max-width:540px){.ia-banned-card{padding:18px 16px;}}

@@ -1,14 +1,18 @@
 import {Router} from 'express';
 import {z} from 'zod';
-import {requireAuth,requireCatalogAdministrator} from '../middlewares/auth.middleware.js';
+import {requireAuth,requireAcademicValidator,requireCatalogAdministrator} from '../middlewares/auth.middleware.js';
 import {createRateLimiter} from '../middlewares/rateLimit.middleware.js';
 import {validateRequest} from '../middlewares/validate.middleware.js';
 import type {AuthenticatedRequest} from '../types/index.js';
 import {catalogDocumentSchema,catalogQuerySchema} from '../services/admin.service.js';
 import {academicService,proposalSchema,proposalQuery,proposalReview} from '../services/academic.service.js';
+import {governanceService,professorRestrictionSchema,professorUsersQuerySchema,restoreAccountSchema} from '../services/governance.service.js';
 
 const router=Router();
 router.use(requireAuth,createRateLimiter(90));
+router.get('/bans/users',requireAcademicValidator,validateRequest({query:professorUsersQuerySchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await governanceService.professorUsers(req.user!,professorUsersQuerySchema.parse(req.query))});}catch(error){next(error);}});
+router.post('/bans/:id',requireAcademicValidator,createRateLimiter(20),validateRequest({params:z.object({id:z.string().guid()}),body:professorRestrictionSchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await governanceService.professorRestrict(req.user!,req.params.id,req.body)});}catch(error){next(error);}});
+router.post('/bans/restrictions/:id/revoke',requireAcademicValidator,createRateLimiter(20),validateRequest({params:z.object({id:z.string().guid()}),body:restoreAccountSchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await governanceService.professorRevoke(req.user!,req.params.id,req.body)});}catch(error){next(error);}});
 router.get('/contribution-status',async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await academicService.contributionStatus(req.token!)});}catch(error){next(error);}});
 router.get('/proposals/mine',async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await academicService.mine(req.user!,req.token!)});}catch(error){next(error);}});
 router.post('/proposals',createRateLimiter(12),validateRequest({body:proposalSchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await academicService.submit(req.token!,req.body)});}catch(error){next(error);}});
