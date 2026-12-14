@@ -1,0 +1,938 @@
+/* ==========================================================================
+   InterAula — Juego Visual de Aprendizaje con IA (Tablero de Expedición)
+   Usa exclusivamente variables del sistema de temas (--ia-*) para soportar
+   Claro, Oscuro, Modo Calma (Salvia, Arena, Crepúsculo) y Filtro Cálido.
+   ========================================================================== */
+
+.ia-lgame-page {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ia-lgame-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+/* Barra superior HUD */
+.ia-lgame-hud {
+  background: var(--ia-bg-card);
+  border: 1px solid var(--ia-border);
+  border-radius: 16px;
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  box-shadow: var(--ia-shadow-sm);
+}
+
+.ia-lgame-hud-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 64ch;
+}
+
+.ia-lgame-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ia-primary);
+}
+
+.ia-lgame-hud-main h2,
+.ia-lgame-hud-main h1 {
+  margin: 0;
+  font-size: clamp(1.22rem, 2.2vw, 1.52rem);
+  font-weight: 800;
+  color: var(--ia-text-main);
+  letter-spacing: -0.015em;
+}
+
+.ia-lgame-hud-main p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ia-text-body);
+  line-height: 1.5;
+}
+
+.ia-lgame-hud-metrics {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ia-lgame-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border-radius: 12px;
+  background: var(--ia-bg-subtle);
+  border: 1px solid var(--ia-border);
+  color: var(--ia-text-main);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.ia-lgame-pill--xp {
+  background: var(--ia-primary-subtle);
+  border-color: var(--ia-primary-border);
+  color: var(--ia-primary);
+}
+
+.ia-lgame-pill--streak {
+  background: var(--ia-amber-bg);
+  border-color: var(--ia-amber-border);
+  color: var(--ia-amber);
+}
+
+.ia-lgame-pill--shields {
+  background: var(--ia-emerald-bg);
+  border-color: var(--ia-emerald-border);
+  color: var(--ia-emerald);
+}
+
+/* ==========================================================================
+   LOBBY DE CONFIGURACIÓN DE PARTIDA
+   ========================================================================== */
+
+.ia-lgame-lobby {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.85fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.ia-lgame-card {
+  background: var(--ia-bg-card);
+  border: 1px solid var(--ia-border);
+  border-radius: 16px;
+  padding: 20px 22px;
+  box-shadow: var(--ia-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ia-lgame-section-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--ia-text-main);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.ia-lgame-subject-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ia-lgame-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--ia-border-strong);
+  background: var(--ia-bg-subtle);
+  color: var(--ia-text-main);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+}
+
+.ia-lgame-chip:hover {
+  border-color: var(--ia-primary);
+}
+
+.ia-lgame-chip.is-active {
+  background: var(--ia-primary);
+  border-color: var(--ia-primary);
+  color: var(--ia-text-inverse);
+}
+
+.ia-lgame-chip-tag {
+  font-size: 0.68rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.ia-lgame-input-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.ia-lgame-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ia-lgame-field label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ia-text-main);
+}
+
+.ia-lgame-worlds-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.ia-lgame-world-btn {
+  text-align: left;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--ia-border);
+  background: var(--ia-bg-subtle);
+  color: var(--ia-text-main);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ia-lgame-world-btn:hover {
+  border-color: var(--ia-primary-border);
+}
+
+.ia-lgame-world-btn.is-selected {
+  border-color: var(--ia-primary);
+  background: var(--ia-primary-subtle);
+  box-shadow: var(--ia-shadow-xs);
+}
+
+.ia-lgame-world-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--ia-text-main);
+}
+
+.ia-lgame-world-desc {
+  font-size: 0.78rem;
+  color: var(--ia-text-muted);
+  line-height: 1.4;
+}
+
+.ia-lgame-mode-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.ia-lgame-toggle-card {
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--ia-border);
+  background: var(--ia-bg-subtle);
+  color: var(--ia-text-main);
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ia-lgame-toggle-card.is-selected {
+  border-color: var(--ia-primary);
+  background: var(--ia-primary-subtle);
+}
+
+.ia-lgame-toggle-card strong {
+  font-size: 0.84rem;
+  color: var(--ia-text-main);
+}
+
+.ia-lgame-toggle-card span {
+  font-size: 0.76rem;
+  color: var(--ia-text-muted);
+}
+
+/* Vista previa del mapa en el Lobby */
+.ia-lgame-preview-card {
+  background: var(--ia-bg-card);
+  border: 1px solid var(--ia-border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--ia-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ia-lgame-preview-rules {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ia-lgame-preview-rules li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 0.83rem;
+  color: var(--ia-text-body);
+  line-height: 1.45;
+}
+
+.ia-lgame-rule-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--ia-primary-subtle);
+  color: var(--ia-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   TABLERO VISUAL INTERACTIVO (SVG STAGE MAP)
+   ========================================================================== */
+
+.ia-lgame-board-panel {
+  background: var(--ia-bg-card);
+  border: 1px solid var(--ia-border);
+  border-radius: 18px;
+  padding: 16px 18px 14px;
+  box-shadow: var(--ia-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.ia-lgame-board-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ia-lgame-board-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ia-lgame-source-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  background: var(--ia-primary-subtle);
+  color: var(--ia-primary);
+  border: 1px solid var(--ia-primary-border);
+}
+
+.ia-lgame-shield-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--ia-bg-subtle);
+  border: 1px solid var(--ia-border);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--ia-text-main);
+}
+
+.ia-lgame-shield-pip {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--ia-emerald);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.ia-lgame-shield-pip.is-lost {
+  background: var(--ia-border-strong);
+  opacity: 0.4;
+  transform: scale(0.82);
+}
+
+.ia-lgame-canvas-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--ia-bg-subtle) 0%, var(--ia-bg-muted) 100%);
+  border: 1px solid var(--ia-border);
+  padding: 6px 8px;
+  overflow-x: auto;
+}
+
+.ia-lgame-svg {
+  display: block;
+  width: 100%;
+  min-width: 620px;
+  height: auto;
+  max-height: 235px;
+}
+
+.ia-lgame-track-bg {
+  fill: none;
+  stroke: var(--ia-border-strong);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 10 10;
+}
+
+.ia-lgame-track-done {
+  fill: none;
+  stroke: var(--ia-primary);
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: d 0.45s ease;
+}
+
+.ia-lgame-node-group {
+  transition: transform 0.22s ease;
+}
+
+.ia-lgame-node-ring {
+  fill: var(--ia-bg-card);
+  stroke: var(--ia-border-strong);
+  stroke-width: 3;
+}
+
+.ia-lgame-node-group.is-conquered .ia-lgame-node-ring {
+  fill: var(--ia-emerald);
+  stroke: var(--ia-emerald);
+}
+
+.ia-lgame-node-group.is-repaired .ia-lgame-node-ring {
+  fill: var(--ia-amber);
+  stroke: var(--ia-amber);
+}
+
+.ia-lgame-node-group.is-active .ia-lgame-node-ring {
+  fill: var(--ia-primary-subtle);
+  stroke: var(--ia-primary);
+  stroke-width: 4;
+}
+
+.ia-lgame-node-pulse {
+  fill: none;
+  stroke: var(--ia-primary);
+  stroke-width: 2;
+  opacity: 0.45;
+  animation: iaGamePulse 2.1s infinite ease-out;
+}
+
+.ia-lgame-node-text {
+  font-size: 12px;
+  font-weight: 800;
+  fill: var(--ia-text-main);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.ia-lgame-node-group.is-conquered .ia-lgame-node-text,
+.ia-lgame-node-group.is-repaired .ia-lgame-node-text {
+  fill: #ffffff;
+}
+
+.ia-lgame-node-caption {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--ia-text-secondary);
+  text-anchor: middle;
+}
+
+.ia-lgame-node-group.is-active .ia-lgame-node-caption {
+  fill: var(--ia-primary);
+  font-weight: 800;
+}
+
+/* Ficha animada del jugador en el tablero */
+.ia-lgame-explorer {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ia-lgame-explorer-body {
+  fill: var(--ia-primary);
+  stroke: var(--ia-bg-card);
+  stroke-width: 3;
+}
+
+.ia-lgame-float-toast {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--ia-emerald);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  box-shadow: var(--ia-shadow-md);
+  animation: iaToastRise 0.35s ease-out;
+}
+
+/* ==========================================================================
+   ARENA DE PREGUNTA / PROBLEMA + COMODINES
+   ========================================================================== */
+
+.ia-lgame-stage-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: 16px;
+  align-items: start;
+}
+
+.ia-lgame-question-card {
+  background: var(--ia-bg-card);
+  border: 1px solid var(--ia-border);
+  border-radius: 18px;
+  padding: 22px 24px;
+  box-shadow: var(--ia-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ia-lgame-question-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ia-lgame-stage-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  background: var(--ia-primary-subtle);
+  color: var(--ia-primary);
+}
+
+.ia-lgame-stage-tag--boss {
+  background: var(--ia-amber-bg);
+  color: var(--ia-amber);
+  border: 1px solid var(--ia-amber-border);
+}
+
+.ia-lgame-context-box {
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: var(--ia-bg-subtle);
+  border-left: 3px solid var(--ia-primary);
+  font-size: 0.88rem;
+  color: var(--ia-text-body);
+  line-height: 1.55;
+}
+
+.ia-lgame-prompt {
+  margin: 0;
+  font-size: clamp(1.04rem, 1.8vw, 1.2rem);
+  font-weight: 800;
+  color: var(--ia-text-main);
+  line-height: 1.45;
+}
+
+.ia-lgame-code {
+  margin: 0;
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: var(--ia-bg-muted);
+  border: 1px solid var(--ia-border-strong);
+  color: var(--ia-text-main);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+
+.ia-lgame-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.ia-lgame-option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 14px 15px;
+  border-radius: 14px;
+  border: 1.5px solid var(--ia-border-strong);
+  background: var(--ia-bg-card);
+  color: var(--ia-text-main);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.ia-lgame-option-btn:hover:not(:disabled) {
+  border-color: var(--ia-primary);
+  background: var(--ia-bg-subtle);
+  transform: translateY(-1px);
+}
+
+.ia-lgame-option-btn.is-selected {
+  border-color: var(--ia-primary);
+  background: var(--ia-primary-subtle);
+}
+
+.ia-lgame-option-btn.is-correct {
+  border-color: var(--ia-emerald);
+  background: var(--ia-emerald-bg);
+}
+
+.ia-lgame-option-btn.is-wrong {
+  border-color: var(--ia-danger);
+  background: var(--ia-danger-bg);
+}
+
+.ia-lgame-option-btn.is-eliminated {
+  opacity: 0.34;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.ia-lgame-option-key {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--ia-bg-muted);
+  border: 1px solid var(--ia-border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--ia-text-main);
+  flex-shrink: 0;
+}
+
+.ia-lgame-option-btn.is-selected .ia-lgame-option-key {
+  background: var(--ia-primary);
+  border-color: var(--ia-primary);
+  color: var(--ia-text-inverse);
+}
+
+.ia-lgame-option-btn.is-correct .ia-lgame-option-key {
+  background: var(--ia-emerald);
+  border-color: var(--ia-emerald);
+  color: #ffffff;
+}
+
+.ia-lgame-option-btn.is-wrong .ia-lgame-option-key {
+  background: var(--ia-danger);
+  border-color: var(--ia-danger);
+  color: #ffffff;
+}
+
+.ia-lgame-option-text {
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ia-text-main);
+}
+
+.ia-lgame-hint-banner {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--ia-amber-bg);
+  border: 1px solid var(--ia-amber-border);
+  color: var(--ia-text-main);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.ia-lgame-feedback {
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--ia-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ia-lgame-feedback--win {
+  background: var(--ia-emerald-bg);
+  border-color: var(--ia-emerald-border);
+}
+
+.ia-lgame-feedback--repair {
+  background: var(--ia-amber-bg);
+  border-color: var(--ia-amber-border);
+}
+
+.ia-lgame-feedback--over {
+  background: var(--ia-danger-bg);
+  border-color: var(--ia-danger-border);
+}
+
+.ia-lgame-feedback-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--ia-text-main);
+}
+
+.ia-lgame-feedback p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ia-text-body);
+  line-height: 1.5;
+}
+
+.ia-lgame-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+/* Panel lateral de Comodines / Ayudas de juego */
+.ia-lgame-powerups-card {
+  background: var(--ia-bg-card);
+  border: 1px solid var(--ia-border);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: var(--ia-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.ia-lgame-powerup-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--ia-border-strong);
+  background: var(--ia-bg-subtle);
+  color: var(--ia-text-main);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.ia-lgame-powerup-btn:hover:not(:disabled) {
+  border-color: var(--ia-primary);
+  background: var(--ia-primary-subtle);
+}
+
+.ia-lgame-powerup-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.ia-lgame-powerup-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--ia-bg-card);
+  border: 1px solid var(--ia-border);
+  color: var(--ia-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ia-lgame-powerup-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ia-lgame-powerup-copy strong {
+  font-size: 0.82rem;
+  color: var(--ia-text-main);
+}
+
+.ia-lgame-powerup-copy span {
+  font-size: 0.74rem;
+  color: var(--ia-text-muted);
+  line-height: 1.35;
+}
+
+/* ==========================================================================
+   PANTALLA DE VICTORIA / RESUMEN DE EXPEDICIÓN
+   ========================================================================== */
+
+.ia-lgame-summary-card {
+  background: var(--ia-bg-card);
+  border: 1px solid var(--ia-border);
+  border-radius: 18px;
+  padding: 28px 24px;
+  box-shadow: var(--ia-shadow-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+}
+
+.ia-lgame-trophy-badge {
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  background: var(--ia-primary-subtle);
+  border: 2px solid var(--ia-primary-border);
+  color: var(--ia-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ia-lgame-summary-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 720px;
+}
+
+.ia-lgame-kpi-box {
+  padding: 14px 12px;
+  border-radius: 14px;
+  background: var(--ia-bg-subtle);
+  border: 1px solid var(--ia-border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ia-lgame-kpi-box strong {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--ia-text-main);
+}
+
+.ia-lgame-kpi-box span {
+  font-size: 0.76rem;
+  color: var(--ia-text-muted);
+  font-weight: 700;
+}
+
+/* Animaciones respetuosas con accesibilidad y Modo Calma */
+@keyframes iaGamePulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+@keyframes iaToastRise {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ia-lgame-explorer,
+  .ia-lgame-track-done,
+  .ia-lgame-option-btn,
+  .ia-lgame-node-pulse,
+  .ia-lgame-float-toast {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+[data-calm-mode='true'] .ia-lgame-node-pulse {
+  animation: none !important;
+}
+
+/* ==========================================================================
+   RESPONSIVE (1024px, 768px, 430px, 320px)
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  .ia-lgame-lobby,
+  .ia-lgame-stage-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .ia-lgame-options {
+    grid-template-columns: 1fr;
+  }
+
+  .ia-lgame-hud,
+  .ia-lgame-card,
+  .ia-lgame-question-card {
+    padding: 16px;
+  }
+
+  .ia-lgame-svg {
+    min-width: 520px;
+  }
+}
+
+@media (max-width: 430px) {
+  .ia-lgame-hud-metrics {
+    width: 100%;
+  }
+
+  .ia-lgame-pill {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}

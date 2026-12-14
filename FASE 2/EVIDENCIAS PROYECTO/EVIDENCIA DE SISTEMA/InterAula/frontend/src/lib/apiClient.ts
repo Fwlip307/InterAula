@@ -29,6 +29,7 @@ interface RequestOptions {
   params?: Record<string, any>;
   headers?: Record<string, string>;
   skipAuth?: boolean;
+  cache?: RequestCache;
 }
 
 async function getAuthToken(): Promise<string | null> {
@@ -79,6 +80,7 @@ async function request<T>(
     method,
     headers,
     signal: options.signal,
+    ...(options.cache ? { cache: options.cache } : {}),
   };
 
   if (body !== undefined && method !== 'GET') {

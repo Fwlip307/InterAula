@@ -89,6 +89,8 @@ export interface AdaptiveQuizQuestion {
   hintStepByStep: string;
   explanation: string;
   sequenceChallenge?: SequenceChallenge;
+  source?: 'gemini_live' | 'ai_live' | 'curated_fallback';
+  stageType?: 'concept' | 'case' | 'debug' | 'calculation' | 'boss';
 }
 
 export interface QuizAttemptProgress {

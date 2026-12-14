@@ -30,7 +30,7 @@ router.get('/health', (_req, res) => {
 });
 
 // Read the role of the authenticated session without catalog/admin queries or shared admin limits.
-router.get('/session/access',requireAuth,(req:AuthenticatedRequest,res)=>{res.set('Cache-Control','private, no-store').vary('Authorization');res.json({success:true,data:{role:req.user!.platformAccess!.role}});});
+router.get('/session/access',requireAuth,(req:AuthenticatedRequest,res)=>{res.set({'Cache-Control':'private, no-store, no-cache, must-revalidate','Pragma':'no-cache','Expires':'0'}).vary('Authorization');res.json({success:true,data:{role:req.user!.platformAccess!.role}});});
 
 // Rutas de dominio
 router.use('/admin',adminRoutes);

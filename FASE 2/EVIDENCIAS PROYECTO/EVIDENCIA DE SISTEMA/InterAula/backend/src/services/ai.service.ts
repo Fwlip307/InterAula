@@ -9,6 +9,7 @@ import {
   DEFAULT_GEMINI_MODEL,
   buildGeminiGenerateContentUrl,
   extractGeminiResponseText,
+  resolveGeminiModels,
   sanitizeGeminiApiKey,
 } from '../lib/geminiClient.js';
 import { HttpError } from '../lib/httpError.js';
@@ -58,6 +59,8 @@ export interface AdaptiveQuizQuestionDTO {
   hintStepByStep: string;
   explanation: string;
   sequenceChallenge?: SequenceChallengeDTO;
+  source?: 'gemini_live' | 'ai_live' | 'curated_fallback';
+  stageType?: 'concept' | 'case' | 'debug' | 'calculation' | 'boss';
 }
 
 // ==============================================================================
@@ -889,7 +892,7 @@ Devuelve ÚNICAMENTE un arreglo JSON válido con objetos:
     const geminiKey = process.env.GEMINI_API_KEY;
     const dynamicSeq = buildDynamicSequenceChallenge(params.subject_name, params.theme_id, customTopic);
 
-    // 1. Intentar con Gemini API
+    // 1. Intentar con Gemini API (con fallback automático entre modelos disponibles)
     if (geminiKey && geminiKey.trim().length > 5) {
       try {
         const candidate = await this.callGeminiQuiz(
@@ -899,10 +902,20 @@ Devuelve ÚNICAMENTE un arreglo JSON válido con objetos:
           targetCount,
           customTopic
         );
-        if (candidate && candidate.length >= 2) {
-          return candidate.slice(0, targetCount).map((q, idx) =>
+        if (candidate && candidate.length >= Math.min(2, targetCount)) {
+          return candidate.slice(0, targetCount).map((q, idx, arr) =>
             randomizeQuestionOptions({
               ...q,
+              source: 'gemini_live',
+              stageType:
+                q.stageType ||
+                (idx === arr.length - 1 && arr.length >= 4
+                  ? 'boss'
+                  : idx === 0
+                    ? 'concept'
+                    : idx % 2 === 1
+                      ? 'case'
+                      : 'debug'),
               sequenceChallenge: idx === 0 ? q.sequenceChallenge || dynamicSeq : q.sequenceChallenge,
             })
           );
@@ -921,16 +934,19 @@ Devuelve ÚNICAMENTE un arreglo JSON válido con objetos:
         anime_series: 'Anime y Series (gremios, torneos, poderes, misiones en equipo)',
         deportes: 'Deportes y Estrategia (fútbol, estadísticas en vivo, tácticas, torneos)',
         apps_reales: 'Apps y Vida Cotidiana (delivery, mapas GPS, carritos de compra, notificaciones)',
+        cumbre_academica: 'Expedición a la Cumbre Universitaria (estaciones de ascenso, casos prácticos y reto final)',
+        circuito_logico: 'Circuito Lógico Interactivo (nodos de energía, resolución de problemas paso a paso y depuración)',
+        expedicion_cientifica: 'Archipiélago de Descubrimiento (islas temáticas, datos reales y hallazgos aplicados)',
       };
-      const themeDesc = themeLabelMap[params.theme_id] || 'Analogías cotidianas';
+      const themeDesc = themeLabelMap[params.theme_id] || 'Casos aplicados e interactivos';
       const angle = VARIATION_ANGLES[Math.floor(Math.random() * VARIATION_ANGLES.length)];
       const topicClause = customTopic ? ` enfocándote específicamente en el tema "${customTopic}"` : '';
 
-      const freeQuizPrompt = `Actúa como pedagogo DUA en InterAula. Genera ${targetCount} preguntas de selección múltiple TOTALMENTE NUEVAS Y DIFERENTES para la asignatura "${params.subject_name}"${topicClause}, explicadas mediante analogías de "${themeDesc}" y enfocadas en ${angle}. Además, incluye en el primer elemento un campo "sequenceChallenge" con 4 pasos ordenados lógicamente sobre "${customTopic || params.subject_name}".
+      const freeQuizPrompt = `Actúa como diseñador de retos académicos interactivos en InterAula. Genera exactamente ${targetCount} preguntas o problemas prácticos TOTALMENTE NUEVOS Y PROGRESIVOS (desde base conceptual hasta problema integrador final) para la asignatura "${params.subject_name}"${topicClause}, ambientados en "${themeDesc}" y enfocados en ${angle}. Incluye en el primer elemento un campo "sequenceChallenge" con 4 pasos ordenados lógicamente sobre "${customTopic || params.subject_name}".
 Responde ÚNICAMENTE con un arreglo JSON válido:
-[{"id":"q1","subject":"${params.subject_name}","themeId":"${params.theme_id}","themeLabel":"${themeDesc}","analogyContext":"Contexto narrativo creativo...","prompt":"¿Pregunta técnica conectada con la analogía?","options":[{"id":"a","text":"Opción correcta"},{"id":"b","text":"Distractor 1"},{"id":"c","text":"Distractor 2"},{"id":"d","text":"Distractor 3"}],"correctOptionId":"a","hintStepByStep":"Paso 1: ... Paso 2: ...","explanation":"Explicación clara...","sequenceChallenge":{"title":"Reto de secuencia lógica","scenario":"Breve escenario práctico","steps":[{"id":"s1","correctOrder":1,"phase":"1. Entrada / Planteamiento","label":"Primer paso lógico","codeOrHint":"Fórmula o pista 1"},{"id":"s2","correctOrder":2,"phase":"2. Estructura / Regla","label":"Segundo paso lógico","codeOrHint":"Fórmula o pista 2"},{"id":"s3","correctOrder":3,"phase":"3. Desarrollo / Proceso","label":"Tercer paso lógico","codeOrHint":"Fórmula o pista 3"},{"id":"s4","correctOrder":4,"phase":"4. Verificación / Resultado","label":"Cuarto paso lógico","codeOrHint":"Fórmula o pista 4"}]}}]`;
+[{"id":"q1","subject":"${params.subject_name}","themeId":"${params.theme_id}","themeLabel":"${themeDesc}","stageType":"concept","analogyContext":"Escenario breve del reto o datos del caso...","codeSnippet":"Fórmula, dato clave o fragmento opcional si aporta claridad","prompt":"¿Pregunta o problema concreto a resolver para avanzar de estación?","options":[{"id":"a","text":"Opción correcta"},{"id":"b","text":"Distractor plausible 1"},{"id":"c","text":"Distractor plausible 2"},{"id":"d","text":"Distractor plausible 3"}],"correctOptionId":"a","hintStepByStep":"Paso 1: ... Paso 2: ...","explanation":"Explicación pedagógica clara de por qué esa opción resuelve el problema...","sequenceChallenge":{"title":"Reto de secuencia lógica","scenario":"Breve escenario práctico","steps":[{"id":"s1","correctOrder":1,"phase":"1. Entrada / Planteamiento","label":"Primer paso lógico","codeOrHint":"Fórmula o pista 1"},{"id":"s2","correctOrder":2,"phase":"2. Estructura / Regla","label":"Segundo paso lógico","codeOrHint":"Fórmula o pista 2"},{"id":"s3","correctOrder":3,"phase":"3. Desarrollo / Proceso","label":"Tercer paso lógico","codeOrHint":"Fórmula o pista 3"},{"id":"s4","correctOrder":4,"phase":"4. Verificación / Resultado","label":"Cuarto paso lógico","codeOrHint":"Fórmula o pista 4"}]}}]`;
 
-      const aiQuiz = await callFreeGenerativeAI(freeQuizPrompt, 5500);
+      const aiQuiz = await callFreeGenerativeAI(freeQuizPrompt, 6500);
       if (Array.isArray(aiQuiz) && aiQuiz.length >= Math.min(2, targetCount)) {
         const rawSeq = aiQuiz[0]?.sequenceChallenge;
         const validAiSeq: SequenceChallengeDTO =
@@ -949,13 +965,14 @@ Responde ÚNICAMENTE con un arreglo JSON válido:
               }
             : dynamicSeq;
 
-        return aiQuiz.slice(0, targetCount).map((item: any, idx: number) =>
+        return aiQuiz.slice(0, targetCount).map((item: any, idx: number, arr: any[]) =>
           randomizeQuestionOptions({
             id: `ai_dua_${Date.now()}_${idx + 1}_${Math.floor(Math.random() * 1000)}`,
             subject: params.subject_name,
             themeId: params.theme_id,
             themeLabel: item.themeLabel || themeDesc,
             analogyContext: String(item.analogyContext || `Escenario práctico en ${themeDesc}`),
+            codeSnippet: typeof item.codeSnippet === 'string' && item.codeSnippet.trim().length > 0 ? item.codeSnippet.trim() : undefined,
             prompt: String(item.prompt || `¿Cómo aplicarías este concepto de ${params.subject_name}?`),
             options:
               Array.isArray(item.options) && item.options.length >= 3
@@ -971,8 +988,15 @@ Responde ÚNICAMENTE con un arreglo JSON válido:
               item.hintStepByStep || 'Paso 1: Analiza la entrada. Paso 2: Verifica la regla central.'
             ),
             explanation: String(
-              item.explanation || `¡Excelente! Conectaste la analogía con el fundamento de ${params.subject_name}.`
+              item.explanation || `Conectaste el caso práctico con el fundamento clave de ${params.subject_name}.`
             ),
+            source: 'ai_live',
+            stageType:
+              idx === arr.length - 1 && arr.length >= 4
+                ? 'boss'
+                : idx === 0
+                  ? 'concept'
+                  : 'case',
             sequenceChallenge: idx === 0 ? validAiSeq : undefined,
           })
         );
@@ -982,7 +1006,13 @@ Responde ÚNICAMENTE con un arreglo JSON válido:
     }
 
     // 3. Generador combinatorio dinámico DUA con barajado de preguntas, contextos y opciones
-    return this.getAdaptiveFallbackQuiz(params.subject_name, params.theme_id, targetCount, customTopic);
+    return this.getAdaptiveFallbackQuiz(params.subject_name, params.theme_id, targetCount, customTopic).map(
+      (q, idx, arr) => ({
+        ...q,
+        source: 'curated_fallback' as const,
+        stageType: idx === arr.length - 1 && arr.length >= 4 ? ('boss' as const) : ('case' as const),
+      })
+    );
   },
 
   /**
@@ -1175,9 +1205,6 @@ REGLAS OBLIGATORIAS:
     count: number,
     customTopic?: string
   ): Promise<AdaptiveQuizQuestionDTO[] | null> {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 7000);
-
     const themeLabelMap: Record<string, string> = {
       videojuegos: 'Videojuegos y RPGs (inventarios, mecánicas, stats, niveles)',
       musica: 'Música y Streaming (Spotify, ritmos, sintetizadores, playlists)',
@@ -1185,35 +1212,44 @@ REGLAS OBLIGATORIAS:
       anime_series: 'Anime y Series (gremios, héroes, tramas y misiones épicas)',
       deportes: 'Deportes y Estrategia (fútbol, estadísticas, torneos, tácticas)',
       apps_reales: 'Apps y Vida Cotidiana (delivery, redes sociales, mapas y GPS)',
+      cumbre_academica: 'Expedición a la Cumbre Universitaria (estaciones progresivas, mini-casos reales y reto cumbre)',
+      circuito_logico: 'Circuito Tecnológico Interactivo (nodos de análisis, detección de errores y resolución aplicada)',
+      expedicion_cientifica: 'Archipiélago de Descubrimiento (estaciones de investigación, datos concretos y síntesis)',
     };
 
-    const themeDesc = themeLabelMap[themeId] || 'Analogías cotidianas amigables';
+    const themeDesc = themeLabelMap[themeId] || 'Analogías y casos prácticos universitarios';
     const randomSeed = Math.floor(Math.random() * 1000000);
     const angle = VARIATION_ANGLES[Math.floor(Math.random() * VARIATION_ANGLES.length)];
-    const topicClause = customTopic ? `, específicamente sobre el tema "${customTopic}"` : '';
+    const topicClause = customTopic ? `, específicamente sobre el tema o problema "${customTopic}"` : '';
 
-    const prompt = `Actúa como pedagogo de Diseño Universal para el Aprendizaje (DUA) en InterAula (Semilla #${randomSeed}).
-Crea un micro-desafío adaptativo de ${count} preguntas INÉDITAS y variadas para la materia "${subject}"${topicClause}, utilizando analogías exclusivas de: "${themeDesc}" y enfocándote en: ${angle}.
-Además, en la primera pregunta incluye el objeto "sequenceChallenge" con 4 pasos ordenados lógicamente (1 al 4) para resolver un problema práctico de "${customTopic || subject}".
+    const prompt = `Actúa como diseñador pedagógico DUA y creador de juegos de aprendizaje universitario en InterAula (Semilla #${randomSeed}).
+Crea exactamente ${count} desafíos/problemas INÉDITOS, entretenidos y progresivos (de estación inicial conceptual hasta un problema integrador final) para la asignatura "${subject}"${topicClause}, ambientados o conectados con: "${themeDesc}" y con foco en: ${angle}.
+Reglas de calidad:
+- Cada estación debe presentar un problema concreto, mini-caso o situación aplicada real de "${subject}" (no preguntas ambiguas ni triviales).
+- Si la materia involucra código, fórmulas, datos numéricos o reglas cortas, incluye un bloque breve de máximo 4 líneas en "codeSnippet" cuando aporte claridad visual; si no aplica, omítelo.
+- Asigna "stageType" según la progresión: "concept" (inicio), "case" (aplicación), "debug" (detectar fallo o trampa común), "calculation" (análisis/cálculo) y "boss" en la última pregunta.
+- En la primera pregunta incluye además "sequenceChallenge" con 4 pasos ordenados lógicamente (1 al 4) sobre "${customTopic || subject}".
 
-Responde ÚNICAMENTE un arreglo JSON con esta estructura:
+Responde ÚNICAMENTE un arreglo JSON válido con esta estructura:
 [
   {
     "id": "q1",
     "subject": "${subject}",
     "themeId": "${themeId}",
     "themeLabel": "${themeDesc}",
-    "analogyContext": "Breve contexto narrativo amable...",
-    "prompt": "¿Enunciado claro de la pregunta?",
+    "stageType": "concept",
+    "analogyContext": "Breve situación o contexto del problema en 1 a 2 oraciones...",
+    "codeSnippet": "Opcional: expresión, datos del caso o pseudocódigo breve",
+    "prompt": "¿Pregunta o problema claro que el estudiante debe resolver para avanzar?",
     "options": [
-      {"id": "a", "text": "Opción A"},
-      {"id": "b", "text": "Opción B"},
-      {"id": "c", "text": "Opción C"},
-      {"id": "d", "text": "Opción D"}
+      {"id": "a", "text": "Opción correcta clara y precisa"},
+      {"id": "b", "text": "Distractor realista 1"},
+      {"id": "c", "text": "Distractor realista 2"},
+      {"id": "d", "text": "Distractor realista 3"}
     ],
     "correctOptionId": "a",
     "hintStepByStep": "Paso 1: ... Paso 2: ...",
-    "explanation": "¡Bien hecho! Este concepto demuestra...",
+    "explanation": "Explicación clara de por qué la respuesta es correcta y qué aprendizaje deja.",
     "sequenceChallenge": {
       "title": "Título del reto de secuencia lógica",
       "scenario": "Contexto práctico con analogía",
@@ -1227,49 +1263,73 @@ Responde ÚNICAMENTE un arreglo JSON con esta estructura:
   }
 ]`;
 
-    try {
-      const cleanKey = sanitizeGeminiApiKey(key);
-      const model = process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
-      const response = await fetch(
-        buildGeminiGenerateContentUrl(model, cleanKey),
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cleanKey },
-          signal: controller.signal,
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: {
-              temperature: 0.85,
-              responseMimeType: 'application/json',
-            },
-          }),
-        }
-      );
+    const cleanKey = sanitizeGeminiApiKey(key);
+    if (!cleanKey) return null;
 
-      clearTimeout(timer);
+    const modelsToTry = resolveGeminiModels();
 
-      if (!response.ok) return null;
-      const resJson: any = await response.json();
-      const rawText = extractGeminiResponseText(resJson);
-      if (!rawText) return null;
-
-      const cleaned = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
-      const parsed: AdaptiveQuizQuestionDTO[] = JSON.parse(cleaned);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed.map((item, idx) =>
-          randomizeQuestionOptions({
-            ...item,
-            id: `ai_adapt_${Date.now()}_${idx + 1}_${randomSeed}`,
-            subject,
-            themeId,
-          })
+    for (const model of modelsToTry) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 11000);
+      try {
+        const response = await fetch(
+          buildGeminiGenerateContentUrl(model, cleanKey),
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cleanKey },
+            signal: controller.signal,
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: prompt }] }],
+              generationConfig: {
+                temperature: 0.82,
+                responseMimeType: 'application/json',
+              },
+            }),
+          }
         );
+
+        clearTimeout(timer);
+
+        if (response.status === 401 || response.status === 403) {
+          console.warn(`[aiBackendService.callGeminiQuiz] Permiso/clave rechazada (${response.status}) en ${model}`);
+          return null;
+        }
+        if (!response.ok) {
+          continue;
+        }
+
+        const resJson: any = await response.json();
+        const rawText = extractGeminiResponseText(resJson);
+        if (!rawText) continue;
+
+        const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+        const parsed: AdaptiveQuizQuestionDTO[] = JSON.parse(cleaned);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed
+            .filter((item) => item && typeof item.prompt === 'string' && Array.isArray(item.options) && item.options.length >= 3)
+            .map((item, idx, arr) =>
+              randomizeQuestionOptions({
+                ...item,
+                id: `ai_adapt_${Date.now()}_${idx + 1}_${randomSeed}`,
+                subject,
+                themeId,
+                codeSnippet:
+                  typeof item.codeSnippet === 'string' && item.codeSnippet.trim().length > 0
+                    ? item.codeSnippet.trim()
+                    : undefined,
+                source: 'gemini_live',
+                stageType:
+                  item.stageType ||
+                  (idx === arr.length - 1 && arr.length >= 4 ? 'boss' : idx === 0 ? 'concept' : 'case'),
+              })
+            );
+        }
+      } catch {
+        clearTimeout(timer);
       }
-      return null;
-    } catch {
-      clearTimeout(timer);
-      return null;
     }
+
+    return null;
   },
 
   async breakdownTask(params: {
