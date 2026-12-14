@@ -1,3 +1,4 @@
+// Historical 039–041 contract; forumModeration.test.ts validates the current administrator boundary.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -9,7 +10,7 @@ test('Foro y desafíos SQL: participación por rol, plazos, propuestas, debate, 
  const value=async(sql:string,args:any[]=[])=> (await db.query<any>(sql,args)).rows[0]?.value;
  const as=async(role:string,who='')=>{await db.exec('RESET ROLE');await db.query("SELECT set_config('request.jwt.claim.sub',$1,false),set_config('request.jwt.claim.role',$2,false)",[who,role]);await db.exec('SET ROLE '+role);};
  try{
-  for(const file of(await fs.readdir(dir)).filter(f=>f.endsWith('.sql')).sort())await db.exec(await fs.readFile(path.join(dir,file),'utf8'));
+  for(const file of(await fs.readdir(dir)).filter(f=>f.endsWith('.sql')&&Number(f.slice(0,3))<=41).sort())await db.exec(await fs.readFile(path.join(dir,file),'utf8'));
   const activation=await fs.readFile(path.join(dir,'../ACTIVAR_FORO_Y_DESAFIOS.sql'),'utf8');
   assert.equal(activation,await fs.readFile(path.join(dir,'039_forum_academic_challenges.sql'),'utf8'));
   await db.exec(activation);await db.exec(activation);

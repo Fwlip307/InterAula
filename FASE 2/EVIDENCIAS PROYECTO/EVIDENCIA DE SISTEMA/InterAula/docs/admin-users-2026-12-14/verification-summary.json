@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-14",
+  "scope": "Single Users section with role-only editing and account deletion; deletion of unused subjects.",
+  "remoteWrites": false,
+  "realAccountsOrSubjectsDeleted": 0,
+  "backendTests": {"passed": 248, "failed": 0},
+  "frontendTests": {"passed": 89, "failed": 0},
+  "browserChecks": {"deletions": 9, "rolesAndHistory": 9, "workspaces": 61, "exceptions": 0},
+  "builds": {"backend": "passed", "frontend": "passed"},
+  "lint": "Passed with warnings",
+  "supabaseDeletionReady": false,
+  "supabaseReadOnlyProbeCode": "PGRST202",
+  "requiredInstallation": "backend/sql/043_admin_deletions.sql",
+  "installationEffect": "Adds service-only RPCs, changes no accounts or subjects.",
+  "sqlTests": "Local isolated PostgreSQL with synthetic identities; no network writes."
+}

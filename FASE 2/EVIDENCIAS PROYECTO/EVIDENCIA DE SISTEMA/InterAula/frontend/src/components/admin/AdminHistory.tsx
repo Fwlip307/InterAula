@@ -2,8 +2,8 @@ import {useEffect,useState} from 'react';
 import {useSearchParams} from 'react-router-dom';
 import {adminService,type AdminHistoryPage} from '../../services/admin.service';
 import {useInventoryRevision} from '../../hooks/useInventoryRevision';
-const kinds:Record<string,string>={account_role:'Roles de cuentas',academic_validator:'Designación de profesores',account_restriction:'Suspensiones de cuentas',word_rule:'Filtro de palabras',subjects:'Materias',topics:'Temas de interés',catalog_proposal:'Propuestas de tutores'};
-const actions:Record<string,string>={centralize:'Inicialización de roles',grant:'Designación de profesor',assign_role:'Cambio de rol',suspend:'Suspensión de cuenta',restore:'Retirada de suspensión',save:'Actualización',create:'Creación',update:'Modificación',restrict:'Suspensión',revoke:'Retirada',approve:'Aprobación',reject:'Rechazo',changes_requested:'Correcciones solicitadas',designate:'Designación',remove:'Retirada'};
+const kinds:Record<string,string>={account:'Usuarios eliminados',data_cleanup:'Limpieza de datos',forum_post:'Publicaciones retiradas',forum_reply:'Respuestas retiradas',account_role:'Roles de cuentas',academic_validator:'Designación de profesores',account_restriction:'Suspensiones de cuentas',word_rule:'Filtro de palabras',subjects:'Materias',topics:'Temas de interés',catalog_proposal:'Propuestas de tutores'};
+const actions:Record<string,string>={delete:'Eliminación',retire_synthetic_data:'Retirada de datos ficticios',centralize:'Inicialización de roles',grant:'Designación de profesor',assign_role:'Cambio de rol',suspend:'Suspensión de cuenta',restore:'Retirada de suspensión',save:'Actualización',create:'Creación',update:'Modificación',restrict:'Suspensión',revoke:'Retirada',approve:'Aprobación',reject:'Rechazo',changes_requested:'Correcciones solicitadas',designate:'Designación',remove:'Retirada'};
 const roles:Record<string,string>={user:'Usuario',professor:'Profesor',admin:'Administrador'};
 export default function AdminHistory({refreshKey}:{refreshKey:number}){
  const [params,setParams]=useSearchParams(),revision=useInventoryRevision();

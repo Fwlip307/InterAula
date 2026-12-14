@@ -1,9 +1,8 @@
 import { apiClient } from '../lib/apiClient';
 import { API_ENDPOINTS } from '../constants/apiEndpoints';
-import type { InterestTopic, InterestPreferences, RecommendationFeed, RecommendationKind, CommunityPreferences, AcademicCommunity,InterestDemo } from '../types/recommendations';
+import type { InterestTopic, InterestPreferences, RecommendationFeed, RecommendationKind, CommunityPreferences, AcademicCommunity } from '../types/recommendations';
 const endpoints=API_ENDPOINTS.RECOMMENDATIONS;
 export const recommendationsService = {
-  getDemo:(focus:'data'|'web'|'business',scope:'all'|'campus'|'nearby')=>apiClient.get<InterestDemo>(endpoints.DEMO,{params:{focus,scope}}),
   getCommunity:()=>apiClient.get<AcademicCommunity>(endpoints.COMMUNITY),
   saveCommunity:(preferences:CommunityPreferences)=>apiClient.put<AcademicCommunity>(endpoints.COMMUNITY,preferences),
   getTopics:()=>apiClient.get<InterestTopic[]>(endpoints.TOPICS),

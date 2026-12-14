@@ -1,5 +1,45 @@
 # InterAula — Aprendizaje colaborativo para Duoc UC
 
+**Gestión de usuarios unificada — 14 de diciembre:** el menú reúne Usuarios y
+Roles en **Usuarios**, con las acciones Editar rol y Eliminar usuario. No se editan
+datos personales. Materias incorpora eliminación de registros sin uso. Para activar
+los borrados debe instalarse `backend/sql/043_admin_deletions.sql` en Supabase;
+el script solo agrega operaciones y no elimina registros al instalarse. Hasta
+entonces, la interfaz desactiva los botones de eliminación y conserva la edición
+de roles. El historial registra los borrados atómicamente, y las dependencias
+protegen acreditaciones, expedientes, archivos y contribuciones de otras personas.
+
+**Catálogo simplificado — 14 de diciembre:** Administración muestra únicamente
+«Materias» para buscar, agregar y editar asignaturas y consultar las mallas Duoc.
+Se retiraron las pestañas de temas y propuestas y sus accesos del resumen. Los
+22 intereses se conservan para personalización; el envío de propuestas de catálogo
+se retiró de la aplicación y las API antiguas responden 410 al intentar enviarlas
+o editar temas. No había propuestas pendientes al realizar el ajuste. Los datos
+históricos permanecen guardados y no se requiere una migración nueva.
+
+**Catálogo y limpieza — 14 de diciembre:** se aclaran las responsabilidades de
+Materias, Temas de interés y Propuestas de tutores. Se retiraron de Supabase cuatro
+materias DEMO, tres cuentas ficticias y su material, proyecto e hilo de prueba;
+la retirada del hilo con una respuesta real contó con autorización explícita.
+Quedan 1.462 materias y 22 temas. Se conservaron las cuentas reales, las tres rutas
+y sus doce etapas, incluida la ruta al 50 %. La verificación comparó 1.606 registros
+conservados con el respaldo y confirmó cero registros visibles marcados como
+DEMO/PRUEBA. Se bloqueó la creación de nuevos nombres de catálogo con esas marcas
+y se retiraron conexiones y componentes de demostración del cliente. Respaldos
+privados excluidos de Git en `docs/cleanup-2026-12-14/*.local`; resultado verificable
+en [verification.json](docs/cleanup-2026-12-14/verification.json).
+[Catálogo y alcance de la limpieza](docs/CATALOGO_DUOC_UC.md).
+
+**Foro por responsabilidades — 14 de diciembre:** el profesor conserva participación,
+creación de desafíos y evaluación de sus propuestas. El administrador usa
+«Moderación del foro» para consultar y retirar contenido con confirmación, motivo,
+versión e historial; la API ya bloquea sus publicaciones, comentarios, votos y
+decisiones académicas. La migración [042](supabase/migrations/042_forum_professors_and_admin_moderation.sql)
+está probada y **pendiente de ejecutar en Supabase**: habilita las retiradas y
+protege también escrituras directas. Hasta instalarla, la vista administrativa
+permite consultar y mantiene las retiradas deshabilitadas. No agrega tablas ni
+borra contenido por instalación. [Detalle y activación](docs/ADMINISTRADOR_2026_12_13.md).
+
 **Administrador — 13 de diciembre:** roles y permisos con consulta exacta de cuenta,
 confirmación de identidad y retirada de responsabilidades; directorio filtrado por
 rol y acreditación de tutor; resumen de pendientes e historial paginado con

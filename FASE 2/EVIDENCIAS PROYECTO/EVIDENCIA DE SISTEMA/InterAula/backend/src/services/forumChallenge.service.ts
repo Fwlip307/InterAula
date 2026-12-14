@@ -1,3 +1,5 @@
+import type {AuthenticatedUser} from '../types/index.js';
+import {accountAccessService} from '../lib/accountAccess.js';
 import {HttpError,requireDatabaseResult} from '../lib/httpError.js';
 import {clientFor} from './remote/database.js';
 const missing=(error:any)=>['PGRST202','PGRST204','PGRST205','42P01','42703','42883'].includes(String(error?.code));
@@ -7,10 +9,12 @@ function result(response:any):any{
  return requireDatabaseResult(response,'No se pudo registrar el cambio. Revisa el estado, el plazo, tus permisos y la versión del contenido.');
 }
 export const forumChallengeService={
- async context(token:string){
+ async context(token:string,user?:AuthenticatedUser){
+  if(user)user.platformAccess??=await accountAccessService.resolve(user);
   const response=await clientFor(token).rpc('forum_access_context');
   if(missing(response.error))return {ready:false,canPublishChallenges:false,canParticipate:false};
-  return result(response);
+  const context=result(response);
+  return user?.platformAccess?.role==='admin'?{...context,canPublishChallenges:false,canParticipate:false}:context;
  },
  async assertPublisher(token:string){
   const context=await this.context(token);if(!context.ready)throw new HttpError(503,'Los desafíos todavía requieren habilitación.','FORUM_CHALLENGES_NOT_READY');

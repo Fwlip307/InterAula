@@ -1,14 +1,13 @@
 import {useEffect,useState} from 'react';
-import {Link,useSearchParams} from 'react-router-dom';
+import {Link,Navigate,useSearchParams} from 'react-router-dom';
 import {useWorkspaceAccess} from '../../context/WorkspaceAccessContext';
 import {useInventoryRevision} from '../../hooks/useInventoryRevision';
 import {adminService} from '../../services/admin.service';
 import {adminDestinations,type AdminDestination} from '../../navigation/adminNavigation';
-import ProfessorDesignation from '../../components/admin/ProfessorDesignation';
 import UserDirectory from '../../components/admin/UserDirectory';
 import WordRules from '../../components/admin/WordRules';
 import SupportCenter from '../SupportCenter';
-import Forum from '../forum/Forum';
+import ForumModeration from '../../components/admin/ForumModeration';
 import AdminOverview from '../../components/admin/AdminOverview';
 import AdminHistory from '../../components/admin/AdminHistory';
 import AcademicCatalog from '../../components/academic/AcademicCatalog';
@@ -19,6 +18,7 @@ export default function Administration() {
   const {access}=useWorkspaceAccess();
   if(!access)return null;
   const section=params.get('section')||'overview';
+  if(section==='validators'){const next=new URLSearchParams(params);next.set('section','users');return <Navigate to={'/admin?'+next.toString()} replace/>;}
   const destination=adminDestinations(access).find(item=>item.section===section);
   if(!destination)return <section className="ia-card"><h1>Sección no disponible</h1><p>Elige una sección del panel de administración.</p><Link className="ia-btn-primary" to="/admin">Volver al resumen</Link></section>;
   return <AdminSectionContent key={section} destination={destination}/>;
@@ -26,7 +26,6 @@ export default function Administration() {
 
 function AdminSectionContent({destination}: {destination: AdminDestination}) {
   const {access}=useWorkspaceAccess();
-  const [params]=useSearchParams();
   const revision=useInventoryRevision();
   const [reload,setReload]=useState(0),[loading,setLoading]=useState(false),[error,setError]=useState('');
   const [overview,setOverview]=useState<Awaited<ReturnType<typeof adminService.overview>>|null>(null);
@@ -42,22 +41,21 @@ function AdminSectionContent({destination}: {destination: AdminDestination}) {
     return()=>{active=false;};
   },[section,ready,reload,revision]);
   if(!access)return null;
-  if(section==='forum')return <Forum embedded/>;
+  if(section==='forum')return <ForumModeration/>;
   return <div className="ia-admin">
-    <header className="ia-admin-page-heading"><div><span className="ia-admin-eyebrow">INTERAULA / ADMINISTRACIÓN</span><h1>{section==='overview'?'Tu panel de administración':destination.label}</h1><p>{section==='overview'?'Organiza el catálogo, las cuentas y la convivencia de la comunidad.':destination.description}</p></div><button type="button" className="ia-btn-secondary" disabled={loading} onClick={()=>setReload(value=>value+1)}>Actualizar datos</button></header>
+    <header className="ia-admin-page-heading"><div><span className="ia-admin-eyebrow">INTERAULA / ADMINISTRACIÓN</span><h1>{section==='overview'?'Tu panel de administración':destination.label}</h1><p>{section==='overview'?'Organiza las materias, las cuentas y la convivencia de la comunidad.':destination.description}</p></div><button type="button" className="ia-btn-secondary" disabled={loading} onClick={()=>setReload(value=>value+1)}>Actualizar datos</button></header>
     {!ready&&<section className="ia-card" role="status"><h2>Administración pendiente de habilitar</h2><p>La gestión de cuentas y su historial todavía no están disponibles. Contacta al responsable de la plataforma para completar la habilitación.</p></section>}
     {loading&&<p role="status">Actualizando datos de administración…</p>}
     {error&&<div className="ia-card" role="alert"><p>{error}</p><button type="button" className="ia-btn-secondary" onClick={()=>setReload(value=>value+1)}>Reintentar</button></div>}
     {section==='overview'&&<>
       {overview&&<AdminOverview data={overview}/>}
       <section className="ia-admin-actions-grid" aria-label="Secciones de administración">{adminDestinations(access).filter(item=>item.section!=='overview').map(item=><Link className="ia-card ia-admin-action-card" key={item.section} to={item.href}><h2>{item.label}</h2><p>{item.description}</p></Link>)}</section>
-      <section className="ia-card ia-admin-role-note"><h2>Tu responsabilidad</h2><p>Gestiona las cuentas, designa profesores y mantén las reglas de convivencia. Cada decisión conserva su motivo e historial.</p><p>Mantén las materias y los temas de intereses y revisa las propuestas de los tutores. Las acreditaciones y su acompañamiento corresponden al profesor.</p></section>
+      <section className="ia-card ia-admin-role-note"><h2>Tu responsabilidad</h2><p>Gestiona las cuentas, designa profesores y mantén las reglas de convivencia. Cada decisión conserva su motivo e historial.</p><p>Mantén actualizadas las materias del catálogo Duoc UC. Las acreditaciones y su acompañamiento corresponden al profesor.</p></section>
     </>}
     {ready&&section==='catalog'&&<AcademicCatalog refreshKey={reload}/>}
     {ready&&section==='users'&&<UserDirectory refreshKey={reload}/>}
     {ready&&section==='word-rules'&&<WordRules refreshKey={reload}/>}
     {ready&&section==='incidents'&&(access.canReviewIncidents?<SupportCenter administrative/>:<section className="ia-card" role="status"><h2>Revisión de reportes pendiente de habilitar</h2><p>La centralización de roles conectará los reportes y las apelaciones a este panel. Las suspensiones actuales conservan su seguimiento.</p></section>)}
-    {ready&&section==='validators'&&<ProfessorDesignation key={(params.get('email')||'')+':'+reload}/>}
     {ready&&section==='history'&&<AdminHistory refreshKey={reload}/>}
   </div>;
 }

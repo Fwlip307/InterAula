@@ -1,0 +1,30 @@
+{
+  "verifiedAt": "2026-12-14T14:15:13.086Z",
+  "backupCreated": true,
+  "demoAccountsRemaining": 0,
+  "visibleSyntheticRecordsRemaining": {},
+  "subjects": 1462,
+  "topics": 22,
+  "profiles": 10,
+  "authAccounts": 11,
+  "realAccountsPreserved": 11,
+  "protectedRecordsVerified": 1606,
+  "learningPathsPreserved": 3,
+  "learningStagesPreserved": 12,
+  "halfCompleteRoutePreserved": true,
+  "deleted": {
+    "tutor_assessment_attempts": 3,
+    "profile_offered_subjects": 3,
+    "academic_notes": 3,
+    "forum_replies": 1,
+    "forum_posts": 1,
+    "project_positions": 1,
+    "projects": 1,
+    "subjects": 4
+  },
+  "updated": {
+    "learning_paths": 2,
+    "topic_assessments": 2
+  },
+  "allDeferredResolved": true
+}

@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-14",
+  "scope": "Administrator catalog contains subjects only; recommendation interests remain available internally.",
+  "pendingCatalogProposalsBeforeRetirement": 0,
+  "databaseMutations": false,
+  "migrationRequired": false,
+  "backendTests": { "passed": 239, "failed": 0 },
+  "frontendTests": { "passed": 88, "failed": 0 },
+  "browserChecks": { "passed": 62, "failed": 0, "exceptions": 0 },
+  "builds": { "backend": "passed", "frontend": "passed" },
+  "lint": "Passed with existing warnings",
+  "browserEvidence": "browser/browser-verification.json"
+}

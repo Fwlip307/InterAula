@@ -1,0 +1,43 @@
+{
+  "isolated": true,
+  "remoteWrites": false,
+  "checks": [
+    {
+      "name": "Un solo apartado de usuarios con edición de rol y eliminación",
+      "passed": true
+    },
+    {
+      "name": "Edita únicamente el rol y actualiza el directorio sin conceder acreditaciones",
+      "passed": true
+    },
+    {
+      "name": "Eliminar exige motivo, correo exacto y rol vigente, y retira la cuenta de la lista",
+      "passed": true
+    },
+    {
+      "name": "Sin instalación SQL, conserva roles disponibles y bloquea la eliminación",
+      "passed": true
+    },
+    {
+      "name": "La cuenta propia carece de acciones para cambiarse el rol o eliminarse",
+      "passed": true
+    },
+    {
+      "name": "Un conflicto conserva la cuenta y muestra el motivo sin repetir el borrado",
+      "passed": true
+    },
+    {
+      "name": "Materia sin uso se retira con confirmación, motivo y versión del catálogo",
+      "passed": true
+    },
+    {
+      "name": "Materia en uso conserva su registro y presenta la dependencia",
+      "passed": true
+    },
+    {
+      "name": "Lista, edición de roles y eliminación caben en móviles de 390 y 320 px",
+      "passed": true
+    }
+  ],
+  "exceptions": []
+}

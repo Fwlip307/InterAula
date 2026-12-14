@@ -5,6 +5,82 @@ multiinstitución y las asignaturas genéricas que no estaban vinculadas a una m
 Las sedes conservan sus identificadores anteriores para respetar las preferencias
 guardadas. Casa Central se excluye de la selección de sedes académicas.
 
+## Catálogo simplificado
+
+El apartado administrativo queda únicamente en **Materias**: búsqueda, creación,
+edición y consulta de mallas Duoc UC. Se retiraron las otras dos pestañas y sus
+contadores del resumen. Los enlaces antiguos de temas y propuestas llevan al
+catálogo de materias, sin reabrir esas vistas.
+
+Los intereses existentes conservan su función interna de búsqueda y
+recomendaciones. El envío de propuestas se retiró del portal de tutor y la API
+rechaza nuevas propuestas y la edición de temas con 410; se verificó que no había
+propuestas pendientes. Se conserva la consulta histórica y los datos anteriores;
+no se borraron tablas ni preferencias y no hace falta una migración nueva.
+
+Las capacidades de acreditación y desarrollo del tutor continúan disponibles.
+Los apartados siguientes documentan la estructura previa y la limpieza realizada.
+
+## Gestión del catálogo y limpieza del 14 de diciembre
+
+- **Materias:** asignaturas utilizadas en acreditaciones, tutorías, talleres y
+  recursos; el administrador mantiene sus nombres y áreas. Los profesores
+  evalúan la preparación de los tutores.
+- **Temas de interés:** etiquetas y palabras relacionadas para búsquedas,
+  preferencias y recomendaciones de la comunidad.
+- **Propuestas de tutores:** solicitudes para incorporar materias o temas,
+  revisadas por administración con incorporación, correcciones o rechazo.
+
+La pantalla explica el propósito de cada pestaña y conserva los cambios
+versionados internamente, sin mostrar el número de versión como información
+principal de cada registro.
+
+Se retiraron de Supabase cuatro materias DEMO, tres cuentas de muestra, tres
+apuntes, un proyecto con su vacante y un hilo de prueba con su respuesta. El
+usuario aprobó expresamente la retirada completa de ese hilo. También se
+retiraron tres intentos de evaluación fallidos, sin puntos ni acreditación,
+y tres ofertas sin verificar vinculadas a esas materias ficticias.
+
+Se preservaron las tres rutas y sus doce etapas. Dos rutas dejaron de depender
+de identificadores DEMO: Desarrollo Web apunta a la materia real y Python
+mantiene su nombre como tema sin una asignatura ficticia asociada. Dos registros
+de evaluación conservaron sus puntuaciones y normalizaron el nombre de materia.
+No se transfirieron ni concedieron acreditaciones y el avance del 50 % se conservó.
+
+El catálogo actual tiene **1.462 materias y 22 temas**, con cero cuentas ficticias
+y cero registros visibles con marcas DEMO/PRUEBA en la verificación final. Se
+compararon 1.606 registros conservados con el respaldo. Las cifras de importación
+más abajo describen el estado anterior a esta limpieza.
+
+El respaldo de datos y archivos está en `docs/cleanup-2026-12-14/*.local`,
+excluido de Git; no equivale a una copia completa de PostgreSQL. El plan
+comprobó identidades de origen, permisos, referencias, intentos y acreditaciones.
+La ejecución dejó puntos de control para reanudarse sin repetir operaciones y
+un registro operativo en la bitácora. Se reconocen únicamente los cambios de
+contadores y fechas provocados por los borrados de hijos ya confirmados;
+un cambio de contenido ajeno o un nuevo aporte detiene la retirada.
+
+Código de mantenimiento:
+
+- `backend/src/lib/syntheticDataCleanup.ts`: plan verificable y protección del
+  progreso, acreditaciones e interacciones reales.
+- `backend/src/scripts/retireSyntheticData.ts`: aplicación sobre respaldo revisado,
+  comprobación de cambios, archivos privados y puntos de control.
+- `backend/src/lib/catalogNames.ts`: impide reintroducir marcas ficticias en los
+  nombres del catálogo y las propuestas mediante las API.
+- Los comandos de creación de cuentas de presentación y de la muestra breve
+  están retirados; las pruebas siguen usando datos aislados.
+- Se retiró el componente sin uso de demostración de recomendaciones y sus
+  métodos, tipos y referencias de API del cliente. Los endpoints antiguos
+  continúan respondiendo 404.
+- Las evidencias históricas y los fixtures de pruebas no se cargan en producción.
+
+Ver `docs/cleanup-2026-12-14/verification.json` para cantidades y conservación.
+No se necesitó una migración nueva para ejecutar esta limpieza. Pasaron 237 pruebas
+de backend, 88 de frontend y 62 comprobaciones de navegador. Docker quedó
+actualizado con los tres servicios saludables. La API pública confirmó 1.462
+materias sin marcas ficticias, un hilo real y una biblioteca sin apuntes de muestra.
+
 ## Fuentes y cobertura
 
 Fuente: https://malla.duoc.cl/malla/ y los HTML públicos enlazados desde las mallas

@@ -27,10 +27,6 @@ export interface InterestMatchingMetadata {
  method:'hybrid-kmeans'|'affinity';status:'ready'|'insufficient_data'|'homogeneous_data'|'weak_structure'|'disabled'|'no_interests'|'unavailable';
  description:string;trainingCount:number;clusterCount:number;modelVersion:string|null;
 }
-export interface InterestDemo {
- dataset:'synthetic_demo';matching:InterestMatchingMetadata;reference:{institution:string;campus:string;commune:string};
- selectedTopics:string[];scope:'all'|'campus'|'nearby';items:Omit<RecommendationItem,'href'>[];
-}
 export const RECOMMENDATION_KIND_LABELS: Record<RecommendationKind,string> = {
   note:'Apunte',post:'Foro',project:'Proyecto',workshop:'Taller',person:'Persona',
 };

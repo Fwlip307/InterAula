@@ -7,7 +7,6 @@ export const API_ENDPOINTS = {
   // Estado del servidor
   HEALTH: '/health',
   RECOMMENDATIONS: {
-    DEMO: '/recommendations/demo',
     COMMUNITY: '/recommendations/community',
     TOPICS: '/recommendations/topics',
     AVAILABLE_TOPICS: '/recommendations/available-topics',
@@ -35,7 +34,6 @@ export const API_ENDPOINTS = {
     RECOMMENDED_TUTORS: '/tutoring/recommendations',
     REPUTATION: (id:string)=>`/tutoring/reputation/${encodeURIComponent(id)}`,
     CONFIRM_COMPLETION: (id:string)=>`/tutoring/sessions/${encodeURIComponent(id)}/confirm-completion`,
-    TUTOR_DEMO: '/tutoring/recommendations/demo',
     SESSION_BY_ID: (id: string) => `/tutoring/sessions/${id}`,
     MY_SESSIONS: '/tutoring/my-sessions',
     SESSION_STATUS: (sessionId: string) => `/tutoring/sessions/${sessionId}/status`,

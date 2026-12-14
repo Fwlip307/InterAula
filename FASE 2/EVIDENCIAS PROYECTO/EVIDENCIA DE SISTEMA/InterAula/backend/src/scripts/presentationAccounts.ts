@@ -14,6 +14,7 @@ const admin=createClient(process.env.SUPABASE_URL,secret,{auth:{persistSession:f
 function fail(code:string):never{throw Error(code);}
 async function main(){
  const command=process.argv[2]||'status';
+ if(command==='prepare')fail('La creación de cuentas de presentación está retirada.');
  if(!['prepare','status'].includes(command))fail('Usa prepare o status. La retirada de datos tiene un SQL separado.');
  let saved:any={dataset,accounts:[]};try{saved=JSON.parse(await fs.readFile(file,'utf8'));}catch(error:any){if(error.code!=='ENOENT')fail('No se pudo leer el archivo privado de cuentas.');}
  if(saved.dataset!==dataset)fail('El archivo privado corresponde a otro conjunto.');

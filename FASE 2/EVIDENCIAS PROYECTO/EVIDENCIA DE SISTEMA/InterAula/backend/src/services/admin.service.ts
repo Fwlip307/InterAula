@@ -1,3 +1,4 @@
+import {realCatalogName} from '../lib/catalogNames.js';
 import {z} from 'zod';
 import {academicService} from './academic.service.js';
 import type {AuthenticatedUser} from '../types/index.js';
@@ -12,8 +13,8 @@ export {canManageCatalog,requireCatalogAdmin} from '../lib/administrationPermiss
 export const catalogQuerySchema=z.object({kind:z.enum(['subjects','topics']).default('subjects'),search:z.string().trim().max(100).default(''),page:z.coerce.number().int().min(1).max(10000).default(1)}).strict();
 export const usersQuerySchema=z.object({search:z.string().trim().max(254).default(''),page:z.coerce.number().int().min(1).max(10000).default(1),role:z.enum(['all','user','professor','admin','tutor']).optional()}).strict();
 export const accountLookupSchema=z.object({email:z.string().trim().email().max(254)}).strict();
-export const auditQuerySchema=z.object({search:z.string().trim().max(100).default(''),kind:z.enum(['all','account_role','academic_validator','account_restriction','word_rule','subjects','topics','catalog_proposal']).default('all'),page:z.coerce.number().int().min(1).max(10000).default(1),from:z.iso.datetime().optional(),to:z.iso.datetime().optional()}).strict().refine(value=>!value.from||!value.to||Date.parse(value.from)<Date.parse(value.to),{message:'Revisa el intervalo de fechas.'});
-export const catalogDocumentSchema=z.object({id:z.string().max(80).optional(),name:z.string().trim().min(2).max(200),category:z.string().trim().max(120).nullable(),aliases:z.array(z.string().trim().min(1).max(120)).max(30).optional(),expected_version:z.number().int().positive().optional(),reason:z.string().trim().min(15).max(2000)}).strict();
+export const auditQuerySchema=z.object({search:z.string().trim().max(100).default(''),kind:z.enum(['all','account','account_role','academic_validator','account_restriction','word_rule','subjects','topics','catalog_proposal','forum_post','forum_reply','data_cleanup']).default('all'),page:z.coerce.number().int().min(1).max(10000).default(1),from:z.iso.datetime().optional(),to:z.iso.datetime().optional()}).strict().refine(value=>!value.from||!value.to||Date.parse(value.from)<Date.parse(value.to),{message:'Revisa el intervalo de fechas.'});
+export const catalogDocumentSchema=z.object({id:z.string().max(80).optional(),name:z.string().trim().min(2).max(200).refine(realCatalogName,'Usa el nombre real del catálogo; las entradas DEMO o PRUEBA están retiradas.'),category:z.string().trim().max(120).nullable(),aliases:z.array(z.string().trim().min(1).max(120)).max(30).optional(),expected_version:z.number().int().positive().optional(),reason:z.string().trim().min(15).max(2000)}).strict();
 export const validatorDesignationSchema=z.object({email:z.string().trim().email().max(254),enabled:z.boolean(),identity_checked:z.literal(true),reason:z.string().trim().min(30).max(2000)}).strict();
 export const accountRoleSchema=z.object({email:z.string().trim().email().max(254),role:z.enum(['user','professor','admin']),expected_role:z.enum(['user','professor','admin']),identity_checked:z.literal(true),reason:z.string().trim().min(30).max(2000)}).strict();
 const missingSchemaCodes=['42P01','42883','PGRST202','PGRST204','PGRST205','42703'];
@@ -78,8 +79,6 @@ export const adminService={
    ['professors',db.from('academic_validators').select('profile_id',{count:'exact',head:true})],
    ['administrators',db.from('user_access').select('user_id',{count:'exact',head:true}).eq('role','admin')],
    ['subjects',db.from('subjects').select('id',{count:'exact',head:true})],
-   ['topics',db.from('recommendation_topics').select('id',{count:'exact',head:true})],
-   ['pendingProposals',db.from('academic_catalog_proposals').select('id',{count:'exact',head:true}).eq('status','pending')],
    ['openReports',db.from('community_incidents').select('id',{count:'exact',head:true}).in('status',['open','under_review','awaiting_reply'])],
    ['appeals',db.from('community_incidents').select('id',{count:'exact',head:true}).eq('status','appealed')],
    ['activeSuspensions',active()],
@@ -136,7 +135,7 @@ export const adminService={
  },
  async history(user:AuthenticatedUser,query:z.infer<typeof auditQuerySchema>){
   await requireCatalogAdmin(user);const db=getAdminSupabase();
-  let q=db.from('catalog_admin_audit').select('id,actor_id,action,entity_kind,entity_id,reason,created_at,before_value,after_value',{count:'exact'}).in('entity_kind',['account_role','academic_validator','account_restriction','word_rule','subjects','topics','catalog_proposal']).order('created_at',{ascending:false}).order('id');
+  let q=db.from('catalog_admin_audit').select('id,actor_id,action,entity_kind,entity_id,reason,created_at,before_value,after_value',{count:'exact'}).in('entity_kind',['account','account_role','academic_validator','account_restriction','word_rule','subjects','topics','catalog_proposal','forum_post','forum_reply','data_cleanup']).order('created_at',{ascending:false}).order('id');
   if(query.kind!=='all')q=q.eq('entity_kind',query.kind);
   if(query.search)q=q.ilike('reason','%'+query.search.replace(/[\\%_]/g,'\\$&')+'%');
   if(query.from)q=q.gte('created_at',query.from);

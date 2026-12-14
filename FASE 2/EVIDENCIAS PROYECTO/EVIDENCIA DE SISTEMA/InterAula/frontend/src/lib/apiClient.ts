@@ -24,6 +24,7 @@ export class ApiError extends Error {
 }
 
 interface RequestOptions {
+  body?: unknown;
   signal?: AbortSignal;
   params?: Record<string, any>;
   headers?: Record<string, string>;
@@ -141,6 +142,6 @@ export const apiClient = {
   },
 
   delete<T>(path: string, options?: RequestOptions): Promise<T> {
-    return request<T>('DELETE', path, undefined, options);
+    return request<T>('DELETE', path, options?.body, options);
   },
 };

@@ -64,8 +64,8 @@ test('Historial: incluye catálogo y roles, pagina y omite instantáneas privada
  const query=calls[0].searchParams;assert.equal(query.get('reason'),'ilike.%a\\%\\_%');assert.equal(query.get('limit'),'20');assert.equal(query.get('offset'),'20');assert.ok(query.getAll('entity_kind').includes('eq.account_role'));
 });
 test('Resumen: cuenta solo medidas vigentes y no convierte módulos ausentes en cero pendientes',async t=>{
- const calls=fixture(t,url=>url.pathname.endsWith('/academic_catalog_proposals')?{status:404,body:{code:'PGRST205',message:'Missing'}}:{body:[],range:'0-0/3'});
- const data=await adminService.overview(actor);assert.equal(data.users,3);assert.equal(data.pendingProposals,null);assert.equal(data.rolesReady,true);
+ const calls=fixture(t,url=>url.pathname.endsWith('/platform_word_rules')?{status:404,body:{code:'PGRST205',message:'Missing'}}:{body:[],range:'0-0/3'});
+ const data=await adminService.overview(actor);assert.equal(data.users,3);assert.equal(data.wordRules,null);assert.equal(calls.some(url=>/recommendation_topics|academic_catalog_proposals/.test(url.pathname)),false);assert.equal(data.rolesReady,true);
  const restrictions=calls.filter(url=>url.pathname.endsWith('/moderation_measures'));assert.equal(restrictions.length,2);
  assert.ok(restrictions.every(url=>url.searchParams.get('scope')==='eq.account'&&url.searchParams.get('revoked_at')==='is.null'&&url.searchParams.has('starts_at')));
  assert.ok(restrictions.some(url=>url.searchParams.getAll('ends_at').length===2));

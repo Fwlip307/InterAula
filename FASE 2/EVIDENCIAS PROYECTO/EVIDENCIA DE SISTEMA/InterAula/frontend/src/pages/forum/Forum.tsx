@@ -55,8 +55,8 @@ export default function Forum({embedded=false}:{embedded?:boolean}={}) {
   const [forumContext,setForumContext]=useState<Awaited<ReturnType<typeof forumService.context>>|null>(null),[contextError,setContextError]=useState('');
   useEffect(()=>{let active=true;forumService.context().then(value=>{if(active){setForumContext(value);setContextError('');}}).catch(()=>{if(active){setForumContext(null);setContextError('No pudimos comprobar tus permisos de participación. Actualiza la página para volver a intentarlo.');}});return()=>{active=false;};},[user?.id,inventoryRevision]);
   const personal=!access?.canManageCatalog&&!access?.canReviewTutors;
-  const canParticipate=!contextError&&(forumContext?.ready?forumContext.canParticipate:!!forumContext&&personal);
-  const canPublish=!!forumContext?.ready&&forumContext.canPublishChallenges;
+  const canParticipate=!access?.canManageCatalog&&!contextError&&(forumContext?.ready?forumContext.canParticipate:!!forumContext&&personal);
+  const canPublish=!access?.canManageCatalog&&!!forumContext?.ready&&forumContext.canPublishChallenges;
   const [challengeForm,setChallengeForm]=useState<ChallengeFormValue>(emptyChallenge);
   const [recommendationParams] = useSearchParams();
   const recommendedPostId = recommendationParams.get('post');
@@ -778,7 +778,7 @@ export default function Forum({embedded=false}:{embedded?:boolean}={}) {
           </div>
 
           {/* Lista de respuestas */}
-          {selectedPost.postType==='desafio'?<ChallengeThread key={selectedPost.id} post={selectedPost} replies={replies} userId={user?.id||''} manager={!!canParticipate&&!!(access?.canManageCatalog||(selectedPost.authorId===user?.id&&canPublish))} enabled={!!canParticipate} onRefresh={refreshThread}/>:<div className="ia-card">
+          {selectedPost.postType==='desafio'?<ChallengeThread key={selectedPost.id} post={selectedPost} replies={replies} userId={user?.id||''} manager={!!canParticipate&&!!(selectedPost.authorId===user?.id&&canPublish)} enabled={!!canParticipate} onRefresh={refreshThread}/>:<div className="ia-card">
             <div className="ia-card-header">
               <h3 className="ia-card-title">
                 Respuestas de la Comunidad ({replies.length})

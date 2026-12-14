@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-14",
+  "docker": {"frontend": "healthy", "backend": "healthy", "ml": "healthy", "homeHttp": 200, "healthHttp": 200, "unauthenticatedModerationContextHttp": 401},
+  "backend": {
+    "tests": 232,
+    "pass": 232,
+    "fail": 0,
+    "newPermissionAndSqlTests": 10,
+    "lint": "passed with warnings",
+    "build": "passed",
+    "sqlTestEnvironment": "Ignored isolated copy; historical SQL from ac747be plus migration 042"
+  },
+  "frontend": {
+    "tests": 88,
+    "pass": 88,
+    "fail": 0,
+    "lint": "passed with warnings",
+    "build": "passed",
+    "regressionBrowserChecks": 62,
+    "focusedBrowserChecks": 7,
+    "browserExceptions": 0,
+    "mobileWidths": [
+      320,
+      390
+    ]
+  },
+  "roles": {
+    "professor": "Participación, creación y seguimiento de sus desafíos y revisión de propuestas",
+    "admin": "Consulta y retirada auditada de publicaciones y respuestas; sin participación, votos ni evaluación",
+    "student": "Participación existente conservada"
+  },
+  "database": {
+    "newMigration": "042_forum_professors_and_admin_moderation.sql",
+    "newTables": 0,
+    "remoteApplied": false,
+    "remoteReadinessProbe": "PGRST202",
+    "realContentRemovedDuringVerification": 0,
+    "notes": "La API bloquea participación administrativa con la SQL anterior. Retirada administrativa y protección de acceso directo requieren 042."
+  }
+}

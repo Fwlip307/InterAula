@@ -33,14 +33,15 @@ try{
  await until(()=>evaluate(()=>Boolean(window.__workspaces)));
  await mount('admin','/admin',{centralized:true});
  await until(()=>has('Lo que necesita tu atención'));
- assert.equal(await has('Gestionar roles y permisos'),true);
+ assert.equal(await has('Gestionar usuarios'),true);
  await screenshot('resumen-administrador');check('Resumen incluye pendientes reales y acceso visible a roles');
- await clickLink('/admin?section=catalog&kind=proposals');await until(()=>has('Materia propuesta por un tutor'));
- check('Pendientes abre directamente la revisión de propuestas');
+ await clickLink('/admin?section=catalog');await until(()=>has('Programación de prueba'));
+ assert.equal(await has('Temas de intereses'),false);assert.equal(await has('Propuestas de tutores'),false);
+ check('El resumen abre únicamente la gestión de materias');
 
  await mount('admin','/admin?section=validators&email=student%40isolated.example.test',{centralized:true});
- await until(()=>has('Roles y responsabilidades'));assert.equal(await has('Aquí no se asigna ni se retira una acreditación'),true);
- await clickButton('Consultar cuenta');await until(()=>has('Rol actual: Usuario'));
+ await until(()=>has('Editar rol'));assert.equal(await has('aquí no se asigna ni se retira una acreditación'),true);
+ await until(()=>has('Rol actual: Usuario'));
  assert.equal(await evaluate(()=>[...document.querySelectorAll('button')].find(button=>button.textContent==='Guardar rol').disabled),true);
  await screenshot('asignacion-profesor');
  const setRole=async(value)=>{
@@ -60,13 +61,13 @@ try{
 
  for(const options of [{unconfirmedAccount:true},{selfAccount:true},{roleAreasMissing:true}]){
   await mount('admin','/admin?section=validators&email=student%40isolated.example.test',{centralized:true,...options});
-  await clickButton('Consultar cuenta');await until(()=>has('Rol actual:'));
+  await until(()=>has('Rol actual:'));
   assert.equal(await evaluate(()=>[...document.querySelectorAll('button')].some(button=>button.textContent==='Guardar rol'&&!button.disabled)),false);
   assert.equal(await evaluate(()=>window.__workspaces.calls.some(call=>call.method==='assign-role')),false);
  }
  check('Cuenta propia, correo sin confirmar y permisos no disponibles bloquean asignaciones');
  await mount('admin','/admin?section=validators&email=student%40isolated.example.test',{centralized:true,roleConflict:true});
- await clickButton('Consultar cuenta');await until(()=>has('Rol actual: Usuario'));
+ await until(()=>has('Rol actual: Usuario'));
  await fill('.ia-account-role-form textarea','Identidad comprobada y responsabilidad revisada para acompañar a los tutores.');
  await evaluate(()=>document.querySelector('.ia-account-role-form input[type=checkbox]').click());
  await clickButton('Guardar rol');await until(()=>has('El rol cambió; vuelve a consultar la cuenta.'));
@@ -99,8 +100,8 @@ try{
   await send('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile:true});
   for(const section of ['overview','validators','history']){
    await mount('admin',section==='overview'?'/admin':'/admin?section='+section+'&email=student%40isolated.example.test',{centralized:true});
-   await until(()=>has(section==='overview'?'Lo que necesita tu atención':section==='validators'?'Roles y responsabilidades':'Historial de administración'));
-   if(section==='validators'){await clickButton('Consultar cuenta');await until(()=>has('Rol actual: Usuario'));}
+   await until(()=>has(section==='overview'?'Lo que necesita tu atención':section==='validators'?'Editar rol':'Historial de administración'));
+   if(section==='validators'){await until(()=>has('Rol actual: Usuario'));}
    assert.equal(await evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),true,section+' overflow '+width);
    await screenshot(section+'-'+width);
   }

@@ -7,11 +7,16 @@ export interface ManagedUser {id:string;display_name:string|null;first_name:stri
 export interface ManagedUserPage {items:ManagedUser[];total:number;page:number;pageSize:number;governanceReady?:boolean}
 export interface WordRule {id:string;term:string;enabled:boolean;version:number;created_at:string;updated_at:string}
 export interface WordRulePage {items:WordRule[];total:number;page:number;pageSize:number}
-export interface AdminOverview {users:number|null;professors:number|null;administrators:number|null;subjects:number|null;topics:number|null;pendingProposals:number|null;openReports:number|null;appeals:number|null;activeSuspensions:number|null;expiringSuspensions:number|null;wordRules:number|null;rolesReady:boolean}
+export interface AdminOverview {users:number|null;professors:number|null;administrators:number|null;subjects:number|null;openReports:number|null;appeals:number|null;activeSuspensions:number|null;expiringSuspensions:number|null;wordRules:number|null;rolesReady:boolean}
 export interface AdminAuditEntry {id:string;actor_id:string|null;action:string;entity_kind:string;entity_id:string;reason:string;created_at:string;actor:{name:string;email:string}|null;target:{name:string;email:string}|null;beforeRole:string|null;afterRole:string|null}
 export interface AdminHistoryQuery {search?:string;kind?:string;page?:number;from?:string;to?:string}
 export interface AdminHistoryPage {items:AdminAuditEntry[];total:number;page:number;pageSize:number}
 export const adminService={
+ deletionContext:()=>apiClient.get<{ready:boolean}>('/admin/deletions/context'),
+ deleteAccount:(id:string,document:{email:string;expected_role:'user'|'professor'|'admin';reason:string;confirmed:true})=>apiClient.delete<{deleted:boolean;id:string}>('/admin/users/'+encodeURIComponent(id),{body:document}),
+ deleteSubject:(id:string,document:{expected_version:number;reason:string;confirmed:true})=>apiClient.delete<{deleted:boolean;id:string}>('/admin/catalog/subjects/'+encodeURIComponent(id),{body:document}),
+ forumContext:()=>apiClient.get<{ready:boolean}>('/admin/forum/context'),
+ removeForumContent:(document:{kind:'post'|'reply';id:string;expected_updated_at:string;reason:string;confirmed:true})=>apiClient.post<{removed:boolean;id:string;kind:'post'|'reply';parentPostId:string;affectedReplies:number}>('/admin/forum/remove',document),
  lookupAccount:(email:string)=>apiClient.get<{account:ManagedUser;rolesReady:boolean;governanceReady:boolean}>('/admin/accounts/lookup',{params:{email}}),
  history:(query:AdminHistoryQuery={})=>apiClient.get<AdminHistoryPage>('/admin/history',{params:query}),
  context:()=>apiClient.get<AdminContext>('/admin/context'),

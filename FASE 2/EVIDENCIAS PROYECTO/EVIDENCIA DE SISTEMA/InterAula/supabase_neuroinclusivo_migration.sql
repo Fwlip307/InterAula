@@ -1,3 +1,0 @@
--- Archivo histórico retirado: las funciones vigentes están en supabase/migrations.
--- Este archivo conserva su ruta, pero no vuelve a crear tablas ni campos antiguos.
--- Para una base que ya tiene 036, usa supabase/ACTIVAR_ROLES_Y_LIMPIEZA.sql.

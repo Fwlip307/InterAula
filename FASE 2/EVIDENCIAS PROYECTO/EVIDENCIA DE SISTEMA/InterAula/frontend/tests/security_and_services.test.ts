@@ -66,6 +66,16 @@ import { profileService } from '../src/services/profile.service.ts';
 import { apiClient } from '../src/lib/apiClient.ts';
 import { supabase } from '../src/lib/supabase.ts';
 
+describe('Eliminación administrativa por API',()=>{
+  it('envía la confirmación y la versión en el cuerpo DELETE sin perder opciones HTTP',async context=>{
+    const document={expected_version:3,reason:'Materia incorporada por error; se confirma su retirada del catálogo.',confirmed:true};
+    let requestBody:unknown,method:unknown;
+    context.mock.method(globalThis,'fetch',async(_input:unknown,init:RequestInit)=>{requestBody=init.body;method=init.method;return new Response(JSON.stringify({success:true,data:{deleted:true}}),{status:200,headers:{'Content-Type':'application/json'}});});
+    assert.deepEqual(await apiClient.delete('/admin/catalog/subjects/isolated',{skipAuth:true,body:document}),{deleted:true});
+    assert.equal(method,'DELETE');assert.deepEqual(JSON.parse(String(requestBody)),document);
+  });
+});
+
 describe('Recuperación de perfil sin ocultar fallos de lectura', () => {
   it('no construye un perfil vacío cuando fallan API y base de datos', async context => {
     context.mock.method(console, 'warn', () => {});

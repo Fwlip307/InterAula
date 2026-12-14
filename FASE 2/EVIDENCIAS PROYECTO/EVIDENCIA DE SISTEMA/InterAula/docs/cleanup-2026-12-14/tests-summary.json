@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-14",
+  "docker": {"frontend": "healthy", "backend": "healthy", "ml": "healthy", "homeHttp": 200, "healthHttp": 200, "publicSubjects": 1462, "publicSyntheticSubjects": 0, "publicForumPosts": 1, "publicSyntheticForumPosts": 0, "publicNotes": 0},
+  "backend": {
+    "tests": 237,
+    "pass": 237,
+    "fail": 0,
+    "newCleanupTests": 5,
+    "lint": "passed with warnings",
+    "build": "passed",
+    "sqlTesting": "Copia aislada con código actual y migraciones históricas; no se restauraron archivos SQL eliminados del workspace."
+  },
+  "frontend": {
+    "tests": 88,
+    "pass": 88,
+    "fail": 0,
+    "lint": "passed with warnings",
+    "build": "passed",
+    "browserChecks": 62,
+    "browserExceptions": 0,
+    "mobileWidths": [
+      320,
+      390
+    ]
+  },
+  "liveCleanup": {
+    "applied": true,
+    "backupPrivate": true,
+    "userApprovedMixedThreadRemoval": true,
+    "verification": "verification.json",
+    "protectedRecordsVerified": 1606,
+    "demoAccountsRemaining": 0,
+    "visibleSyntheticRecordsRemaining": 0,
+    "learningPaths": 3,
+    "learningStages": 12,
+    "halfCompleteProgressPreserved": true
+  },
+  "scope": {
+    "catalogSubjects": 1462,
+    "interestTopics": 22,
+    "realAuthAccountsPreserved": 11,
+    "roleAssignmentsChanged": 0,
+    "accreditationsGrantedOrRemoved": 0,
+    "learningProgressRemoved": 0,
+    "newSqlMigrations": 0
+  }
+}

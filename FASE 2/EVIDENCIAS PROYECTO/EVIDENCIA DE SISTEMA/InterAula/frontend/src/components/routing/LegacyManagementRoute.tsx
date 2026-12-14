@@ -6,7 +6,7 @@ export default function LegacyManagementRoute() {
   const [params] = useSearchParams();
   if (section === 'reviews') return <Navigate to="/profesor?section=applications" replace/>;
   if (section === 'inclusion') return <Navigate to="/profesor?section=inclusion" replace/>;
-  if (section === 'subjects' || section === 'topics') return <Navigate to={'/admin?section=catalog&kind='+section} replace/>;
+  if (section === 'subjects' || section === 'topics') return <Navigate to="/admin?section=catalog" replace/>;
   const next = new URLSearchParams(params);
   if (section && section !== 'overview') next.set('section', section);
   return <Navigate to={'/admin' + (next.size ? '?' + next.toString() : '')} replace/>;

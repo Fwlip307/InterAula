@@ -5,6 +5,7 @@ import {createClient} from '@supabase/supabase-js';
 import {SMALL_SAMPLE_AUTHORS,SMALL_SAMPLE_SET,smallSampleRows,type SmallSampleTopic} from './smallRecommendationSampleData.js';
 
 const command=process.argv[2]||'status';
+if(command==='prepare')throw Error('La carga de datos ficticios está retirada. La aplicación utiliza únicamente cuentas y contenido reales.');
 if(!['prepare','status'].includes(command))throw Error('Usa prepare o status. Retirada: supabase/RETIRAR_MUESTRA_BREVE.sql.');
 const root=path.resolve(import.meta.dirname,'../../..');
 const key=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY;

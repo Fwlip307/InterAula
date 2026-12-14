@@ -1,5 +1,103 @@
 # Panel de administrador completo — 13 de diciembre de 2026
 
+## Ajuste del 14 de diciembre: Usuarios unificados y eliminación
+
+El menú muestra un único apartado **Usuarios**. El directorio conserva búsqueda,
+paginación y filtros por rol; sus únicas acciones sobre cuentas son **Editar rol**
+y **Eliminar usuario**. La edición integrada solo asigna Usuario, Profesor o
+Administrador: no modifica datos personales ni acreditaciones. Los enlaces
+antiguos de roles se redirigen al mismo apartado. Las medidas de convivencia
+mantienen su seguimiento en Reportes y apelaciones.
+
+El catálogo conserva altas y edición e incorpora eliminación de materias sin uso.
+Los borrados requieren motivo, confirmación y una versión/identidad vigente;
+se rechazan cambios sobre la cuenta propia y dependencias que comprometan
+acreditaciones, contribuciones ajenas, archivos o historiales. Las operaciones
+SQL registran el borrado y su auditoría en una sola transacción.
+
+**Habilitación pendiente en Supabase:** instalar `backend/sql/043_admin_deletions.sql`
+mediante una conexión administrativa. La instalación agrega funciones y no borra
+cuentas ni materias. El servidor consulta su versión y la interfaz mantiene los
+botones de eliminación desactivados hasta que estén disponibles. Las funciones
+solo se conceden a `service_role`; las llamadas pasan por autenticación y
+autorización del backend. La edición de roles existente sigue operativa.
+
+Se verificaron 248 pruebas del backend, 89 del frontend y los recorridos
+aislados de roles y eliminación en escritorio y móviles de 390/320 px.
+No se eliminaron cuentas ni materias reales durante estas comprobaciones.
+
+## Ajuste final del catálogo: solo Materias
+
+El menú administrativo y el catálogo muestran únicamente **Materias**. Se
+conservan búsqueda, altas, edición y consulta de mallas. Se retiraron las pestañas
+de temas y propuestas, sus accesos y contadores. Los intereses siguen en la
+personalización; se retiró el envío de propuestas del portal del tutor y de las
+API de escritura. Se comprobó que no había propuestas pendientes. Las consultas
+históricas y las preferencias existentes se conservan; este ajuste no modifica
+el esquema SQL.
+
+## Ajuste del 14 de diciembre: separación del foro
+
+El administrador usa **Moderación del foro**: consulta publicaciones, desafíos,
+propuestas y comentarios, y puede retirarlos con motivo, confirmación y control
+de versión. No publica, comenta, vota, cambia estados académicos ni destaca
+soluciones. Los profesores conservan el foro académico y la creación y seguimiento
+de sus desafíos; estudiantes y tutores conservan su participación.
+
+La API bloquea las acciones académicas del administrador incluso antes de
+instalar la nueva política SQL. Para completar la protección de las escrituras
+directas y habilitar las retiradas auditadas, ejecutar
+`supabase/migrations/042_forum_professors_and_admin_moderation.sql` en el SQL Editor
+del proyecto, sobre las funciones de 037, 039 y 041 existentes. La consulta remota
+del 14 de diciembre devolvió `PGRST202` para `forum_moderation_policy_version`:
+**042 todavía no está instalada**. Este entorno no tiene una conexión de
+administración SQL y no se aplicó la migración remotamente. Hasta instalarla,
+el panel permite consultar y mantiene deshabilitados los botones de retirada.
+
+La instalación no elimina contenido, cambia cuentas ni agrega tablas. Las
+retiradas que un administrador confirme posteriormente usan una RPC exclusiva del
+servidor: conserva la copia de revisión y los aportes asociados en el historial,
+retira comentarios dependientes en orden y actualiza los contadores. Si se retira
+la última solución destacada de un desafío resuelto, vuelve a revisión para su
+responsable académico. Retirar una respuesta aceptada de una pregunta elimina
+la referencia y su estado de resuelta. Una retirada no suspende al autor.
+
+Archivos principales:
+
+- `frontend/src/components/admin/ForumModeration.tsx`: vista de consulta y retirada.
+- `frontend/src/pages/admin/Administration.tsx` y `navigation/adminNavigation.ts`:
+  reemplazan el foro participativo del administrador por moderación.
+- `frontend/src/pages/forum/Forum.tsx`: el seguimiento académico deja de incluir
+  la excepción administrativa.
+- `backend/src/lib/forumPermissions.ts`, `routes/forum.routes.ts` y
+  `services/forumChallenge.service.ts`: bloquean participación y publicación
+  administrativa y corrigen su contexto de permisos.
+- `backend/src/services/forumModeration.service.ts` y `routes/admin.routes.ts`:
+  contexto de habilitación y endpoint de retirada con confirmación, motivo y
+  fecha de la versión revisada.
+- `backend/src/services/admin.service.ts` y `components/admin/AdminHistory.tsx`:
+  incorporan las retiradas al historial y sus filtros, sin exponer las copias
+  completas en las respuestas del listado.
+- `supabase/migrations/042_forum_professors_and_admin_moderation.sql`:
+  defensa ante REST/RPC directos, autorización, transacción y auditoría.
+
+Pruebas nuevas en `backend/src/tests/forumModeration*.test.ts`, migración repetida,
+protección ante ajustes falsificados del cliente y retiradas de contenido cerrado,
+destacado, con comentarios y votos. Navegador aislado:
+`frontend/tests/browser/check-forum-moderation.mjs`. Evidencias en
+`docs/forum-moderation-2026-12-14/`; no se borraron publicaciones reales.
+
+Validación del ajuste del 14: **232 pruebas de backend**, **88 de frontend** y
+**69 comprobaciones de navegador** (62 de regresión y 7 específicas), todas
+aprobadas; compilaciones y lint sin errores, con advertencias existentes y de
+efectos React en consultas. Las pruebas SQL se ejecutaron con código actual y
+migraciones históricas en una copia aislada excluida de Git, conservando los
+archivos eliminados previamente del workspace. Docker local quedó actualizado con
+frontend, backend y ML saludables; inicio y salud responden HTTP 200 y el contexto
+de moderación exige autenticación. La retirada sigue pendiente de 042 en Supabase.
+
+Las cifras y condiciones que siguen corresponden a la entrega del 13 de diciembre.
+
 ## Resultado
 
 Se completa el panel existente; no se crea otra autoridad de roles ni se trabaja
@@ -16,7 +114,7 @@ Usuario con al menos una materia verificada.
 | Materias y temas | Consulta, creación y modificación del catálogo; propuestas de tutores con aprobación, rechazo o correcciones |
 | Reportes y apelaciones | Filtros de pendientes/apelaciones, asignación de revisión, seguimiento y decisiones justificadas existentes |
 | Filtro de palabras | Crear, modificar, activar/desactivar expresiones en publicaciones públicas; no suspende automáticamente |
-| Foro y desafíos | Participación y herramientas existentes dentro del panel |
+| Moderación del foro | Consulta y retirada auditada; creación y evaluación en el panel del profesor |
 | Historial | Responsable, cuenta afectada en cambios de rol, rol anterior/nuevo, motivo, fecha, filtros y paginación |
 
 Los contadores representan datos reales. Un módulo no habilitado se muestra con
@@ -91,7 +189,7 @@ no se ejecuta DDL remoto.
   el build avisa de bundles grandes ya existentes.
 - Consulta remota de solo lectura: roles centralizados disponibles, versión
   **41** de permisos activa, contadores, filtros por todos los roles, consulta
-  exacta y bitácora operativos. No se necesitan migraciones nuevas para esta entrega.
+  exacta y bitácora operativos. No se necesitaron migraciones nuevas para la entrega del 13 de diciembre; el ajuste del 14 requiere la 042 indicada arriba.
 - El filtro de tutores y el conteo de acreditaciones están probados también
   con más de mil registros; no dependen del límite por defecto de PostgREST.
 - Reproductor de navegador:

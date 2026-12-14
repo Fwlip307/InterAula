@@ -5,4 +5,3 @@ export interface TutorModelMetadata {
  dataset:'community'|'synthetic_demo';description:string;trainingCount:number;minReviews:number;minTutors:number;
  clusterCount:number;silhouette:number|null;modelVersion:string|null;
 }
-export interface TutorDemo {model:TutorModelMetadata;profiles:{id:string;displayName:string;scores:[number,number,number];reviewCount:number;recommendation?:TutorMatch|null}[]}

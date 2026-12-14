@@ -17,7 +17,7 @@ import type {
   ClassroomSignalState,
 } from '../types/tutoring';
 import { workshopService } from './workshop.service';
-import type {TutorPriority,TutorMatch,TutorModelMetadata,TutorDemo} from '../types/tutorRecommendations';
+import type {TutorPriority,TutorMatch,TutorModelMetadata} from '../types/tutorRecommendations';
 
 /**
  * Tutor disponible con materias ofrecidas, estadísticas e insignias.
@@ -44,7 +44,6 @@ export const tutoringService = {
     return {model:data.model,availableSubjects:data.availableSubjects,tutors:data.tutors.map(t=>({profile:t as Profile,offeredSubjects:t.profile_offered_subjects||[],
       statistics:t.statistics||null,badges:byId.get(t.id)||[],inclusiveAccredited:Boolean(t.inclusive_accredited),recommendation:t.recommendation||null}))};
   },
-  getTutorDemo(priority:TutorPriority):Promise<TutorDemo>{return apiClient.get(API_ENDPOINTS.TUTORING.TUTOR_DEMO,{params:{priority}});},
   /**
    * Obtiene la lista de tutores disponibles (available_for_tutoring = true)
    * que ofrezcan al menos una materia, con filtros opcionales de materia y búsqueda.
