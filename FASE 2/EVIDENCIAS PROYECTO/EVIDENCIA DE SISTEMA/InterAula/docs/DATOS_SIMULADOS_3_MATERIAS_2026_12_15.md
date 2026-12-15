@@ -123,3 +123,19 @@ El plan, el respaldo previo, el manifiesto de operaciones y las copias de verifi
 se guardan en `docs/datos-simulados-3-materias-2026-12-15.local`, excluido de Git.
 La ejecución usa un registro de operaciones completadas para evitar duplicados.
 No elimina datos y no debe regenerarse el plan de un conjunto ya aplicado.
+
+## Complemento de trayectoria, metas adaptativas y perfiles QA
+
+Para cubrir también los módulos que habían quedado en cero tras la carga base sin alterar cuentas reales ni evadir los triggers de integridad de PostgreSQL, se agregó el script idempotente `backend/src/scripts/seedModuleQaComplement.ts`:
+
+- **Tutoría completada, asistencia, reseña e insignia:** se completó la sesión aceptada de **CÁLCULO DIFERENCIAL** (una vez cumplida su ventana mínima real de 15 minutos), registrando asistencia verificada en `tutoring_attendance`, una valoración en `tutoring_reviews` (promedio `9.67/10`) y el otorgamiento automático por trigger SQL de la insignia `tutoring_1` (*Primera tutoría realizada*), poblando `tutor_reputation_public` y `tutor_statistics_view`. Las otras dos sesiones aceptadas (**Programación de Algoritmos** y **Programación de Base de Datos**) permanecen en estado `accepted` respetando su horario programado y pueden completarse/valorarse desde la interfaz o re-ejecutando el script una vez cumplidos sus 15 minutos.
+- **Metas adaptativas (`adaptive_learning_goals`):** 3 objetivos activos en el piloto de Cálculo (`chain`, `power-rule` y `optimization`) para `qa.alumno1`, `qa.alumno2` y `qa.tutor`.
+- **Perfiles QA completos y avatares:** las 4 cuentas QA quedaron con `profile_completed = true`, sede, biografía marcada `[PRUEBA]` y avatares genéricos de InterAula (`/avatars/preset-1.svg`, `preset-2.svg`, `preset-4.svg` y `preset-5.svg`).
+
+Comandos de validación desde `backend`:
+
+```powershell
+node node_modules/tsx/dist/cli.mjs src/scripts/seedModuleQaComplement.ts plan
+node node_modules/tsx/dist/cli.mjs src/scripts/seedModuleQaComplement.ts apply
+node node_modules/tsx/dist/cli.mjs src/scripts/seedModuleQaComplement.ts verify
+```
