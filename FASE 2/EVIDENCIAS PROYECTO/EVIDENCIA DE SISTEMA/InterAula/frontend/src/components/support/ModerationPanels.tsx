@@ -1,6 +1,8 @@
 import {useEffect,useState,type FormEvent} from 'react';
 import {Link} from 'react-router-dom';
 import {moderationService,MEASURE_LABELS,type Measure,type MyMeasures,type CaseMeasures} from '../../services/moderation.service';
+import {adminService} from '../../services/admin.service';
+import {useWorkspaceAccess} from '../../context/WorkspaceAccessContext';
 import type {Incident} from '../../types/support';
 const date=(value:string)=>new Date(value).toLocaleString('es-CL');
 function MeasureCard({item}:{item:Measure}){
@@ -25,10 +27,23 @@ export function MyMeasuresPanel(){
  </section>;
 }
 export function CaseModerationPanel({detail,context,onChanged}:{detail:Incident;context:CaseMeasures;onChanged:()=>void}){
+ const {access}=useWorkspaceAccess();
  const [severity,setSeverity]=useState('minor'),[scope,setScope]=useState('tutoring'),[days,setDays]=useState(7),[subjectId,setSubjectId]=useState(''),[reason,setReason]=useState(''),[message,setMessage]=useState('');
  const [duplicateOf,setDuplicateOf]=useState(''),[distinctFact,setDistinctFact]=useState(false),[confirmed,setConfirmed]=useState(false),[outcome,setOutcome]=useState('uphold'),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [unbanOpen,setUnbanOpen]=useState(false),[unbanReason,setUnbanReason]=useState(''),[unbanConfirmed,setUnbanConfirmed]=useState(false),[unbanError,setUnbanError]=useState('');
+ const activeAccountBan=context.measures.find(m=>m.scope==='account'&&m.active===true&&!m.revokedAt)||null;
+ const isAdmin=Boolean(access?.canManageCatalog);
  const decisionAllowed=context.canSanction&&detail.assignedToMe&&['under_review','awaiting_reply'].includes(detail.status);
  const appeal=context.needsMeasureAppeal;
+ async function submitUnban(event:FormEvent){
+  event.preventDefault();if(!activeAccountBan||busy||!unbanConfirmed||unbanReason.trim().length<40)return;
+  setBusy(true);setUnbanError('');
+  try{
+   await adminService.restore(activeAccountBan.id,{reason:unbanReason.trim(),confirmed:true});
+   setUnbanOpen(false);setUnbanReason('');setUnbanConfirmed(false);
+   window.dispatchEvent(new Event('interaula:moderation-change'));window.dispatchEvent(new Event('interaula:inbox-change'));onChanged();
+  }catch(e:any){setUnbanError(e.message||'No pudimos quitar el ban.');}finally{setBusy(false);}
+ }
  async function submit(event:FormEvent){event.preventDefault();if(!confirmed||busy)return;setBusy(true);setError('');
   try{if(appeal)await moderationService.appeal(detail.id,detail.revision,outcome,reason,message);
    else await moderationService.decide(detail.id,detail.revision,{severity,reason,message,...(duplicateOf?{duplicateOf}:{}),distinctFact,
@@ -38,6 +53,15 @@ export function CaseModerationPanel({detail,context,onChanged}:{detail:Incident;
  }
  return <section className="ia-moderation-panel" aria-labelledby="case-measures-title"><h3 id="case-measures-title">Medidas de este expediente</h3>
   {context.measures.map(item=><MeasureCard key={item.id} item={item}/>)}
+  {isAdmin&&activeAccountBan&&<div className="ia-support-card">
+   <div className="ia-support-heading"><strong>Suspensión de cuenta vigente</strong>{!unbanOpen&&<button type="button" className="ia-btn-primary" disabled={busy} onClick={()=>setUnbanOpen(true)}>Quitar ban</button>}</div>
+   {unbanOpen&&<form onSubmit={submitUnban}>
+    <label>Motivo para quitar el ban ({unbanReason.trim().length} / 40 caracteres mínimos)<textarea required rows={3} minLength={40} maxLength={2000} disabled={busy} placeholder="Indica por qué se acepta la apelación o se levanta la suspensión..." value={unbanReason} onChange={e=>setUnbanReason(e.target.value)}/></label>
+    <label className="ia-support-check"><input type="checkbox" checked={unbanConfirmed} disabled={busy} onChange={e=>setUnbanConfirmed(e.target.checked)} required/>Confirmo retirar el ban y devolver el acceso a esta cuenta.</label>
+    {unbanError&&<p role="alert">{unbanError}</p>}
+    <div className="ia-support-actions"><button type="submit" className="ia-btn-primary" disabled={busy||!unbanConfirmed||unbanReason.trim().length<40}>{busy?'Quitando ban…':'Confirmar quitar ban'}</button><button type="button" disabled={busy} onClick={()=>setUnbanOpen(false)}>Cancelar</button></div>
+   </form>}
+  </div>}
   {context.finding?.overturnedAt&&<p>El incumplimiento confirmado fue revocado en la revisión independiente.</p>}
   {appeal&&!context.canSanction&&detail.role==='reviewer'&&<p>Esta apelación necesita un revisor con permiso para decidir medidas.</p>}
   {decisionAllowed&&(appeal||!context.hasMeasure&&!context.finding)&&<form onSubmit={submit}>

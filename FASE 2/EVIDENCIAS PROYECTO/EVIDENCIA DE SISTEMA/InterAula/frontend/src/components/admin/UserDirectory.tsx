@@ -87,13 +87,15 @@ export default function UserDirectory({refreshKey}:{refreshKey:number}){
       <div className="ia-workspace-badges"><span>{account.isAdmin?'Administrador':account.isProfessor?'Profesor':'Usuario'}</span>{!account.isAdmin&&!account.isProfessor&&account.isTutor&&<span>Tutor acreditado{account.verifiedSubjects?' · '+account.verifiedSubjects+' materias':''}</span>}{activeBan&&banInfo&&<span>Baneado · {banInfo.label}</span>}</div>
       {activeBan&&banInfo&&<div className="ia-admin-restriction">
        <p><strong>{banInfo.isPermanent?'Ban permanente':`Hasta ${banInfo.endsAtFormatted}`}</strong>{banInfo.remainingText?` · ${banInfo.remainingText}`:''}</p>
-       {activeBan.appealed&&<p>El usuario envió una apelación. <Link to={'/admin?section=incidents&case='+encodeURIComponent(activeBan.caseId)}>Ver apelación en Reportes</Link></p>}
+       {activeBan.appealed&&<>
+        <p><strong>Apelación del usuario:</strong> {activeBan.appealMessage||'El usuario envió una apelación.'}</p>
+        <p><Link to={'/admin?section=incidents&case='+encodeURIComponent(activeBan.caseId)}>Abrir expediente completo en Reportes y apelaciones</Link></p>
+       </>}
       </div>}
      </div>
      <div className="ia-admin-user-actions">{account.id===user?.id?<p>Tu cuenta actual</p>:<><AccountRoleManagement account={account} disabled={busy||access?.roleSource!=='centralized'} onSaved={role=>updateRole(account.id,role)} onRefresh={()=>setRetry(value=>value+1)}/>
       {!account.isAdmin&&!activeBan&&<button type="button" className="ia-btn-secondary" disabled={busy||!data.governanceReady} onClick={()=>beginBan(account)}>Banear usuario</button>}
-      {activeBan&&activeBan.canRevoke&&<button type="button" className="ia-btn-secondary" disabled={busy||!data.governanceReady} onClick={()=>beginBan(account,activeBan)}>Quitar ban</button>}
-      {activeBan&&!activeBan.canRevoke&&<Link className="ia-btn-secondary" to={'/admin?section=incidents&case='+encodeURIComponent(activeBan.caseId)}>Revisar apelación</Link>}
+      {activeBan&&<button type="button" className="ia-btn-primary" disabled={busy||!data.governanceReady} onClick={()=>beginBan(account,activeBan)}>Quitar ban</button>}
       <button type="button" className="ia-btn-secondary" disabled={busy||!deleteReady||access?.roleSource!=='centralized'} onClick={()=>beginDelete(account)}>Eliminar usuario</button></>}</div>
     </article>;
    })}</div>
