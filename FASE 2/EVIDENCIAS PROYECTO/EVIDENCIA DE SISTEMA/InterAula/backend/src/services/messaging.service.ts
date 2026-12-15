@@ -250,7 +250,7 @@ export const messagingService = {
 
     const rowsWithOther = (convRes.data || []).map((c: any) => ({
       ...c,
-      other_user_id: otherMap.get(c.id) || user.id,
+      other_user_id: otherMap.get(c.id) || String(c.participant_key||'').split(':').slice(0,2).find(id=>id!==user.id&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) || user.id,
     }));
     const decorated = await attachProfiles(rowsWithOther, 'other_user_id', 'other_profile', token);
 

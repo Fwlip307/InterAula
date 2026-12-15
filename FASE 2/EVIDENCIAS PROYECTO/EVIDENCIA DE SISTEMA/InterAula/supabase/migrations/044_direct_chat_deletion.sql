@@ -4,6 +4,10 @@ ALTER TABLE public.direct_conversation_participants
  ADD COLUMN IF NOT EXISTS cleared_before timestamptz,
  ADD COLUMN IF NOT EXISTS hidden_at timestamptz;
 REVOKE UPDATE ON public.direct_conversation_participants FROM PUBLIC,anon,authenticated;
+-- Deletion cursors belong to one person; peers do not see each other's deletion state.
+DROP POLICY IF EXISTS direct_participants_select_own_conversations ON public.direct_conversation_participants;
+CREATE POLICY direct_participants_select_own_conversations ON public.direct_conversation_participants
+ FOR SELECT TO authenticated USING(user_id=auth.uid());
 
 CREATE OR REPLACE FUNCTION public.enforce_direct_message_integrity() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$

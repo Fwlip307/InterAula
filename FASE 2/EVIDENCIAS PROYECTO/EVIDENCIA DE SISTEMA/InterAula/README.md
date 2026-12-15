@@ -1,5 +1,18 @@
 # InterAula — Aprendizaje colaborativo para Duoc UC
 
+**Cuentas de pruebas y acciones de chat — 15 de diciembre:** se prepararon un tutor,
+dos alumnos y un profesor, con accesos privados excluidos de Git. El tutor tiene una
+acreditación simulada en Programación de Algoritmos, identificada como prueba en
+la entrega y el dictamen. La mensajería incorpora «Eliminar chat para mí» y
+«Anular envío» de mensajes propios, ambas con confirmación. La actualización
+[044](supabase/migrations/044_direct_chat_deletion.sql) debe ejecutarse en Supabase
+para habilitarlas; mientras tanto permanecen deshabilitadas. El historial del
+interlocutor se conserva al eliminar un chat y los mensajes nuevos hacen reaparecer
+la conversación. Se probaron RLS, permisos, el esquema completo y la repetición
+de la migración, además de confirmaciones, errores y diseño móvil.
+[Recorrido de módulos y activación](docs/PRUEBAS_MODULOS_2026_12_15.md).
+
+
 **Bienvenida antes del inicio — 15 de diciembre:** carrera e intereses se presentan
 en una pantalla independiente antes de cargar el panel, sus menús y las sugerencias.
 El paso se aplica a cuentas de estudiante/tutor sin preferencias, incluido el regreso

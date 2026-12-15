@@ -45,6 +45,7 @@ test('SQL 044: privacidad, historial separado, reaparición, anulación propia y
    CREATE TABLE public.direct_messages(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),conversation_id uuid REFERENCES public.direct_conversations(id),sender_id uuid REFERENCES public.profiles(id),body text NOT NULL,read_at timestamptz,created_at timestamptz DEFAULT now());
    CREATE FUNCTION public.is_direct_conversation_participant(p_id uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT EXISTS(SELECT 1 FROM direct_conversation_participants WHERE conversation_id=p_id AND user_id=auth.uid()) $$;
    ALTER TABLE public.direct_messages ENABLE ROW LEVEL SECURITY;
+   ALTER TABLE public.direct_conversation_participants ENABLE ROW LEVEL SECURITY;
    CREATE POLICY direct_messages_select_participants ON public.direct_messages FOR SELECT TO authenticated USING(public.is_direct_conversation_participant(conversation_id));
    CREATE POLICY dm_insert ON public.direct_messages FOR INSERT TO authenticated WITH CHECK(sender_id=auth.uid() AND public.is_direct_conversation_participant(conversation_id));
    GRANT SELECT,INSERT,UPDATE ON public.direct_messages TO authenticated;`);
@@ -61,6 +62,7 @@ test('SQL 044: privacidad, historial separado, reaparición, anulación propia y
   assert.equal((await db.query('SELECT id FROM direct_messages WHERE conversation_id=$1',[conv])).rows.length,0);
   await assert.rejects(db.query('UPDATE direct_conversation_participants SET cleared_before=NULL WHERE user_id=$1',[ids[0]]));
   await as(ids[1]);assert.equal((await db.query('SELECT id FROM direct_messages WHERE conversation_id=$1',[conv])).rows.length,1);
+  assert.equal((await db.query('SELECT cleared_before FROM direct_conversation_participants WHERE user_id=$1',[ids[0]])).rows.length,0);
   await assert.rejects(db.query('SELECT unsend_my_direct_message($1,$2)',[conv,old]));
   const fresh=(await db.query<any>("INSERT INTO direct_messages(conversation_id,sender_id,body) VALUES($1,$2,'Nuevo') RETURNING id",[conv,ids[1]])).rows[0].id;
   await as(ids[0]);assert.equal((await db.query('SELECT id FROM direct_messages WHERE conversation_id=$1',[conv])).rows.length,1);

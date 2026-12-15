@@ -1,0 +1,31 @@
+{
+  "isolated": true,
+  "remoteWrites": false,
+  "checks": [
+    {
+      "name": "Anular envío aparece solo en mensajes propios, confirma y conserva el mensaje del interlocutor",
+      "passed": true
+    },
+    {
+      "name": "Eliminar chat exige confirmación, retira el historial y limpia la selección y el enlace",
+      "passed": true
+    },
+    {
+      "name": "Errores de eliminación y anulación conservan la conversación y permiten cancelar o reintentar",
+      "passed": true
+    },
+    {
+      "name": "Sin la migración instalada no se ofrecen acciones que parezcan funcionar",
+      "passed": true
+    },
+    {
+      "name": "La confirmación permite teclado, mantiene el foco y cierra con Escape",
+      "passed": true
+    },
+    {
+      "name": "Chat, acciones y confirmaciones caben a 390 y 320 píxeles",
+      "passed": true
+    }
+  ],
+  "exceptions": []
+}

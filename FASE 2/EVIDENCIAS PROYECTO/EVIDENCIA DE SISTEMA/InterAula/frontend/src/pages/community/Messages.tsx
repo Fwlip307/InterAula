@@ -266,6 +266,7 @@ export default function Messages() {
     const body = draft.trim();
     try {
       const sent = await messagingService.sendMessage(activeId, body);
+      threadRevision.current++;
       setDraft('');
       setMessages((prev) => (prev.some((m) => m.id === sent.id) ? prev : [...prev, sent]));
       setConversations((prev) =>
