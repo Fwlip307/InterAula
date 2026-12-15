@@ -1,0 +1,158 @@
+{
+  "dataset": "qa-modulos-3m-20261215",
+  "verifiedAt": "2026-12-15T04:21:06.428Z",
+  "subjects": [
+    "CÁLCULO DIFERENCIAL",
+    "Programación de Algoritmos",
+    "Programación de Base de Datos"
+  ],
+  "examplesPerSubject": 3,
+  "plannedRecords": 319,
+  "byTable": {
+    "profile_offered_subjects": 6,
+    "profile_needed_subjects": 3,
+    "academic_notes": 9,
+    "forum_posts": 9,
+    "forum_replies": 27,
+    "projects": 9,
+    "project_members": 9,
+    "project_positions": 27,
+    "project_applications": 18,
+    "project_deliverables": 27,
+    "learning_paths": 9,
+    "learning_path_stages": 27,
+    "study_tasks": 9,
+    "quick_ideas": 9,
+    "tutoring_sessions": 9,
+    "tutoring_workshops": 9,
+    "workshop_enrollments": 15,
+    "community_incidents": 9,
+    "community_incident_events": 9,
+    "user_notifications": 9,
+    "direct_conversations": 9,
+    "direct_conversation_participants": 18,
+    "direct_messages": 27,
+    "platform_word_rules": 3,
+    "catalog_admin_audit": 3,
+    "inclusive_tutor_accreditations": 1
+  },
+  "sessionStates": {
+    "pending": 3,
+    "accepted": 3,
+    "cancelled": 3
+  },
+  "workshopStates": {
+    "scheduled": 5,
+    "in_progress": 1,
+    "completed": 3
+  },
+  "applicationStates": {
+    "pending": 9,
+    "accepted": 6,
+    "rejected": 3
+  },
+  "challengeStates": {
+    "null": 6,
+    "open": 1,
+    "under_review": 1,
+    "resolved": 1
+  },
+  "existingRecordsPreserved": 1595,
+  "qaOnly": true,
+  "filesChecked": 3,
+  "workflowsCompleted": 49,
+  "adaptiveAnswers": 9,
+  "chatDeletionReady": true,
+  "matching": "insufficient_data",
+  "checks": [
+    {
+      "name": "Apuntes visibles",
+      "passed": true
+    },
+    {
+      "name": "Foro visible",
+      "passed": true
+    },
+    {
+      "name": "Proyectos visibles",
+      "passed": true
+    },
+    {
+      "name": "Tutor disponible con materias acreditadas",
+      "passed": true
+    },
+    {
+      "name": "Tutorías visibles para el alumno",
+      "passed": true
+    },
+    {
+      "name": "Talleres disponibles",
+      "passed": true
+    },
+    {
+      "name": "Historial de talleres del alumno",
+      "passed": true
+    },
+    {
+      "name": "Rutas y tareas visibles",
+      "passed": true
+    },
+    {
+      "name": "Chats visibles",
+      "passed": true
+    },
+    {
+      "name": "Notificaciones visibles",
+      "passed": true
+    },
+    {
+      "name": "Reportes propios visibles",
+      "passed": true
+    },
+    {
+      "name": "Conversación con tres mensajes",
+      "passed": true
+    },
+    {
+      "name": "Otro alumno no accede a una tutoría privada",
+      "passed": true
+    },
+    {
+      "name": "Profesor ve las postulaciones de prueba",
+      "passed": true
+    },
+    {
+      "name": "Profesor accede como colaborador al taller",
+      "passed": true
+    },
+    {
+      "name": "Aprendizaje adaptativo con tres respuestas simuladas",
+      "passed": true
+    },
+    {
+      "name": "Recomendaciones personalizadas con coincidencias",
+      "passed": true
+    },
+    {
+      "name": "Alumno sin acceso administrativo",
+      "passed": true
+    },
+    {
+      "name": "PDF autorizado de [PRUEBA CALCULO]",
+      "passed": true
+    },
+    {
+      "name": "PDF autorizado de [PRUEBA ALGORITMOS]",
+      "passed": true
+    },
+    {
+      "name": "PDF autorizado de [PRUEBA DATOS]",
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Cierres y valoraciones de tutorías requieren el tiempo y las confirmaciones del flujo real; no se precargaron reseñas.",
+    "El piloto adaptativo corresponde únicamente a Cálculo.",
+    "La formación inclusiva contiene una solicitud pendiente, no una acreditación real."
+  ]
+}

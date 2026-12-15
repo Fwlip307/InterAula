@@ -1,5 +1,10 @@
 # Pruebas de módulos de InterAula — 15 de diciembre de 2026
 
+**Actualización:** las cuentas ya tienen datos simulados en tres materias y la migración
+044 de chats figura activa. Consulta [el conjunto y sus flujos](DATOS_SIMULADOS_3_MATERIAS_2026_12_15.md).
+Las instrucciones siguientes describen también el recorrido manual desde cero.
+
+
 Las cuatro cuentas fueron creadas a petición del propietario. Son cuentas de prueba
 identificadas como tales, con correo confirmado para entrar sin enviar emails.
 Los administradores anteriores se conservaron.

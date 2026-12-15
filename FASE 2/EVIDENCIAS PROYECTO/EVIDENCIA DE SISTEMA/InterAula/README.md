@@ -1,5 +1,16 @@
 # InterAula — Aprendizaje colaborativo para Duoc UC
 
+**Datos simulados por materia — 15 de diciembre:** se cargó un conjunto marcado
+como prueba para Cálculo Diferencial, Programación de Algoritmos y Programación de
+Base de Datos, con tres ejemplos principales por materia y módulo. Incluye apuntes,
+PDF, foro y desafíos, proyectos, rutas, tareas, tutorías, talleres, chats, avisos y
+reportes vinculados a las cuatro cuentas QA. Se validaron 319 registros base y sus
+flujos en PostgreSQL aislado y pasaron 21 comprobaciones sobre las API reales.
+Se conservaron 1.595 registros anteriores. Las tutorías respetan sus tiempos mínimos
+y no se inventaron reseñas. Las reglas de palabras de prueba están desactivadas.
+La migración 044 de chats ya figura activa en Supabase. [Guía del conjunto](docs/DATOS_SIMULADOS_3_MATERIAS_2026_12_15.md).
+
+
 **Cuentas de pruebas y acciones de chat — 15 de diciembre:** se prepararon un tutor,
 dos alumnos y un profesor, con accesos privados excluidos de Git. El tutor tiene una
 acreditación simulada en Programación de Algoritmos, identificada como prueba en
