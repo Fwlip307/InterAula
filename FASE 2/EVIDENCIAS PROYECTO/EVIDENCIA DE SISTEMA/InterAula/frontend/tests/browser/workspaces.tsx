@@ -20,6 +20,9 @@ import {messagingService} from '../../src/services/messaging.service';
 import {supportService} from '../../src/services/support.service';
 import {moderationService} from '../../src/services/moderation.service';
 import {forumService} from '../../src/services/forum.service';
+import {announceInventoryChange} from '../../src/utils/inventoryUpdates';
+import {ApiError} from '../../src/lib/apiClient';
+import type {InterestPreferences} from '../../src/types/recommendations';
 import {getVisualWelcomeStorageKey} from '../../src/utils/visualPreferences';
 
 type Role='student'|'professor'|'admin'|'both';
@@ -31,7 +34,11 @@ const id=(who:Role)=>'00000000-0000-4000-8000-'+({student:'000000070010',profess
 const serverRole=()=>{const value=effectiveRole||role;return options.revoked&&value==='professor'?'user':value==='student'?'user':value==='both'?'admin':value;};
 const access=()=>({role:serverRole(),canManageCatalog:serverRole()==='admin',canReviewTutors:serverRole()==='professor',schemaReady:!options.schemaMissing,roleSource:options.centralized?'centralized':'legacy',canReviewIncidents:!!options.centralized&&serverRole()==='admin',...(options.restricted?{accountRestricted:true}:{})});
 const user=()=>({id:id(role),email:role+'@isolated.example.test',user_metadata:{display_name:role==='professor'?'Profesora de prueba':role==='admin'?'Administración de prueba':'Cuenta de prueba'},app_metadata:{}});
-const profile=()=>({...user(),display_name:user().user_metadata.display_name,institution:options.emptyInstitution?'':'Duoc UC',career:'Ingeniería en Informática',accessibility_preferences:{themeMode:'light',visualOnboardingCompleted:true}});
+let savedCareer='Ingeniería en Informática';
+let savedInterests:InterestPreferences={revision:1,personalization_enabled:true,discoverable:false,interest:[],learn:[],teach:[]};
+let preferenceFailureConsumed=false,preferenceLoadFailureConsumed=false,topicLoadFailureConsumed=false;
+const interestTopics=Array.from({length:15},(_,index)=>({id:index===0?'programacion':index===1?'diseno':'tema-'+index,name:index===0?'Programación':index===1?'Diseño':'Tema académico '+index,category:'Área académica',aliases:[]}));
+const profile=()=>({...user(),display_name:user().user_metadata.display_name,institution:options.emptyInstitution?'':'Duoc UC',career:savedCareer,accessibility_preferences:{themeMode:'light',visualOnboardingCompleted:true}});
 const initialRequest=()=>({id:'00000000-0000-4000-8000-000000070020',tutor_id:id('student'),subject_id:subject.id,status:'under_review',practical_exercise_title:'Resolver el caso de prueba',practical_submission:'Solución sintética para validar la interfaz.',defense_notes:'Defensa sintética para validar la interfaz.',reviewer_feedback:null,reviewed_by:null,reviewed_at:null,assigned_validator_id:id(role),created_at:'2026-11-29T12:00:00Z',updated_at:'2026-11-30T12:00:00Z',subject,tutor:{id:id('student'),display_name:'Tutor de prueba'}});
 let requests:any[]=[];
 let restrictions:any[]=[],rules:any[]=[];
@@ -108,7 +115,7 @@ Object.assign(verificationService,{
   assignPracticalExercise:async(requestId:string,title:string)=>{record('assign-exercise',{requestId,title});requests=requests.map(item=>({...item,practical_exercise_title:title}));return requests[0];},
   reviewVerificationRequest:async(requestId:string,document:any)=>{record('review',{requestId,document});requests=requests.map(item=>({...item,status:document.status,reviewer_feedback:document.reviewer_feedback,reviewed_at:'2026-11-30T13:00:00Z',reviewed_by:id(role),reviewer:profile()}));return requests[0];},
 });
-Object.assign(profileService,{getMyProfile:async()=>profile(),getSubjects:async()=>[subject],updateMyProfile:async()=>profile(),getOfferedSubjects:async()=>options.tutorVerified?[{id:subject.id,profile_id:id('student'),subject_id:subject.id,subject,is_verified:true,level:'basic'}]:[],getNeededSubjects:async()=>[]});
+Object.assign(profileService,{getMyProfile:async()=>profile(),getSubjects:async()=>[subject],updateMyProfile:async(document:any)=>{record('save-profile',document);if(options.profileSaveError)throw Error('No se pudo guardar la carrera.');savedCareer=document.career??savedCareer;return profile();},getOfferedSubjects:async()=>options.tutorVerified?[{id:subject.id,profile_id:id('student'),subject_id:subject.id,subject,is_verified:true,level:'basic'}]:[],getNeededSubjects:async()=>[]});
 Object.assign(projectService,{getMyProjects:async()=>[]});
 const note=()=>({id:'00000000-0000-4000-8000-000000070110',authorId:id(role),authorName:'Profesor de prueba',authorInstitution:'Duoc UC',subjectId:subject.id,subjectName:subject.name,career:'Ingeniería en Informática',category:'Apunte de Clase',folder:'General',title:'Apunte docente de prueba',summary:'Una explicación para la comunidad.',contentHtml:'<p>Contenido académico de prueba.</p>',contentMarkdown:'Contenido académico de prueba.',contentJson:{},sourceType:'editor',fileUrl:null,fileName:null,fileMime:null,fileSize:0,fileExtension:null,tags:[],visibility:'public',isDraft:false,downloadsCount:0,version:1,createdAt:'2026-12-12T12:00:00Z',updatedAt:'2026-12-12T12:00:00Z'});
 Object.assign(notesService,{getNotes:async()=>options.filledNotes?[note()]:[],getMyNotes:async()=>options.filledNotes?[note()]:[],createNote:async(document:any)=>{record('create-note',document);return {...note(),title:document.title};},updateNote:async(_id:string,document:any)=>{record('update-note',document);return {...note(),title:document.title};},deleteNote:async(noteId:string)=>{record('delete-note',{noteId});return {success:true};}});
@@ -118,11 +125,31 @@ const workshop=()=>({id:'00000000-0000-4000-8000-000000070120',room_id:'ia-isola
 Object.assign(workshopService,{professorContext:async()=>({ready:!options.roleAreasMissing}),getUpcomingWorkshops:async()=>[workshop()],getProfessorWorkshopById:async(workshopId:string)=>{record('professor-room',{workshopId});if(options.roleAreasMissing||workshopId!==workshop().id)throw Error('Solo puedes entrar como profesor a un taller autorizado.');return {...workshop(),professor_observer:true};}});
 Object.assign(tutoringService,{getSessionById:async()=>{record('private-session-request');throw Error('Sesión privada no disponible.');},getRoomSignals:async()=>[],setRoomSignal:async()=>({})});
 Object.assign(learningSpaceService,{getOverview:async()=>({paths:[],tasks:[],assessments:[],config:{}})});
-Object.assign(recommendationsService,{getFeed:async()=>({mode:'starter',items:[],personalizationEnabled:false,hiddenCount:0}),
+Object.assign(recommendationsService,{
+ getTopics:async()=>{record('interest-topics');if(options.topicLoadError&&!topicLoadFailureConsumed){topicLoadFailureConsumed=true;throw Error('No se pudo cargar el catálogo.');}return interestTopics;},
+ getPreferences:async()=>{record('interest-preferences');if(options.preferencesDelayed)await new Promise(resolve=>setTimeout(resolve,500));if(options.preferenceLoadError&&!preferenceLoadFailureConsumed){preferenceLoadFailureConsumed=true;throw Error('No se pudieron cargar los intereses.');}return structuredClone(savedInterests);},
+ savePreferences:async(document:InterestPreferences)=>{
+  record('save-interests',structuredClone(document));
+  if(options.preferenceConflict)throw new ApiError('Tus intereses cambiaron en otra ventana.',409);
+  if(options.preferenceSaveError&&!preferenceFailureConsumed){preferenceFailureConsumed=true;throw Error('No pudimos guardar tus intereses. Tu selección sigue aquí.');}
+  savedInterests={...structuredClone(document),revision:document.revision+1};announceInventoryChange('/recommendations/preferences');return structuredClone(savedInterests);
+ },
+ getFeed:async()=>{record('recommendation-feed');return {mode:savedInterests.interest.length?'personalized':'starter',items:savedInterests.interest.length?[{id:'synthetic-interest-note',kind:'note',title:'Introducción a programación',summary:'Contenido sintético relacionado con el tema elegido.',href:'/notes',reason:'Coincide con tus intereses',topics:['programacion']}]:[],personalizationEnabled:true,hiddenCount:0};},
  getCommunity:async()=>({preferences:{institutionId:'ies_111',campusId:null,scope:'all',modality:'any'},activationRequired:false}),
  saveCommunity:async(preferences:any)=>{record('community-save',preferences);return {preferences,activationRequired:false};},
 });
-Object.assign(messagingService,{getUnreadCount:async()=>({unreadCount:0})});
+let chatHidden=false,chatMessages:any[]=[];
+const chatId='00000000-0000-4000-8000-000000078001';
+const chat=()=>({id:chatId,context_type:'general',context_id:null,context_label:'Conversación académica',last_message_at:'2026-12-15T10:00:00Z',last_message_preview:chatMessages.at(-1)?.body||'',unread_count:0,can_delete:!options.chatFeatureMissing,other_participant:{id:id('professor'),display_name:'Tutor de pruebas',institution:'Duoc UC'},created_at:'2026-12-15T10:00:00Z',updated_at:'2026-12-15T10:00:00Z'});
+Object.assign(messagingService,{
+ getUnreadCount:async()=>({unreadCount:0}),
+ listConversations:async()=>options.messageFixtures&&!chatHidden?[chat()]:[],
+ getMessages:async()=>structuredClone(chatMessages),
+ markAsRead:async()=>({updated:0}),
+ subscribeToConversation:()=>()=>{},
+ deleteConversation:async(conversationId:string)=>{record('delete-chat',{conversationId});if(options.chatDeleteError)throw Error('No pudimos eliminar el chat. Inténtalo nuevamente.');chatHidden=true;return {deleted:true,id:conversationId};},
+ unsendMessage:async(conversationId:string,messageId:string)=>{record('unsend-message',{conversationId,messageId});if(options.chatUnsendError)throw Error('No pudimos anular el mensaje. Inténtalo nuevamente.');const message=chatMessages.find(m=>m.id===messageId);if(message?.sender_id!==id(role))throw Error('Solo puedes anular tus propios mensajes.');chatMessages=chatMessages.filter(m=>m.id!==messageId);return {deleted:true,id:messageId};},
+});
 Object.assign(supportService,{inbox:async()=>({unreadCount:0,items:[],canReview:!!options.centralized,limit:100}),list:async()=>({canReview:!!options.centralized,items:[incident()]}),detail:async()=>incident(),act:async(_id:string,action:string)=>{record('incident-action',{action});if(action==='claim')claimed=true;if(action==='resolve')resolvedCase=true;return incident();}});
 Object.assign(moderationService,{context:async()=>({canSanction:true,canSuspendAccounts:true,hasMeasure:false,needsMeasureAppeal:false,finding:null,relatedFindings:[],subjects:[],measures:[]})});
 Object.assign(moderationService,{summary:async()=>({enabled:true,account:Boolean(options.restricted),tutoring:false,community:false}),mine:async()=>({summary:{enabled:true,account:Boolean(options.restricted),tutoring:false,community:false},strikes:0,windowDays:90,items:[]})});
@@ -134,6 +161,10 @@ window.fetch=(input,init)=>{const url=new URL(typeof input==='string'?input:inpu
   calls,
   mount(nextRole:Role,path:string,nextOptions:Record<string,boolean>={}){
     root?.unmount();role=nextRole;effectiveRole=null;authLoads=0;tokenVersion=0;options=nextOptions;requests=[initialRequest()];restrictions=[];rules=[];proposals=[initialProposal()];managedRole='user';claimed=false;resolvedCase=false;accountDeleted=false;subjectDeleted=false;roleConflictConsumed=false;calls.length=0;
+    chatHidden=false;chatMessages=[{id:'00000000-0000-4000-8000-000000078010',conversation_id:chatId,sender_id:id(role),body:'Mensaje mío para anular',read_at:null,created_at:'2026-12-15T10:00:00Z'},{id:'00000000-0000-4000-8000-000000078011',conversation_id:chatId,sender_id:id('professor'),body:'Respuesta del tutor que se conserva',read_at:null,created_at:'2026-12-15T10:01:00Z'}];
+    savedCareer=options.emptyCareer?'':'Ingeniería en Informática';preferenceFailureConsumed=false;preferenceLoadFailureConsumed=false;topicLoadFailureConsumed=false;
+    savedInterests={revision:options.welcomeNeeded?0:1,personalization_enabled:!options.personalizationDisabled,discoverable:false,interest:options.existingInterest?['programacion']:[],learn:options.existingLearn?['diseno']:[],teach:[]};
+    if(!options.keepWelcomeDismissal)sessionStorage.removeItem('ia_interest_welcome_later:'+id(role));
     if(!options.keepForumData){forumPosts=initialForumPosts();forumReplies=[];nextForumPost=3;}
     if(!options.keepPreference)sessionStorage.removeItem(`interaula:workspace:${id(role)}`);
     localStorage.setItem(getVisualWelcomeStorageKey(id(role)),'true');

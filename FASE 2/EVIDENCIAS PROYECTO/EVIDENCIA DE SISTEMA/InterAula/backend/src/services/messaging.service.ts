@@ -31,6 +31,7 @@ export interface DirectConversationDTO {
   last_message_at: string;
   last_message_preview: string;
   unread_count: number;
+  can_delete: boolean;
   other_participant: DirectConversationParticipantDTO;
   created_at: string;
   updated_at: string;
@@ -110,7 +111,12 @@ const localState: LocalStoreState = {
   profiles: new Map(),
 };
 
+const clearedMessages=new Map<string,string>(),hiddenChats=new Set<string>();
+const memberKey=(conversationId:string,userId:string)=>conversationId+':'+userId;
+const visibleMessages=(messages:DirectMessageDTO[],conversationId:string,userId:string)=>messages.filter(m=>!clearedMessages.has(memberKey(conversationId,userId))||m.created_at>clearedMessages.get(memberKey(conversationId,userId))!);
+
 export function __resetLocalMessagingForTests() {
+  clearedMessages.clear();hiddenChats.clear();
   localState.conversations.clear();
   localState.messages.clear();
   localState.profiles.clear();
@@ -132,13 +138,46 @@ function profileLabel(profile: any): DirectConversationParticipantDTO {
 }
 
 export const messagingService = {
+  async deletionReady(token:string):Promise<boolean>{
+    if(env.persistenceMode==='local')return true;
+    const r=await clientFor(token).rpc('direct_chat_deletion_version');
+    if(isMissingRpcError(r.error))return false;
+    if(r.error)mapSchemaError(r.error,'No pudimos comprobar la eliminación de chats.');
+    return Number(r.data)>=44;
+  },
+  async unsendMessage(user:AuthenticatedUser,token:string,conversationId:string,messageId:string){
+    if(env.persistenceMode==='local'){
+      const conv=localState.conversations.get(conversationId),messages=localState.messages.get(conversationId)||[];
+      const message=visibleMessages(messages,conversationId,user.id).find(m=>m.id===messageId&&m.sender_id===user.id);
+      if(!conv?.participants.includes(user.id)||!message)throw new HttpError(403,'Solo puedes anular tus propios mensajes.');
+      const remaining=messages.filter(m=>m.id!==messageId);localState.messages.set(conversationId,remaining);
+      conv.last_message_preview=remaining.at(-1)?.body.slice(0,160)||'';conv.last_message_at=remaining.at(-1)?.created_at||conv.created_at;
+      return {deleted:true,id:messageId};
+    }
+    const r=await clientFor(token).rpc('unsend_my_direct_message',{p_conversation:conversationId,p_message:messageId});
+    if(isMissingRpcError(r.error))throw new HttpError(503,'Anular el envío aún no está disponible.','CHAT_DELETION_NOT_READY');
+    if(r.error)mapSchemaError(r.error,'No pudimos anular el mensaje. Inténtalo nuevamente.');
+    return r.data;
+  },
+  async deleteConversation(user:AuthenticatedUser,token:string,conversationId:string){
+    if(env.persistenceMode==='local'){
+      const conv=localState.conversations.get(conversationId);
+      if(!conv?.participants.includes(user.id))throw new HttpError(403,'No tienes acceso a esta conversación privada.');
+      clearedMessages.set(memberKey(conversationId,user.id),new Date().toISOString());hiddenChats.add(memberKey(conversationId,user.id));
+      return {deleted:true,id:conversationId};
+    }
+    const r=await clientFor(token).rpc('delete_my_direct_conversation',{p_id:conversationId});
+    if(isMissingRpcError(r.error))throw new HttpError(503,'La eliminación de chats aún no está disponible.','CHAT_DELETION_NOT_READY');
+    if(r.error)mapSchemaError(r.error,'No pudimos eliminar el chat. Inténtalo nuevamente.');
+    return r.data;
+  },
   async listConversations(user: AuthenticatedUser, token: string): Promise<DirectConversationDTO[]> {
     if (env.persistenceMode === 'local') {
       const items: DirectConversationDTO[] = [];
       for (const conv of localState.conversations.values()) {
-        if (!conv.participants.includes(user.id)) continue;
+        if (!conv.participants.includes(user.id)||hiddenChats.has(memberKey(conv.id,user.id))) continue;
         const otherId = conv.participants.find((p) => p !== user.id) || user.id;
-        const msgs = localState.messages.get(conv.id) || [];
+        const msgs = visibleMessages(localState.messages.get(conv.id) || [],conv.id,user.id);
         const unread = msgs.filter((m) => m.sender_id !== user.id && !m.read_at).length;
         items.push({
           id: conv.id,
@@ -146,8 +185,9 @@ export const messagingService = {
           context_id: conv.context_id,
           context_label: conv.context_label,
           last_message_at: conv.last_message_at,
-          last_message_preview: conv.last_message_preview,
+          last_message_preview: msgs.at(-1)?.body.slice(0,160)||'',
           unread_count: unread,
+          can_delete:true,
           other_participant:
             localState.profiles.get(otherId) || { id: otherId, display_name: 'Estudiante de InterAula' },
           created_at: conv.created_at,
@@ -160,12 +200,13 @@ export const messagingService = {
     const myRes = await runWithPermissionFallback(token, async (db) =>
       db
         .from('direct_conversation_participants')
-        .select('conversation_id')
+        .select('*')
         .eq('user_id', user.id)
     );
 
     if (myRes.error) mapSchemaError(myRes.error, 'No pudimos cargar tus conversaciones.');
-    const ids = (myRes.data || []).map((row: any) => row.conversation_id);
+    const mine=new Map<string,any>((myRes.data||[]).map((r:any)=>[r.conversation_id,r]));
+    const ids = (myRes.data || []).filter((row:any)=>!row.hidden_at).map((row: any) => row.conversation_id);
     if (!ids.length) return [];
 
     const [convRes, partRes, unreadRes] = await Promise.all([
@@ -185,7 +226,7 @@ export const messagingService = {
       runWithPermissionFallback(token, async (db) =>
         db
           .from('direct_messages')
-          .select('id, conversation_id, sender_id, read_at')
+          .select('id, conversation_id, sender_id, read_at, created_at')
           .in('conversation_id', ids)
           .neq('sender_id', user.id)
           .is('read_at', null)
@@ -203,6 +244,7 @@ export const messagingService = {
 
     const unreadCountMap = new Map<string, number>();
     for (const msg of unreadRes.data || []) {
+      if(mine.get(msg.conversation_id)?.cleared_before&&msg.created_at<=mine.get(msg.conversation_id).cleared_before)continue;
       unreadCountMap.set(msg.conversation_id, (unreadCountMap.get(msg.conversation_id) || 0) + 1);
     }
 
@@ -212,14 +254,16 @@ export const messagingService = {
     }));
     const decorated = await attachProfiles(rowsWithOther, 'other_user_id', 'other_profile', token);
 
+    const canDelete=await this.deletionReady(token);
     return decorated.map((c: any) => ({
       id: c.id,
       context_type: c.context_type || 'general',
       context_id: c.context_id || null,
       context_label: c.context_label || null,
       last_message_at: c.last_message_at,
-      last_message_preview: c.last_message_preview || '',
+      last_message_preview: mine.get(c.id)?.cleared_before&&c.last_message_at<=mine.get(c.id).cleared_before?'':c.last_message_preview || '',
       unread_count: unreadCountMap.get(c.id) || 0,
+      can_delete:canDelete,
       other_participant: profileLabel({ id: c.other_user_id, ...c.other_profile }),
       created_at: c.created_at,
       updated_at: c.updated_at,
@@ -264,6 +308,7 @@ export const messagingService = {
         localState.conversations.set(existing.id, existing);
         localState.messages.set(existing.id, []);
       }
+      hiddenChats.delete(memberKey(existing.id,user.id));
       if (dto.initial_message) {
         await this.sendMessage(user, token, existing.id, dto.initial_message);
       }
@@ -375,6 +420,8 @@ export const messagingService = {
       throw new HttpError(500, 'No pudimos confirmar el identificador de la conversación.');
     }
 
+    const reopened=await client.rpc('reopen_my_direct_conversation',{p_id:conversationId});
+    if(reopened.error&&!isMissingRpcError(reopened.error))mapSchemaError(reopened.error,'No pudimos abrir el chat.');
     if (dto.initial_message) {
       await this.sendMessage(user, token, conversationId, dto.initial_message);
     }
@@ -392,6 +439,7 @@ export const messagingService = {
       last_message_at: now,
       last_message_preview: dto.initial_message?.slice(0, 160) || '',
       unread_count: 0,
+      can_delete:await this.deletionReady(token),
       other_participant: profileLabel(targetProfile),
       created_at: now,
       updated_at: now,
@@ -405,13 +453,13 @@ export const messagingService = {
       if (!conv.participants.includes(user.id)) {
         throw new HttpError(403, 'No tienes acceso a esta conversación privada.');
       }
-      return [...(localState.messages.get(conversationId) || [])].slice(-200);
+      return visibleMessages(localState.messages.get(conversationId) || [],conversationId,user.id).slice(-200);
     }
 
     const partRes = await runWithPermissionFallback(token, async (db) =>
       db
         .from('direct_conversation_participants')
-        .select('conversation_id')
+        .select('*')
         .eq('conversation_id', conversationId)
         .eq('user_id', user.id)
         .maybeSingle()
@@ -420,14 +468,16 @@ export const messagingService = {
     if (partRes.error) mapSchemaError(partRes.error, 'No pudimos validar tu acceso a la conversación.');
     if (!partRes.data) throw new HttpError(403, 'No tienes acceso a esta conversación privada.');
 
-    const msgRes = await runWithPermissionFallback(token, async (db) =>
-      db
+    const msgRes = await runWithPermissionFallback(token, async (db) =>{
+      let query=db
         .from('direct_messages')
         .select('id, conversation_id, sender_id, body, read_at, created_at')
         .eq('conversation_id', conversationId)
         .order('created_at', { ascending: false })
-        .limit(200)
-    );
+        .limit(200);
+      if(partRes.data.cleared_before)query=query.gt('created_at',partRes.data.cleared_before);
+      return query;
+    });
 
     if (msgRes.error) mapSchemaError(msgRes.error, 'No pudimos cargar el historial de mensajes.');
     return [...(msgRes.data || [])].reverse() as DirectMessageDTO[];
@@ -456,6 +506,7 @@ export const messagingService = {
         read_at: null,
         created_at: new Date().toISOString(),
       };
+      for(const participant of conv.participants)hiddenChats.delete(memberKey(conversationId,participant));
       const list = localState.messages.get(conversationId) || [];
       list.push(msg);
       localState.messages.set(conversationId, list);
@@ -468,7 +519,7 @@ export const messagingService = {
     const partRes = await runWithPermissionFallback(token, async (db) =>
       db
         .from('direct_conversation_participants')
-        .select('conversation_id')
+        .select('*')
         .eq('conversation_id', conversationId)
         .eq('user_id', user.id)
         .maybeSingle()
@@ -502,7 +553,7 @@ export const messagingService = {
         throw new HttpError(403, 'No tienes acceso a esta conversación privada.');
       }
       let updated = 0;
-      for (const msg of localState.messages.get(conversationId) || []) {
+      for (const msg of visibleMessages(localState.messages.get(conversationId) || [],conversationId,user.id)) {
         if (msg.sender_id !== user.id && !msg.read_at) {
           msg.read_at = now;
           updated++;
@@ -514,7 +565,7 @@ export const messagingService = {
     const partRes = await runWithPermissionFallback(token, async (db) =>
       db
         .from('direct_conversation_participants')
-        .select('conversation_id')
+        .select('*')
         .eq('conversation_id', conversationId)
         .eq('user_id', user.id)
         .maybeSingle()
@@ -523,15 +574,17 @@ export const messagingService = {
     if (partRes.error) mapSchemaError(partRes.error, 'No pudimos validar tu participación.');
     if (!partRes.data) throw new HttpError(403, 'No tienes acceso a esta conversación.');
 
-    const msgRes = await runWithPermissionFallback(token, async (db) =>
-      db
+    const msgRes = await runWithPermissionFallback(token, async (db) =>{
+      let query=db
         .from('direct_messages')
         .update({ read_at: now })
         .eq('conversation_id', conversationId)
         .neq('sender_id', user.id)
         .is('read_at', null)
-        .select('id')
-    );
+        .select('id');
+      if(partRes.data.cleared_before)query=query.gt('created_at',partRes.data.cleared_before);
+      return query;
+    });
 
     if (msgRes.error) mapSchemaError(msgRes.error, 'No pudimos actualizar el estado de lectura.');
 

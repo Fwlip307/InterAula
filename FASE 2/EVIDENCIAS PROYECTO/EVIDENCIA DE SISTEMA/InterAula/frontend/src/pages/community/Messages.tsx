@@ -48,6 +48,27 @@ export default function Messages() {
   const [loadingList, setLoadingList] = useState(true);
   const [loadingThread, setLoadingThread] = useState(false);
   const [sending, setSending] = useState(false);
+  const [unsending,setUnsending]=useState<string|null>(null),[unsendTarget,setUnsendTarget]=useState<DirectMessage|null>(null);
+  const threadRevision=useRef(0);
+  const actionDialog=useRef<HTMLElement>(null),dialogBusy=useRef(false);
+  const [confirmDelete,setConfirmDelete]=useState(false),[deleting,setDeleting]=useState(false),[deleteError,setDeleteError]=useState(''),[notice,setNotice]=useState('');
+  useEffect(()=>{dialogBusy.current=deleting||!!unsending;},[deleting,unsending]);
+  useEffect(()=>{
+    if(!confirmDelete&&!unsendTarget)return;
+    const previous=document.activeElement as HTMLElement|null;
+    actionDialog.current?.querySelector<HTMLButtonElement>('button')?.focus();
+    const trap=(event:KeyboardEvent)=>{
+      if(event.key==='Escape'&&!dialogBusy.current){setConfirmDelete(false);setUnsendTarget(null);}
+      if(event.key!=='Tab')return;
+      const buttons=actionDialog.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
+      if(!buttons?.length){event.preventDefault();return;}
+      const first=buttons[0],last=buttons[buttons.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+    };
+    document.addEventListener('keydown',trap);
+    return()=>{document.removeEventListener('keydown',trap);if(previous?.isConnected)previous.focus();};
+  },[confirmDelete,unsendTarget]);
   const [realtimeLive, setRealtimeLive] = useState(false);
   const [error, setError] = useState('');
   const [mobileView, setMobileView] = useState<'list' | 'thread'>('list');
@@ -149,6 +170,7 @@ export default function Messages() {
     const unsubscribe = messagingService.subscribeToConversation(
       activeId,
       (incoming) => {
+        threadRevision.current++;
         setMessages((prev) => (prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]));
         setConversations((prev) =>
           prev
@@ -176,8 +198,22 @@ export default function Messages() {
       }
     );
 
+    const refresh=async()=>{
+      if(document.visibilityState!=='visible')return;
+      const revision=threadRevision.current;
+      try{
+        const [rows,conversations]=await Promise.all([messagingService.getMessages(activeId),messagingService.listConversations()]);
+        if(!live||revision!==threadRevision.current)return;
+        setMessages(rows);setConversations(conversations);
+        if(!conversations.some(c=>c.id===activeId)){setActiveId('');setMobileView('list');}
+        window.dispatchEvent(new Event('interaula:inbox-change'));
+      }catch{/* Keep the last confirmed conversation during temporary disconnections. */}
+    };
+    const timer=setInterval(()=>void refresh(),8000);
+    const onVisible=()=>void refresh();
+    window.addEventListener('focus',onVisible);document.addEventListener('visibilitychange',onVisible);
     return () => {
-      live = false;
+      live = false;clearInterval(timer);window.removeEventListener('focus',onVisible);document.removeEventListener('visibilitychange',onVisible);
       unsubscribe();
     };
   }, [activeId, user?.id]);
@@ -248,6 +284,33 @@ export default function Messages() {
     }
   }
 
+  async function handleUnsend(){
+    if(!unsendTarget||unsending)return;
+    setUnsending(unsendTarget.id);setDeleteError('');
+    try{
+      await messagingService.unsendMessage(unsendTarget.conversation_id,unsendTarget.id);
+      threadRevision.current++;
+      setMessages(current=>current.filter(m=>m.id!==unsendTarget.id));setUnsendTarget(null);
+      const refreshed=await messagingService.listConversations().catch(()=>null);if(refreshed)setConversations(refreshed);
+      window.dispatchEvent(new Event('interaula:inbox-change'));setNotice('Se anuló el envío del mensaje para ambos participantes.');
+    }catch(cause){setDeleteError(cause instanceof Error?cause.message:'No pudimos anular el mensaje. Inténtalo nuevamente.');}
+    finally{setUnsending(null);}
+  }
+
+  async function handleDeleteChat(){
+    if(!activeId||deleting||sending)return;
+    const conversationId=activeId;setDeleting(true);setDeleteError('');
+    try{
+      await messagingService.deleteConversation(conversationId);
+      threadRevision.current++;
+      setConversations(current=>current.filter(c=>c.id!==conversationId));
+      setActiveId('');setMessages([]);setDraft('');setMobileView('list');setConfirmDelete(false);
+      setSearchParams({}, {replace:true});setNotice('El chat se eliminó de tu cuenta.');
+      window.dispatchEvent(new Event('interaula:inbox-change'));
+    }catch(cause){setDeleteError(cause instanceof Error?cause.message:'No pudimos eliminar el chat. Inténtalo nuevamente.');}
+    finally{setDeleting(false);}
+  }
+
   async function handleStartWithContact(contact: DirectParticipant) {
     if (creatingChatId) return;
     setCreatingChatId(contact.id);
@@ -302,6 +365,7 @@ export default function Messages() {
         </div>
       </header>
 
+      {notice&&<p className="ia-messages-notice" role="status">{notice}</p>}
       {error && (
         <div role="alert" className="ia-assess-alert ia-assess-alert--error">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -440,9 +504,11 @@ export default function Messages() {
                   </div>
                 </div>
 
+                <div className="ia-messages-thread-actions">
+                <button type="button" className="ia-btn-secondary" disabled={sending||deleting||!activeConversation.can_delete} title={!activeConversation.can_delete?'La eliminación de chats aún no está disponible.':undefined} onClick={()=>{setDeleteError('');setConfirmDelete(true);}}>Eliminar chat</button>
                 <span className="ia-messages-realtime-pill" data-live={realtimeLive}>
                   {realtimeLive ? 'En tiempo real' : 'Sincronizado'}
-                </span>
+                </span></div>
               </header>
 
               <div ref={feedRef} className="ia-messages-feed">
@@ -460,6 +526,7 @@ export default function Messages() {
                     return (
                       <div key={msg.id} className="ia-msg-row" data-mine={isMine}>
                         <div className="ia-msg-bubble">{msg.body}</div>
+                        {isMine&&activeConversation.can_delete&&<button type="button" className="ia-message-unsend" disabled={!!unsending||deleting} onClick={()=>{setDeleteError('');setUnsendTarget(msg);}}>Anular envío</button>}
                         <span className="ia-msg-meta">
                           <time dateTime={msg.created_at}>{formatMessageTime(msg.created_at)}</time>
                           {isMine && (
@@ -501,6 +568,16 @@ export default function Messages() {
       </div>
 
       {/* Modal nueva conversación */}
+      {unsendTarget&&<div className="ia-messages-modal-backdrop"><section ref={actionDialog} className="ia-messages-modal" role="dialog" aria-modal="true" aria-labelledby="unsend-message-title">
+        <h2 id="unsend-message-title">¿Anular el envío de este mensaje?</h2><p>Se eliminará de esta conversación para ambos participantes. La otra persona puede haberlo leído o guardado.</p>
+        {deleteError&&<p role="alert">{deleteError}</p>}<div className="ia-messages-thread-actions"><button type="button" className="ia-btn-secondary" disabled={!!unsending} onClick={()=>setUnsendTarget(null)}>Cancelar</button><button type="button" className="ia-btn-primary" disabled={!!unsending} onClick={()=>void handleUnsend()}>{unsending?'Anulando…':'Anular para ambos'}</button></div>
+      </section></div>}
+      {confirmDelete&&<div className="ia-messages-modal-backdrop"><section ref={actionDialog} className="ia-messages-modal" role="dialog" aria-modal="true" aria-labelledby="delete-chat-title" onKeyDown={event=>{if(event.key==='Escape'&&!deleting)setConfirmDelete(false);}}>
+        <h2 id="delete-chat-title">¿Eliminar este chat para ti?</h2>
+        <p>Se quitará de tu bandeja y de tu historial. La otra persona conservará su copia. Si vuelven a escribirse, recibirás los mensajes nuevos.</p>
+        {deleteError&&<p role="alert">{deleteError}</p>}
+        <div className="ia-messages-thread-actions"><button type="button" className="ia-btn-secondary" disabled={deleting} onClick={()=>setConfirmDelete(false)}>Cancelar</button><button type="button" className="ia-btn-primary" disabled={deleting} onClick={()=>void handleDeleteChat()}>{deleting?'Eliminando…':'Eliminar para mí'}</button></div>
+      </section></div>}
       {newChatOpen && (
         <div className="ia-messages-modal-backdrop" role="dialog" aria-modal="true" aria-label="Nueva conversación">
           <div className="ia-messages-modal">

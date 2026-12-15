@@ -1,0 +1,67 @@
+{
+  "isolated": true,
+  "remoteWrites": false,
+  "checks": [
+    {
+      "name": "La primera pantalla es la bienvenida completa, sin cargar inicio, sugerencias ni menús",
+      "passed": true
+    },
+    {
+      "name": "Guardar persiste carrera e intereses y abre el inicio con Para ti personalizado",
+      "passed": true
+    },
+    {
+      "name": "El perfil permite ajustar todos los temas aunque no tengan publicaciones",
+      "passed": true
+    },
+    {
+      "name": "Preferencias previas, revisiones guardadas y desactivación evitan repetir la bienvenida",
+      "passed": true
+    },
+    {
+      "name": "Ahora no permite continuar y no escribe preferencias ni carrera",
+      "passed": true
+    },
+    {
+      "name": "Límite de 12 temas y publicación de intereses solo con consentimiento",
+      "passed": true
+    },
+    {
+      "name": "Error al guardar intereses conserva la selección y reintenta sin duplicar el cambio de carrera",
+      "passed": true
+    },
+    {
+      "name": "Si falla la carrera no se da la configuración por completada",
+      "passed": true
+    },
+    {
+      "name": "Una edición simultánea pide revisar lo guardado y evita sobrescribirlo",
+      "passed": true
+    },
+    {
+      "name": "La bienvenida y sus controles caben a 390 y 320 píxeles",
+      "passed": true
+    },
+    {
+      "name": "Inicio, callback de registro y enlaces internos pasan por la bienvenida antes de abrir su destino",
+      "passed": true
+    },
+    {
+      "name": "Una consulta lenta no muestra el panel antes de la bienvenida",
+      "passed": true
+    },
+    {
+      "name": "Errores al preparar preferencias o catálogo permiten reintentar sin abrir el inicio",
+      "passed": true
+    },
+    {
+      "name": "Un fallo temporal también permite continuar sin escribir preferencias",
+      "passed": true
+    },
+    {
+      "name": "La revisión de intereses ante un conflicto abre el perfil sin dejar atrapada a la cuenta",
+      "passed": true
+    }
+  ],
+  "exceptions": []
+}

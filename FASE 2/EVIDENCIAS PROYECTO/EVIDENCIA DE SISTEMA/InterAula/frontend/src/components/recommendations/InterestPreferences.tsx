@@ -12,7 +12,6 @@ const normalize = (text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/
 
 export default function InterestPreferences() {
   const [topics,setTopics]=useState<InterestTopic[]>([]);
-  const [availableTopics,setAvailableTopics]=useState<InterestTopic[]>([]);
   const [preferences,setPreferences]=useState<Preferences|null>(null);
   const [routeParams,setRouteParams]=useSearchParams();
   const requestedIntent=routeParams.get('intent');
@@ -39,8 +38,8 @@ export default function InterestPreferences() {
   },[requestedIntent,loading]);
   useEffect(()=>{
     let live=true;
-    Promise.all([recommendationsService.getTopics(),recommendationsService.getPreferences(),recommendationsService.getAvailableTopics()])
-      .then(([catalog,saved,available])=>{if(live){setTopics(catalog);setAvailableTopics(available);setPreferences(saved);setDirty(false);}})
+    Promise.all([recommendationsService.getTopics(),recommendationsService.getPreferences()])
+      .then(([catalog,saved])=>{if(live){setTopics(catalog);setPreferences(saved);setDirty(false);}})
       .catch(cause=>{if(live)setError(cause instanceof ApiError&&cause.details?.code==='RECOMMENDATIONS_NOT_READY'
         ?'La selección de intereses aún no está habilitada. Puedes seguir usando el resto de InterAula.'
         :'No pudimos cargar tus intereses. Reintenta para editar tu selección.');})
@@ -50,9 +49,9 @@ export default function InterestPreferences() {
   useEffect(()=>{
     if(!inventoryRevision&&!refreshKey)return;
     let live=true;setRefreshing(true);setAvailabilityError('');
-    Promise.all([recommendationsService.getTopics(),recommendationsService.getAvailableTopics()])
-      .then(([catalog,available])=>{if(live){setTopics(catalog);setAvailableTopics(available);}})
-      .catch(()=>{if(live)setAvailabilityError('No pudimos actualizar la disponibilidad. Conservamos tu selección y la última lista; reintenta.');})
+    recommendationsService.getTopics()
+      .then(catalog=>{if(live)setTopics(catalog);})
+      .catch(()=>{if(live)setAvailabilityError('No pudimos actualizar los temas. Conservamos tu selección y la última lista; reintenta.');})
       .finally(()=>{if(live)setRefreshing(false);});
     return()=>{live=false;};
   },[inventoryRevision,refreshKey]);
@@ -73,14 +72,14 @@ export default function InterestPreferences() {
       setError(cause instanceof Error?cause.message:'No pudimos guardar tus intereses. Tu selección sigue aquí.');
     } finally { setSaving(false); }
   }
-  const visible=availableTopics.filter(topic=>normalize([topic.name,topic.category,...topic.aliases].join(' ')).includes(normalize(search.trim())));
-  const unavailableSelected=(preferences?.[intent]||[]).filter(id=>!availableTopics.some(topic=>topic.id===id));
-  const availableIds=availableTopics.map(topic=>topic.id);
+  const visible=topics.filter(topic=>normalize([topic.name,topic.category,...topic.aliases].join(' ')).includes(normalize(search.trim())));
+  const unavailableSelected=(preferences?.[intent]||[]).filter(id=>!topics.some(topic=>topic.id===id));
+  const availableIds=topics.map(topic=>topic.id);
   const counts=interestCounts(preferences?.[intent]||[],availableIds);
   return <section className="ia-interests" aria-labelledby="interest-title" aria-busy={loading||saving}>
     <header className="ia-reco-heading">
       <div><p className="ia-reco-eyebrow">Un espacio que se adapta a ti</p><h2 id="interest-title">Mis intereses</h2>
-        <p>Elige entre los temas con publicaciones o personas disponibles en tu comunidad. La lista se actualiza cuando hay nuevas aportaciones.</p></div>
+        <p>Elige los temas que te interesan, quieres aprender o puedes compartir, aunque todavía no tengan publicaciones. Las sugerencias aparecerán cuando haya coincidencias.</p></div>
       <Link className="ia-btn-secondary" to="/dashboard#para-ti">Ver «Para ti»</Link>
     </header>
     {loading&&<p role="status">Cargando tus intereses…</p>}
@@ -103,8 +102,8 @@ export default function InterestPreferences() {
         {(Object.keys(intentLabels) as InterestIntent[]).map(value=><button key={value} type="button" aria-pressed={intent===value}
           className="ia-btn-secondary" onClick={()=>setIntent(value)}>{intentLabels[value]} <span>{counts.available?`${interestCounts(preferences[value],availableIds).selected} de ${counts.available}`:'Sin temas disponibles'}</span></button>)}
       </div>
-      <div className="ia-interest-actions"><span>{counts.available} {counts.available===1?'tema disponible':'temas disponibles'}</span><button type="button" className="ia-reco-text-button" disabled={refreshing||saving} onClick={()=>setRefreshKey(value=>value+1)}>{refreshing?'Actualizando…':'Actualizar disponibilidad'}</button></div>
-      <label className="ia-interest-search">Buscar entre los temas disponibles<input type="search" value={search} placeholder="Escribe un tema disponible…" onChange={event=>setSearch(event.target.value)}/></label>
+      <div className="ia-interest-actions"><span>{counts.available} {counts.available===1?'tema disponible':'temas disponibles'}</span><button type="button" className="ia-reco-text-button" disabled={refreshing||saving} onClick={()=>setRefreshKey(value=>value+1)}>{refreshing?'Actualizando…':'Actualizar temas'}</button></div>
+      <label className="ia-interest-search">Buscar temas<input type="search" value={search} placeholder="Escribe un tema…" onChange={event=>setSearch(event.target.value)}/></label>
       <fieldset className="ia-interest-topics" disabled={saving}>
         <legend>{intentLabels[intent]} · {counts.selected} {counts.selected===1?'seleccionado':'seleccionados'} de {counts.available} disponibles</legend>
         {intent==='teach'&&<p>Son conocimientos que puedes compartir. La acreditación para tutorías se gestiona por separado en tu perfil.</p>}
@@ -113,10 +112,10 @@ export default function InterestPreferences() {
             disabled={!preferences[intent].includes(topic.id)&&preferences[intent].length>=MAX_TOPICS_PER_INTENT}/>
           <span>{topic.name}<small>{topic.category}</small></span>
         </label>)}</div>
-        {visible.length===0&&<p>{availableTopics.length?'No hay un tema disponible con ese nombre.':'Todavía no hay temas con publicaciones o personas disponibles en tu comunidad.'}</p>}
+        {visible.length===0&&<p>{topics.length?'No hay un tema con ese nombre.':'Todavía no hay temas en el catálogo.'}</p>}
       </fieldset>
       {unavailableSelected.length>0&&<div className="ia-reco-notice">
-        <p>{counts.unavailable} {counts.unavailable===1?'tema guardado sin coincidencias':'temas guardados sin coincidencias'}. Se conservan y cuentan dentro del límite de {MAX_TOPICS_PER_INTENT}:</p>
+        <p>{counts.unavailable} {counts.unavailable===1?'tema guardado fuera del catálogo':'temas guardados fuera del catálogo'}. Se conservan y cuentan dentro del límite de {MAX_TOPICS_PER_INTENT}:</p>
         <div className="ia-interest-actions">{unavailableSelected.map(id=><span key={id}>
           {topics.find(topic=>topic.id===id)?.name||id}{' '}
           <button type="button" disabled={saving} onClick={()=>toggleTopic(id)} aria-label={`Quitar ${topics.find(topic=>topic.id===id)?.name||id} de los temas guardados`}>Quitar</button>

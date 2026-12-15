@@ -4,6 +4,8 @@ import { createRateLimiter } from '../middlewares/rateLimit.middleware.js';
 import { validateRequest } from '../middlewares/validate.middleware.js';
 import {
   contactsQuerySchema,
+  deleteConversationSchema,
+  messageParamsSchema,
   conversationParamsSchema,
   createConversationSchema,
   sendMessageSchema,
@@ -98,5 +100,13 @@ router.post(
     }
   }
 );
+
+router.delete('/conversations/:id',validateRequest({params:conversationParamsSchema,body:deleteConversationSchema}),async(req:AuthenticatedRequest,res,next)=>{
+ try{res.json({success:true,data:await messagingService.deleteConversation(req.user!,req.token!,req.params.id)});}catch(error){next(error);}
+});
+
+router.delete('/conversations/:id/messages/:messageId',validateRequest({params:messageParamsSchema,body:deleteConversationSchema}),async(req:AuthenticatedRequest,res,next)=>{
+ try{res.json({success:true,data:await messagingService.unsendMessage(req.user!,req.token!,req.params.id,req.params.messageId)});}catch(error){next(error);}
+});
 
 export default router;

@@ -1,0 +1,47 @@
+{
+  "isolated": true,
+  "remoteWrites": false,
+  "checks": [
+    {
+      "name": "Primera entrada ofrece carrera y catálogo completo, con privacidad por defecto",
+      "passed": true
+    },
+    {
+      "name": "Guardar persiste carrera e intereses y actualiza Para ti sin recargar",
+      "passed": true
+    },
+    {
+      "name": "El perfil permite ajustar todos los temas aunque no tengan publicaciones",
+      "passed": true
+    },
+    {
+      "name": "Preferencias previas, revisiones guardadas y desactivación evitan repetir la bienvenida",
+      "passed": true
+    },
+    {
+      "name": "Ahora no permite continuar y no escribe preferencias ni carrera",
+      "passed": true
+    },
+    {
+      "name": "Límite de 12 temas y publicación de intereses solo con consentimiento",
+      "passed": true
+    },
+    {
+      "name": "Error al guardar intereses conserva la selección y reintenta sin duplicar el cambio de carrera",
+      "passed": true
+    },
+    {
+      "name": "Si falla la carrera no se da la configuración por completada",
+      "passed": true
+    },
+    {
+      "name": "Una edición simultánea pide revisar lo guardado y evita sobrescribirlo",
+      "passed": true
+    },
+    {
+      "name": "La bienvenida y sus controles caben a 390 y 320 píxeles",
+      "passed": true
+    }
+  ],
+  "exceptions": []
+}

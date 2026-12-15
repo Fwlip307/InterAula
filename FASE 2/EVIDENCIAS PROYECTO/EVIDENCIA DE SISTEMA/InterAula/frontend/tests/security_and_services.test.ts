@@ -26,8 +26,19 @@ import { BUSINESS_RULES } from '../src/constants/businessRules.ts';
 import { NAVIGATION_DESTINATIONS, searchNavigation } from '../src/navigation/navigationSearch.ts';
 import { authRedirectTarget } from '../src/utils/authRedirect.ts';
 import {availableValues,availableSelection} from '../src/utils/availableOptions.ts';
+import {needsInterestWelcome} from '../src/utils/interestWelcome.ts';
 import {interestCounts} from '../src/utils/interestCounts.ts';
 import {announceInventoryChange} from '../src/utils/inventoryUpdates.ts';
+
+describe('Bienvenida de intereses',()=>{
+  const initial={revision:0,personalization_enabled:true,discoverable:false,interest:[],learn:[],teach:[]};
+  it('invita a una cuenta sin selección y respeta decisiones anteriores',()=>{
+    assert.equal(needsInterestWelcome(initial),true);
+    assert.equal(needsInterestWelcome({...initial,revision:1}),false);
+    assert.equal(needsInterestWelcome({...initial,personalization_enabled:false}),false);
+    for(const intent of ['interest','learn','teach'])assert.equal(needsInterestWelcome({...initial,[intent]:['programacion']}),false);
+  });
+});
 
 describe('Contadores de intereses y actualización del inventario',()=>{
   it('separa selección disponible, selección conservada y límite por apartado',()=>{

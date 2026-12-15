@@ -152,8 +152,10 @@ export const API_ENDPOINTS = {
   // Mensajería directa entre estudiantes y tutores
   MESSAGES: {
     CONVERSATIONS: '/messages/conversations',
+    CONVERSATION: (id:string)=>`/messages/conversations/${encodeURIComponent(id)}`,
     CONVERSATION_MESSAGES: (conversationId: string) =>
       `/messages/conversations/${encodeURIComponent(conversationId)}/messages`,
+    MESSAGE: (conversationId:string,messageId:string)=>`/messages/conversations/${encodeURIComponent(conversationId)}/messages/${encodeURIComponent(messageId)}`,
     MARK_READ: (conversationId: string) =>
       `/messages/conversations/${encodeURIComponent(conversationId)}/read`,
     UNREAD_COUNT: '/messages/unread-count',

@@ -27,6 +27,7 @@ export interface DirectConversation {
   last_message_at: string;
   last_message_preview: string;
   unread_count: number;
+  can_delete?:boolean;
   other_participant: DirectParticipant;
   created_at: string;
   updated_at: string;
@@ -45,6 +46,14 @@ export const messagingService = {
     initial_message?: string;
   }): Promise<DirectConversation> {
     return apiClient.post<DirectConversation>(API_ENDPOINTS.MESSAGES.CONVERSATIONS, payload);
+  },
+
+  deleteConversation(conversationId:string):Promise<{deleted:boolean;id:string}>{
+    return apiClient.delete(API_ENDPOINTS.MESSAGES.CONVERSATION(conversationId),{body:{confirmed:true}});
+  },
+
+  unsendMessage(conversationId:string,messageId:string):Promise<{deleted:boolean;id:string}>{
+    return apiClient.delete(API_ENDPOINTS.MESSAGES.MESSAGE(conversationId,messageId),{body:{confirmed:true}});
   },
 
   getMessages(conversationId: string): Promise<DirectMessage[]> {

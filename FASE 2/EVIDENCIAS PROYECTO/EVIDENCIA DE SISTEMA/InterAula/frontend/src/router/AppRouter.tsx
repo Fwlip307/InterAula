@@ -17,6 +17,7 @@ const Register = lazy(() => import('../pages/auth/Register'));
 const ForgotPassword = lazy(() => import('../pages/auth/ForgotPassword'));
 const UpdatePassword = lazy(() => import('../pages/auth/UpdatePassword'));
 const AuthCallback = lazy(() => import('../pages/auth/AuthCallback'));
+const InterestOnboarding=lazy(()=>import('../components/recommendations/InterestOnboarding'));
 const Dashboard = lazy(() => import('../pages/Dashboard'));
 const Participate = lazy(() => import('../pages/Participate'));
 const ProfileView = lazy(() => import('../pages/profile/ProfileView'));
@@ -106,7 +107,7 @@ export default function AppRouter() {
         <Route
           element={
             <ProtectedRoute>
-              <WorkspaceRoute workspace="student"><AppLayout /></WorkspaceRoute>
+              <WorkspaceRoute workspace="student"><InterestOnboarding><AppLayout /></InterestOnboarding></WorkspaceRoute>
             </ProtectedRoute>
           }
         >

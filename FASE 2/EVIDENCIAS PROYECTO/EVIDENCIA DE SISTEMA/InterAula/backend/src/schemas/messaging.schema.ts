@@ -22,6 +22,10 @@ export const conversationParamsSchema = z
   })
   .strict();
 
+export const deleteConversationSchema=z.object({confirmed:z.literal(true)}).strict();
+
+export const messageParamsSchema=z.object({id:z.string().guid(),messageId:z.string().guid()}).strict();
+
 export const contactsQuerySchema = z
   .object({
     q: z.string().trim().max(100).optional(),

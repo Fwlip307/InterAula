@@ -408,6 +408,10 @@
   overflow-y: auto;
 }
 
+.ia-message-unsend{background:none;border:0;padding:4px;color:var(--ia-text-muted);font:inherit;font-size:.75rem;text-decoration:underline;cursor:pointer}
+.ia-messages-thread-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ia-messages-notice{padding:12px;border:1px solid var(--ia-border);border-radius:10px;background:var(--ia-bg-card)}
+.ia-messages-modal p{line-height:1.6}
 .ia-messages-contact-item {
   display: flex;
   align-items: center;

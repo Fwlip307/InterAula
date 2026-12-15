@@ -37,6 +37,19 @@
 .ia-interest-grid label.is-selected { border-color:var(--ia-primary,#2563eb);background:var(--ia-primary-subtle,#eff6ff); }
 .ia-interests input[type=checkbox] { width:18px;height:18px;flex-shrink:0;accent-color:var(--ia-primary,#2563eb);margin-top:2px; }
 .ia-interest-grid small { display:block;color:var(--ia-text-muted,#64748b);font-size:.75rem;margin-top:4px; }
+.ia-interest-onboarding{min-height:100dvh;background:var(--ia-bg-subtle,#f8fafc);color:var(--ia-text-main,#0f172a);padding:32px 20px}
+.ia-interest-onboarding>main{width:100%;max-width:1080px;margin:0 auto;outline:none}
+.ia-interest-onboarding-brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.ia-interest-onboarding-brand strong{font-size:1.4rem}
+.ia-interest-onboarding-brand span{font-size:.85rem;color:var(--ia-text-muted,#64748b)}
+.ia-interest-onboarding h1{margin:0 0 8px;font-size:1.8rem;line-height:1.3}
+.ia-interest-onboarding-intro{margin:0 0 24px;color:var(--ia-text-muted,#64748b)}
+@media(max-width:600px){.ia-interest-onboarding{padding:24px 12px}.ia-interest-onboarding-brand{margin-bottom:20px}}
+.ia-interest-welcome .ia-interest-grid{max-height:320px;overflow-y:auto;padding:3px}
+.ia-interest-welcome .ia-interest-grid label{min-height:48px}
+.ia-interest-welcome .ia-interest-grid span{overflow-wrap:anywhere}
+.ia-interest-welcome .ia-interest-settings>label[for=welcome-career]{display:block;margin-bottom:8px}
+.ia-interest-welcome input,.ia-interest-welcome select{max-width:100%;min-width:0}
 .ia-interest-actions { display:flex;flex-wrap:wrap;align-items:center;gap:14px; }
 .ia-interest-actions span { font-size:.83rem;color:var(--ia-text-muted,#64748b); }
 .ia-interests :focus-visible,.ia-for-you :focus-visible { outline:3px solid var(--ia-primary,#2563eb);outline-offset:3px; }

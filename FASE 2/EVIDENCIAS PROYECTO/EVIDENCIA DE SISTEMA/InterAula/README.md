@@ -1,5 +1,28 @@
 # InterAula — Aprendizaje colaborativo para Duoc UC
 
+**Bienvenida antes del inicio — 15 de diciembre:** carrera e intereses se presentan
+en una pantalla independiente antes de cargar el panel, sus menús y las sugerencias.
+El paso se aplica a cuentas de estudiante/tutor sin preferencias, incluido el regreso
+desde confirmación de correo o Google y los enlaces internos. «Guardar y continuar»
+o «Ahora no» abre el destino previsto; la revisión de un conflicto permite ir al perfil.
+Los errores ofrecen reintento y salida, y las cuentas con preferencias guardadas
+entran directamente. Los paneles de administrador y profesor conservan su flujo.
+Verificación: 93 pruebas de frontend y 19 comprobaciones de navegador aisladas, sin
+escrituras en cuentas reales. [Bienvenida](docs/intereses-antes-del-inicio-2026-12-15/browser/browser-verification.json),
+[roles e inicio público](docs/intereses-antes-del-inicio-2026-12-15/roles/browser-verification.json).
+
+
+**Bienvenida de intereses — 14 de diciembre:** al ingresar al espacio de estudiante
+o tutor, las cuentas sin preferencias pueden elegir carrera y hasta 12 temas, o
+continuar con «Ahora no». El catálogo completo también está disponible en el
+perfil, aunque aún no haya contenido sobre un tema. Compartir intereses es opcional
+y está desactivado inicialmente. Guardarlos actualiza «Para ti» mediante las API
+existentes, sin tablas ni migraciones nuevas. Las preferencias previas y la
+desactivación de personalización se respetan. La carrera queda en el perfil; los
+temas alimentan la afinidad y el modelo K-means existente cuando hay suficientes
+perfiles públicos y grupos útiles. [Pruebas de navegador](docs/intereses-bienvenida-2026-12-14/browser/browser-verification.json).
+
+
 **Usuarios: duración y confirmación — 14 de diciembre:** se retiraron los motivos
 manuales al banear, quitar bans y eliminar cuentas. El servidor conserva el historial
 automático. La eliminación permanente confirma el correo seleccionado. Entrar al

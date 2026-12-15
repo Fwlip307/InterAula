@@ -189,7 +189,7 @@ export default function Register() {
 
         <h1 className="auth-title">Crear cuenta</h1>
         <p className="auth-subtitle">
-          Únete a InterAula para participar en tutorías y grupos de estudio académicos.
+          Crea tu cuenta de InterAula. Al ingresar podrás elegir tu carrera e intereses para personalizar tus sugerencias.
         </p>
 
         <form onSubmit={handleRegister}>
