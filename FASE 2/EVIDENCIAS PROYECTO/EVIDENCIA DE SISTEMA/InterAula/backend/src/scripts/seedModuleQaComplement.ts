@@ -14,7 +14,7 @@ const QA_EMAILS: Record<QaKind, string> = {
 const QA_BATCH = 'qa-modulos-2026-12-15';
 const MIN_COMPLETION_MS = 15 * 60_000;
 
-function assertOk<T>(response: { data: T; error: { code?: string; message?: string } | null }, label: string): T {
+function assertOk(response: { data?: any; error?: { code?: string; message?: string } | null }, label: string): any {
   if (response.error) {
     throw new Error(`${label}: ${response.error.code || 'ERR'} — ${response.error.message || 'Unknown error'}`);
   }
@@ -23,8 +23,11 @@ function assertOk<T>(response: { data: T; error: { code?: string; message?: stri
 
 async function resolveQaAccounts() {
   const db = getAdminSupabase();
-  const list = assertOk(await db.auth.admin.listUsers({ perPage: 200 }), 'LIST_USERS');
-  const users = list.users || [];
+  const listRes = await db.auth.admin.listUsers({ perPage: 200 });
+  if (listRes.error) {
+    throw new Error(`LIST_USERS: ${listRes.error.code || 'ERR'} — ${listRes.error.message || 'Unknown error'}`);
+  }
+  const users = listRes.data?.users || [];
 
   const accounts = {} as Record<QaKind, string>;
   for (const [kind, email] of Object.entries(QA_EMAILS) as [QaKind, string][]) {
