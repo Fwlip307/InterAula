@@ -235,9 +235,12 @@ export default function ProfessorSuspensions({ refreshKey }: { refreshKey: numbe
                             {banInfo.endsAtFormatted ? ` · hasta ${banInfo.endsAtFormatted}` : ''}
                           </strong>
                         </p>
-                        <p>{activeBan.reason}</p>
+                        <p><strong>Motivo:</strong> {activeBan.reason}</p>
                         {activeBan.appealed && (
-                          <p>El usuario envió una apelación (en revisión por Administración).</p>
+                          <p>
+                            <strong>Apelación del estudiante:</strong>{' '}
+                            {activeBan.appealMessage || 'El usuario envió una apelación.'}
+                          </p>
                         )}
                       </div>
                     ) : (
@@ -258,18 +261,14 @@ export default function ProfessorSuspensions({ refreshKey }: { refreshKey: numbe
                     ) : activeBan.canRevoke ? (
                       <button
                         type="button"
-                        className="ia-btn-secondary"
+                        className="ia-btn-primary"
                         disabled={busy}
                         onClick={() => openAction(account, activeBan)}
                       >
                         Quitar ban
                       </button>
                     ) : (
-                      <p>
-                        {activeBan.appealed
-                          ? 'Apelación en manos de Administración'
-                          : 'Emitido por otro responsable'}
-                      </p>
+                      <p>Emitido por otro responsable o permanente (solo Administración)</p>
                     )}
                   </div>
                 </article>
