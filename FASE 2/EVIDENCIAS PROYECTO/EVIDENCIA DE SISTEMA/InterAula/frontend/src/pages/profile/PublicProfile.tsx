@@ -23,12 +23,13 @@ import {
   LockIcon,
   ArrowLeftIcon,
 } from '../../components/common/Icons';
-import { formatAcademicLevel, getUserDisplayName, getUserInitial } from '../../utils/formatters';
+import { formatAcademicLevel, getUserDisplayName } from '../../utils/formatters';
 import { tutoringService } from '../../services/tutoring.service';
 import type { TutorStatistics, UserBadge } from '../../types/tutoring';
 import TutorStats from '../../components/common/TutorStats';
 import BadgeList from '../../components/common/BadgeList';
 import TutorReputationPanel from '../../components/common/TutorReputationPanel';
+import UserAvatar from '../../components/common/UserAvatar';
 import ReportLink from '../../components/common/ReportLink';
 import {useAuth} from '../../context/AuthContext';
 
@@ -129,7 +130,6 @@ export default function PublicProfile() {
   }
 
   const fullName = getUserDisplayName(profile);
-  const initial = getUserInitial(fullName);
   const hasContactInfo = Boolean(profile.email || profile.phone);
 
   return (
@@ -152,21 +152,7 @@ export default function PublicProfile() {
         <div className="ia-profile-cover" />
         <div className="ia-profile-header-body">
           <div className="ia-profile-avatar-container">
-            <div className="ia-profile-avatar-xl">
-              {profile.avatar_url ? (
-                <img
-                  src={profile.avatar_url}
-                  alt={fullName}
-                  className="ia-profile-avatar-img-xl"
-                  width="100"
-                  height="100"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  referrerPolicy="no-referrer"
-                />
-              ) : (
-                <span>{initial}</span>
-              )}
-            </div>
+            <UserAvatar src={profile.avatar_url} alt={fullName} size={96} />
 
             <div className="ia-profile-main-meta">
               <h1>{fullName}</h1>

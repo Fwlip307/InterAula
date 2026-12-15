@@ -4,6 +4,7 @@ import {availableWorkspaces,defaultWorkspace,resolveWorkspace} from '../src/navi
 import {adminDestinations} from '../src/navigation/adminNavigation.ts';
 import {professorDestinations} from '../src/navigation/professorNavigation.ts';
 import {formatBanDuration} from '../src/utils/banDuration.ts';
+import {PLATFORM_AVATAR_PRESETS,sanitizeAvatarUrl} from '../src/constants/avatars.ts';
 
 const student={canManageCatalog:false,canReviewTutors:false,schemaReady:true};
 const professor={...student,canReviewTutors:true};
@@ -65,4 +66,16 @@ test('Formatea correctamente las duraciones de ban: 1 día, 1 semana, 1 mes y pe
 
   const month=formatBanDuration('2026-12-14T15:00:00Z','2027-01-13T15:00:00Z',base);
   assert.equal(month.label,'1 mes (30 días)');
+});
+
+test('Avatares genéricos de InterAula: ofrece exactamente 5 opciones y valida formatos seguros',()=>{
+  assert.equal(PLATFORM_AVATAR_PRESETS.length,5);
+  for(const preset of PLATFORM_AVATAR_PRESETS){
+    assert.equal(sanitizeAvatarUrl(preset.url),preset.url);
+  }
+  assert.equal(sanitizeAvatarUrl(null),null);
+  assert.equal(sanitizeAvatarUrl(''),null);
+  assert.equal(sanitizeAvatarUrl('data:image/webp;base64,UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA='),'data:image/webp;base64,UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA=');
+  assert.equal(sanitizeAvatarUrl('data:image/svg+xml;base64,PHN2Zz48L3N2Zz4='),null);
+  assert.equal(sanitizeAvatarUrl('javascript:alert(1)'),null);
 });

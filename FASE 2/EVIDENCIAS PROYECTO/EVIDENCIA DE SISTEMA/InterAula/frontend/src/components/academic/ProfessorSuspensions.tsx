@@ -252,7 +252,7 @@ export default function ProfessorSuspensions({ refreshKey }: { refreshKey: numbe
                     {!activeBan ? (
                       <button
                         type="button"
-                        className="ia-btn-secondary"
+                        className="ia-btn-warn"
                         disabled={busy}
                         onClick={() => openAction(account)}
                       >

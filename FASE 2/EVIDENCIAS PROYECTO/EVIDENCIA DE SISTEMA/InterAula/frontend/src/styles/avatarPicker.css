@@ -1,0 +1,274 @@
+/* ==========================================================================
+   InterAula — Componente UserAvatar (Foto / Avatares / Silueta) y Modal Selector
+   ========================================================================== */
+
+.ia-avatar-frame {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  position: relative;
+  user-select: none;
+}
+
+.ia-avatar-frame.is-photo {
+  background: var(--ia-bg-subtle);
+}
+
+.ia-avatar-frame.is-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ia-avatar-frame.is-silhouette {
+  background: var(--ia-bg-muted, #e2e8f0);
+  color: var(--ia-text-muted, #64748b);
+  border: 1px solid var(--ia-border-strong, #cbd5e1);
+}
+
+.ia-avatar-silhouette-svg {
+  display: block;
+  transform: translateY(4%);
+}
+
+.ia-profile-avatar-trigger {
+  position: relative;
+  padding: 0;
+  border: 3px solid var(--ia-bg-card);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--ia-shadow-md);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ia-profile-avatar-trigger:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--ia-shadow-lg);
+}
+
+.ia-profile-avatar-edit-pill {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--ia-primary);
+  color: #ffffff;
+  border: 2px solid var(--ia-bg-card);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--ia-shadow-sm);
+}
+
+.ia-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Modal Selector */
+.ia-avatar-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10020;
+  background: rgba(15, 23, 42, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.ia-avatar-modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--ia-bg-card);
+  border: 1px solid var(--ia-border);
+  border-radius: 18px;
+  padding: 22px 24px;
+  display: grid;
+  gap: 18px;
+  box-shadow: var(--ia-shadow-lg);
+  color: var(--ia-text-main);
+}
+
+.ia-avatar-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ia-avatar-modal-head h2 {
+  margin: 0 0 4px;
+  font-size: 1.2rem;
+  color: var(--ia-text-main);
+}
+
+.ia-avatar-modal-head p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ia-text-muted);
+  line-height: 1.5;
+}
+
+.ia-avatar-modal-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--ia-border);
+  background: var(--ia-bg-subtle);
+  color: var(--ia-text-main);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ia-avatar-preview-strip {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--ia-bg-subtle);
+  border: 1px solid var(--ia-border);
+}
+
+.ia-avatar-preview-meta {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 200px;
+}
+
+.ia-avatar-preview-meta strong {
+  font-size: 0.96rem;
+  color: var(--ia-text-main);
+}
+
+.ia-avatar-preview-meta > span {
+  font-size: 0.8rem;
+  color: var(--ia-text-muted);
+}
+
+.ia-avatar-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.ia-avatar-upload-row small {
+  font-size: 0.75rem;
+  color: var(--ia-text-muted);
+}
+
+.ia-avatar-choices-block {
+  display: grid;
+  gap: 10px;
+}
+
+.ia-avatar-choices-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ia-text-main);
+}
+
+.ia-avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ia-avatar-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 8px;
+  border-radius: 14px;
+  border: 1.5px solid var(--ia-border);
+  background: var(--ia-bg-subtle);
+  color: var(--ia-text-main);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.ia-avatar-tile:hover:not(:disabled) {
+  border-color: var(--ia-primary-border);
+}
+
+.ia-avatar-tile.is-selected {
+  border-color: var(--ia-primary);
+  background: var(--ia-primary-subtle);
+}
+
+.ia-avatar-tile-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ia-text-main);
+}
+
+.ia-avatar-tile-check {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ia-primary);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ia-avatar-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--ia-danger-bg);
+  border: 1px solid var(--ia-danger-border);
+  color: var(--ia-danger);
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+
+.ia-avatar-modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ia-border);
+}
+
+@media (max-width: 460px) {
+  .ia-avatar-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ia-avatar-modal {
+    padding: 18px 16px;
+  }
+}

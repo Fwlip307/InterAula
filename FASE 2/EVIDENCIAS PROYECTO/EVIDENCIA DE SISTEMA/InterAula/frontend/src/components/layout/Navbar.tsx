@@ -9,6 +9,8 @@ import interaulaLogo from '../../assets/branding/interaula-logo.png';
 import ThemeModeMenu from './ThemeModeMenu';
 import GlobalNavigationSearch from './GlobalNavigationSearch';
 import InboxLink from './InboxLink';
+import UserAvatar from '../common/UserAvatar';
+import { PROFILE_AVATAR_UPDATED_EVENT } from '../../constants/avatars';
 import {
   ACCOUNT_MENU_ITEMS,
   MAIN_DESTINATIONS,
@@ -73,17 +75,23 @@ export default function Navbar() {
 
   useEffect(() => {
     let active = true;
-    setProfile(null);
-    if (user) {
+    const loadProfile = () => {
+      if (!user) {
+        setProfile(null);
+        return;
+      }
       profileService
         .getMyProfile()
         .then((data) => {
           if (active) setProfile(data);
         })
         .catch(() => {});
-    }
+    };
+    loadProfile();
+    window.addEventListener(PROFILE_AVATAR_UPDATED_EVENT, loadProfile);
     return () => {
       active = false;
+      window.removeEventListener(PROFILE_AVATAR_UPDATED_EVENT, loadProfile);
     };
   }, [user?.id, location.pathname]);
 
@@ -254,13 +262,7 @@ export default function Navbar() {
                 setMobileOpen(false);
               }}
             >
-              {profile?.avatar_url ? (
-                <img src={profile.avatar_url} alt="" className="ia-user-avatar-img" />
-              ) : (
-                <span className="ia-user-avatar" aria-hidden="true">
-                  {displayName.charAt(0).toUpperCase()}
-                </span>
-              )}
+              <UserAvatar src={profile?.avatar_url} alt={displayName} size={28} />
               <span className="ia-user-name-text">{displayName}</span>
               <ChevronDownIcon size={14} />
             </button>

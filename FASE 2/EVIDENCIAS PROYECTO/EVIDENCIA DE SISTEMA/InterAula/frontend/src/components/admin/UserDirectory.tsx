@@ -94,9 +94,9 @@ export default function UserDirectory({refreshKey}:{refreshKey:number}){
       </div>}
      </div>
      <div className="ia-admin-user-actions">{account.id===user?.id?<p>Tu cuenta actual</p>:<><AccountRoleManagement account={account} disabled={busy||access?.roleSource!=='centralized'} onSaved={role=>updateRole(account.id,role)} onRefresh={()=>setRetry(value=>value+1)}/>
-      {!account.isAdmin&&!activeBan&&<button type="button" className="ia-btn-secondary" disabled={busy||!data.governanceReady} onClick={()=>beginBan(account)}>Banear usuario</button>}
+      {!account.isAdmin&&!activeBan&&<button type="button" className="ia-btn-warn" disabled={busy||!data.governanceReady} onClick={()=>beginBan(account)}>Banear usuario</button>}
       {activeBan&&<button type="button" className="ia-btn-primary" disabled={busy||!data.governanceReady} onClick={()=>beginBan(account,activeBan)}>Quitar ban</button>}
-      <button type="button" className="ia-btn-secondary" disabled={busy||!deleteReady||access?.roleSource!=='centralized'} onClick={()=>beginDelete(account)}>Eliminar usuario</button></>}</div>
+      <button type="button" className="ia-btn-danger-soft" disabled={busy||!deleteReady||access?.roleSource!=='centralized'} onClick={()=>beginDelete(account)}>Eliminar usuario</button></>}</div>
     </article>;
    })}</div>
    {!data.items.length&&<p>No hay cuentas que coincidan con esta búsqueda.</p>}

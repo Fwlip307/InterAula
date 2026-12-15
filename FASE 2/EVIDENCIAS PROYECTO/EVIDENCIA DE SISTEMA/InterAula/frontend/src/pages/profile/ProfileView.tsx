@@ -33,7 +33,7 @@ import {
   CheckIcon,
   BriefcaseIcon,
 } from '../../components/common/Icons';
-import { getUserDisplayName, getUserInitial } from '../../utils/formatters';
+import { getUserDisplayName } from '../../utils/formatters';
 import { isValidUrl } from '../../utils/validators';
 import TutorStats from '../../components/common/TutorStats';
 import BadgeList from '../../components/common/BadgeList';
@@ -48,6 +48,9 @@ import VerificationRequestsSection from './components/VerificationRequestsSectio
 import {useInventoryRevision} from '../../hooks/useInventoryRevision';
 import ProfilePersonalInfoTab, { type PersonalInfoFormData } from './components/ProfilePersonalInfoTab';
 import ProfileLearningTab from './components/ProfileLearningTab';
+import AvatarPickerModal from './components/AvatarPickerModal';
+import UserAvatar from '../../components/common/UserAvatar';
+import { PROFILE_AVATAR_UPDATED_EVENT } from '../../constants/avatars';
 import InterestPreferences from '../../components/recommendations/InterestPreferences';
 import {
   getAllInstitutions,
@@ -109,6 +112,8 @@ export default function ProfileView() {
   const [isBotModalOpen, setIsBotModalOpen] = useState(false);
   const [selectedSubjectForBot, setSelectedSubjectForBot] = useState<{ id: string; name: string } | null>(null);
   const [isTeacherModalOpen, setIsTeacherModalOpen] = useState(false);
+  const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
+  const [savingAvatar, setSavingAvatar] = useState(false);
   const [botSuccessToast, setBotSuccessToast] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(true);
@@ -462,9 +467,28 @@ export default function ProfileView() {
     );
   }
 
+  const handleSaveAvatar = async (nextAvatarUrl: string | null) => {
+    setSavingAvatar(true);
+    setPersonalErrorMsg(null);
+    try {
+      const updated = await profileService.updateMyProfile({ avatar_url: nextAvatarUrl });
+      if (updated) {
+        setProfile(updated);
+        window.dispatchEvent(new Event(PROFILE_AVATAR_UPDATED_EVENT));
+        setPersonalSuccessMsg(
+          nextAvatarUrl === null
+            ? 'Foto de perfil retirada. Ahora se muestra la silueta clásica de usuario.'
+            : 'Foto de perfil actualizada correctamente.'
+        );
+        setTimeout(() => setPersonalSuccessMsg(null), 3500);
+      }
+    } finally {
+      setSavingAvatar(false);
+    }
+  };
+
   const fullName = getUserDisplayName(profile, user?.user_metadata, user?.email);
-  const initial = getUserInitial(fullName);
-  const avatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture;
+  const avatarUrl = profile ? profile.avatar_url : null;
 
   if (loadError) return <div className="ia-card" role="alert">
     <h1>No pudimos cargar tu perfil</h1><p>{loadError}</p>
@@ -505,21 +529,18 @@ export default function ProfileView() {
         <div className="ia-profile-cover" />
         <div className="ia-profile-header-body">
           <div className="ia-profile-avatar-container">
-            <div className="ia-profile-avatar-xl">
-              {avatarUrl ? (
-                <img
-                  src={avatarUrl}
-                  alt={fullName}
-                  className="ia-profile-avatar-img-xl"
-                  width="100"
-                  height="100"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  referrerPolicy="no-referrer"
-                />
-              ) : (
-                <span>{initial}</span>
-              )}
-            </div>
+            <button
+              type="button"
+              className="ia-profile-avatar-trigger"
+              onClick={() => setIsAvatarModalOpen(true)}
+              aria-label="Cambiar foto de perfil"
+              title="Cambiar foto de perfil"
+            >
+              <UserAvatar src={avatarUrl} alt={fullName} size={96} />
+              <span className="ia-profile-avatar-edit-pill" aria-hidden="true">
+                <EditIcon size={14} />
+              </span>
+            </button>
 
             <div className="ia-profile-main-meta">
               <h1>{fullName}</h1>
@@ -548,6 +569,15 @@ export default function ProfileView() {
           </div>
 
           <div className="ia-profile-actions" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => setIsAvatarModalOpen(true)}
+              className="ia-btn-secondary"
+              style={{ padding: '8px 14px', fontSize: '0.85rem' }}
+            >
+              <UploadCloudIcon size={15} />
+              Cambiar foto
+            </button>
             {user?.id && (
               <Link to={`/profile/${user.id}`} className="ia-btn-secondary" style={{ padding: '8px 14px', fontSize: '0.85rem' }}>
                 <ExternalLinkIcon size={15} />
@@ -566,6 +596,16 @@ export default function ProfileView() {
           </div>
         </div>
       </section>
+
+      <AvatarPickerModal
+        key={isAvatarModalOpen ? 'open' : 'closed'}
+        isOpen={isAvatarModalOpen}
+        currentAvatarUrl={avatarUrl}
+        displayName={fullName}
+        saving={savingAvatar}
+        onClose={() => setIsAvatarModalOpen(false)}
+        onSave={handleSaveAvatar}
+      />
 
       <ModuleNavigation label="Secciones de mi perfil" active={activeTab} onSelect={handleTabChange}
         primary={[{id:'personal',label:'Mis datos'},{id:'interests',label:'Mis intereses'},{id:'tutoring',label:'Mi desarrollo como tutor'}]}

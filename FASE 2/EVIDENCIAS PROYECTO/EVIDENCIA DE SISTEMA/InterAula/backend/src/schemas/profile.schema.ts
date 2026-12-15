@@ -26,11 +26,31 @@ export const accessibilityPreferencesSchema = z
   })
   .strict();
 
+const PRESET_AVATAR_PATTERN = /^\/avatars\/preset-[1-5]\.svg$/;
+const DATA_IMAGE_PATTERN = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+
+const avatarUrlSchema = z
+  .string()
+  .trim()
+  .max(360_000, 'La imagen de perfil es demasiado grande. Usa una foto más liviana.')
+  .refine(
+    (val) =>
+      val === '' ||
+      PRESET_AVATAR_PATTERN.test(val) ||
+      DATA_IMAGE_PATTERN.test(val) ||
+      /^https:\/\/[^\s]+$/i.test(val),
+    'Formato de foto de perfil no permitido.'
+  )
+  .transform((val) => (val === '' ? null : val))
+  .nullable()
+  .optional();
+
 export const updateProfileSchema = z
   .object({
     first_name: z.string().trim().max(60, 'El nombre no puede exceder 60 caracteres').nullable().optional(),
     last_name: z.string().trim().max(60, 'El apellido no puede exceder 60 caracteres').nullable().optional(),
     display_name: z.string().trim().max(80, 'El nombre público no puede exceder 80 caracteres').nullable().optional(),
+    avatar_url: avatarUrlSchema,
     institution: z.literal(DUOC_INSTITUTION_NAME, {error:'La institución está bloqueada en Duoc UC y no se puede modificar.'}).optional(),
     career: z.string().trim().max(120, 'La carrera no puede exceder 120 caracteres').nullable().optional(),
     bio: z.string().trim().max(1000, 'La biografía no puede exceder 1000 caracteres').nullable().optional(),
