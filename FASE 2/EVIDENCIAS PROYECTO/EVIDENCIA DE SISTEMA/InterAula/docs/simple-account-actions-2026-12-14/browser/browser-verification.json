@@ -1,0 +1,31 @@
+{
+  "isolated": true,
+  "remoteWrites": false,
+  "checks": [
+    {
+      "name": "Ban de 7 días con duración y confirmación; cancelar no actúa y no se muestra ni solicita motivo",
+      "passed": true
+    },
+    {
+      "name": "Retirar un ban requiere solo confirmación y actualiza el estado",
+      "passed": true
+    },
+    {
+      "name": "Se conservan las duraciones disponibles y el ban sin vencimiento se puede retirar",
+      "passed": true
+    },
+    {
+      "name": "Eliminación permanente confirma el correo de la cuenta, sin motivo y con cancelación disponible",
+      "passed": true
+    },
+    {
+      "name": "Un fallo conserva la duración elegida y no muestra un ban inexistente",
+      "passed": true
+    },
+    {
+      "name": "Ban y eliminación mantienen las confirmaciones y caben en móviles de 390 y 320 px",
+      "passed": true
+    }
+  ],
+  "exceptions": []
+}

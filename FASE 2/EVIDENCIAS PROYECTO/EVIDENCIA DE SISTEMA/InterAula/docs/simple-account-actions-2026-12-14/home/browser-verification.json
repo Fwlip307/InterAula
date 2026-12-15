@@ -1,0 +1,23 @@
+{
+  "isolated": true,
+  "remoteWrites": false,
+  "checks": [
+    {
+      "name": "Inicio con sesión de professor abre su panel y no la portada pública",
+      "passed": true
+    },
+    {
+      "name": "Inicio con sesión de admin abre su panel y no la portada pública",
+      "passed": true
+    },
+    {
+      "name": "Inicio con sesión de student abre su panel y no la portada pública",
+      "passed": true
+    },
+    {
+      "name": "La portada pública sigue disponible sin sesión",
+      "passed": true
+    }
+  ],
+  "exceptions": []
+}

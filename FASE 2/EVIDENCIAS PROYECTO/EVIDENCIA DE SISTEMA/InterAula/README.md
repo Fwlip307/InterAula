@@ -1,5 +1,10 @@
 # InterAula — Aprendizaje colaborativo para Duoc UC
 
+**Usuarios: duración y confirmación — 14 de diciembre:** se retiraron los motivos
+manuales al banear, quitar bans y eliminar cuentas. El servidor conserva el historial
+automático. La eliminación permanente confirma el correo seleccionado. Entrar al
+inicio con sesión abre el panel del rol; la portada sigue disponible sin sesión.
+
 **El panel sigue al rol de la sesión — 14 de diciembre:** las sesiones abiertas
 comprueban el rol vigente cada 10 segundos mientras la pestaña está visible y
 vuelven a consultar permisos al regresar a la pestaña, recuperar la conexión o

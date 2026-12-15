@@ -33,7 +33,7 @@ try{
  await mount('admin','/admin?section=users',{centralized:true});await until(()=>has('Tutor de prueba'));
  assert.equal(await evaluate(()=>[...document.querySelectorAll('.ia-admin-sidebar nav a')].filter(a=>a.textContent==='Usuarios').length),1);
  assert.equal(await has('Roles y permisos'),false);
- assert.deepEqual(await evaluate(()=>[...document.querySelectorAll('.ia-admin-user-actions button')].map(b=>b.textContent)),['Eliminar usuario']);
+ assert.deepEqual(await evaluate(()=>[...document.querySelectorAll('.ia-admin-user-actions button')].map(b=>b.textContent)),['Banear usuario','Eliminar usuario']);
  await screenshot('usuarios-unificados');check('Un solo apartado de usuarios con edición de rol y eliminación');
  await until(()=>evaluate(()=>Boolean(document.querySelector('.ia-admin-inline-role select'))));
  assert.deepEqual(await evaluate(()=>[...document.querySelectorAll('.ia-admin-inline-role select option')].map(o=>o.value)),['user','professor','admin']);
@@ -43,14 +43,14 @@ try{
  await clickButton('Eliminar usuario');await until(()=>has('Confirmar eliminación'));
  const confirmDisabled=()=>evaluate(()=>[...document.querySelectorAll('button')].find(b=>b.textContent==='Confirmar eliminación').disabled);
  assert.equal(await confirmDisabled(),true);
- await fill('.ia-admin-account-action textarea','Se revisó la cuenta seleccionada y se confirma su eliminación en esta prueba aislada.');
+ assert.equal(await evaluate(()=>document.querySelector('.ia-admin-account-action textarea')!==null),false);
  await fill('.ia-admin-account-action input[type=email]','otra@isolated.example.test');assert.equal(await confirmDisabled(),true);
  assert.equal(await evaluate(()=>window.__workspaces.calls.some(c=>c.method==='delete-account')),false);
  await fill('.ia-admin-account-action input[type=email]','student@isolated.example.test');await clickButton('Confirmar eliminación');
  await until(()=>has('Usuario eliminado.'));await until(()=>has('No hay cuentas que coincidan'));
  const removed=await evaluate(()=>window.__workspaces.calls.find(c=>c.method==='delete-account').document);
  assert.equal(removed.expected_role,'professor');assert.equal(removed.email,'student@isolated.example.test');assert.equal(removed.confirmed,true);
- check('Eliminar exige motivo, correo exacto y rol vigente, y retira la cuenta de la lista');
+ check('Eliminar exige correo exacto y rol vigente, sin motivo, y retira la cuenta de la lista');
  await mount('admin','/admin?section=users',{centralized:true,deletionMissing:true});await until(()=>has('Tutor de prueba'));
  assert.equal(await evaluate(()=>[...document.querySelectorAll('button')].find(b=>b.textContent==='Eliminar usuario').disabled),true);
  assert.equal(await evaluate(()=>document.querySelector('.ia-admin-inline-role select').disabled),false);
@@ -59,7 +59,7 @@ try{
  assert.equal(await evaluate(()=>document.querySelectorAll('.ia-admin-user-actions button').length),0);
  check('La cuenta propia carece de acciones para cambiarse el rol o eliminarse');
  await mount('admin','/admin?section=users',{centralized:true,deletionConflict:true});await until(()=>has('Tutor de prueba'));
- await clickButton('Eliminar usuario');await fill('.ia-admin-account-action textarea','Se confirma la eliminación de esta cuenta después de revisar la información disponible.');await fill('.ia-admin-account-action input[type=email]','student@isolated.example.test');
+ await clickButton('Eliminar usuario');await fill('.ia-admin-account-action input[type=email]','student@isolated.example.test');
  await clickButton('Confirmar eliminación');await until(()=>has('La cuenta cambió.'));await until(()=>evaluate(()=>document.querySelectorAll('.ia-admin-list article').length===1));
  check('Un conflicto conserva la cuenta y muestra el motivo sin repetir el borrado');
  await mount('admin','/admin?section=catalog',{centralized:true});await until(()=>has('Programación de prueba'));

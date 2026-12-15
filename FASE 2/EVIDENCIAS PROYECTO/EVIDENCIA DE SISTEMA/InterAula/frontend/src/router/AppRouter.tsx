@@ -69,7 +69,7 @@ export default function AppRouter() {
     <Suspense fallback={<RouteLoadingFallback />}>
       <Routes>
         {/* Ruta pública principal */}
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<PublicOnlyRoute><Home /></PublicOnlyRoute>} />
         <Route path="/guide" element={<ProductGuide />} />
 
         {/* Rutas de autenticación dentro del AuthLayout */}

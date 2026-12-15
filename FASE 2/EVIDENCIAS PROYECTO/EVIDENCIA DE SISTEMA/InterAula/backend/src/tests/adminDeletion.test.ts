@@ -15,7 +15,7 @@ const [admin,teacher,student,peer,empty]=ids;
 const reason='La cuenta y sus dependencias se revisaron antes de confirmar esta eliminación.';
 
 test('Borrado API: sesión, rol real, confirmación y actor del servidor obligatorios',async t=>{
- const body={email:'student@isolated.example.test',expected_role:'user',reason,confirmed:true};
+ const body={email:'student@isolated.example.test',expected_role:'user',confirmed:true};
  assert.equal(accountDeletionSchema.safeParse(body).success,true);
  assert.equal(subjectDeletionSchema.safeParse({expected_version:1,reason,confirmed:true}).success,true);
  for(const invalid of [{...body,confirmed:false},{...body,p_actor:peer},{...body,reason:'Corto'},{...body,name:'Cambio personal'}])assert.equal(accountDeletionSchema.safeParse(invalid).success,false);
@@ -43,7 +43,7 @@ test('Borrado API: instalación pendiente, dependencias y conflictos no se prese
  const actor={id:admin,platformAccess:{role:'admin' as const,source:'centralized' as const}};
  assert.equal((await adminDeletionService.context(actor)).ready,false);
  await assert.rejects(adminDeletionService.subject(actor,student,{expected_version:1,reason,confirmed:true}),(error:any)=>error.status===503);
- code='23503';await assert.rejects(adminDeletionService.account(actor,student,{email:'student@isolated.example.test',expected_role:'user',reason,confirmed:true}),(error:any)=>error.status===409);
+ code='23503';await assert.rejects(adminDeletionService.account(actor,student,{email:'student@isolated.example.test',expected_role:'user',confirmed:true}),(error:any)=>error.status===409);
  code='40001';await assert.rejects(adminDeletionService.subject(actor,student,{expected_version:1,reason,confirmed:true}),(error:any)=>error.status===409);
 });
 

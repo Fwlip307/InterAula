@@ -13,8 +13,8 @@ export default function UserDirectory({refreshKey}:{refreshKey:number}){
  const [data,setData]=useState<ManagedUserPage|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState('');
  const [deleting,setDeleting]=useState<ManagedUser|null>(null),[deleteReady,setDeleteReady]=useState(false),[deleteError,setDeleteError]=useState('');
  const [banAction,setBanAction]=useState<{account:ManagedUser;restriction?:AccountRestriction}|null>(null);
- const [banDays,setBanDays]=useState<0|1|7|30>(7),[banReason,setBanReason]=useState(''),[banConfirmed,setBanConfirmed]=useState(false);
- const [reason,setReason]=useState(''),[confirmationEmail,setConfirmationEmail]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[actionError,setActionError]=useState('');
+ const [banDays,setBanDays]=useState<0|1|7|30>(7);
+ const [confirmationEmail,setConfirmationEmail]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[actionError,setActionError]=useState('');
  const actionHeading=useRef<HTMLHeadingElement>(null);
  const banHeading=useRef<HTMLHeadingElement>(null);
  useEffect(()=>{
@@ -27,28 +27,28 @@ export default function UserDirectory({refreshKey}:{refreshKey:number}){
  useEffect(()=>{if(banAction)banHeading.current?.focus();},[banAction]);
  useEffect(()=>{const email=params.get('email');if(email){setSearch(email);setPage(1);}},[params]);
  function updateRole(id:string,role:'user'|'professor'|'admin'){setData(previous=>previous?{...previous,items:previous.items.map(account=>account.id===id?{...account,role,isAdmin:role==='admin',isProfessor:role==='professor'}:account)}:previous);}
- function beginDelete(account:ManagedUser){if(busy)return;setBanAction(null);setDeleting(account);setActionError('');setReason('');setConfirmationEmail('');setError('');setMessage('');}
- function beginBan(account:ManagedUser,restriction?:AccountRestriction){if(busy)return;setDeleting(null);setBanAction({account,restriction});setBanDays(7);setBanReason('');setBanConfirmed(false);setActionError('');setError('');setMessage('');}
+ function beginDelete(account:ManagedUser){if(busy)return;setBanAction(null);setDeleting(account);setActionError('');setConfirmationEmail('');setError('');setMessage('');}
+ function beginBan(account:ManagedUser,restriction?:AccountRestriction){if(busy)return;setDeleting(null);setBanAction({account,restriction});setBanDays(7);setActionError('');setError('');setMessage('');}
  async function remove(event:FormEvent){
-  event.preventDefault();if(!deleting||busy||!deleteReady||confirmationEmail.trim().toLowerCase()!==deleting.email.toLowerCase()||reason.trim().length<30)return;
+  event.preventDefault();if(!deleting||busy||!deleteReady||confirmationEmail.trim().toLowerCase()!==deleting.email.toLowerCase())return;
   setBusy(true);setError('');
   try{
-   await adminService.deleteAccount(deleting.id,{email:deleting.email,expected_role:deleting.role||(deleting.isAdmin?'admin':deleting.isProfessor?'professor':'user'),reason,confirmed:true});
+   await adminService.deleteAccount(deleting.id,{email:deleting.email,expected_role:deleting.role||(deleting.isAdmin?'admin':deleting.isProfessor?'professor':'user'),confirmed:true});
    setActionError('');setMessage('Usuario eliminado. La decisión quedó registrada en el historial.');setDeleting(null);setPage(1);setRetry(value=>value+1);
   }catch(cause){setActionError(cause instanceof Error?cause.message:'No pudimos eliminar la cuenta.');setDeleting(null);setRetry(value=>value+1);}
   finally{setBusy(false);}
  }
  async function applyBan(event:FormEvent){
-  event.preventDefault();if(!banAction||busy||!banConfirmed||banReason.trim().length<40||!data?.governanceReady)return;
+  event.preventDefault();if(!banAction||busy||!data?.governanceReady)return;
   setBusy(true);setActionError('');setMessage('');
   try{
    if(banAction.restriction){
-    await adminService.restore(banAction.restriction.id,{reason:banReason.trim(),confirmed:true});
+    await adminService.restore(banAction.restriction.id,{confirmed:true});
     setMessage('Ban retirado correctamente. El usuario ya puede volver a entrar a InterAula.');
    }else{
-    await adminService.suspend(banAction.account.id,{days:banDays,reason:banReason.trim(),confirmed:true});
+    await adminService.suspend(banAction.account.id,{days:banDays,confirmed:true});
     const durLabel=banDays===0?'permanente':banDays===1?'1 día':banDays===7?'1 semana (7 días)':'1 mes (30 días)';
-    setMessage(`Usuario baneado (${durLabel}). Al entrar verá la duración, el motivo y la opción de apelar.`);
+    setMessage(`Usuario baneado (${durLabel}). Al entrar verá la duración y la opción de solicitar una revisión.`);
    }
    setBanAction(null);setRetry(value=>value+1);
   }catch(cause){setActionError(cause instanceof Error?cause.message:'No pudimos completar la acción de suspensión.');}
@@ -67,19 +67,16 @@ export default function UserDirectory({refreshKey}:{refreshKey:number}){
   {banAction&&<form className="ia-admin-form ia-admin-account-action" onSubmit={applyBan}>
    <h3 ref={banHeading} tabIndex={-1}>{banAction.restriction?'Quitar ban / Retirar suspensión':'Banear usuario'} · {banAction.account.display_name||banAction.account.email}</h3>
    {!banAction.restriction?<>
-    <label>Duración del ban<select className="ia-input" disabled={busy} value={banDays} onChange={event=>setBanDays(Number(event.target.value) as 0|1|7|30)}><option value={1}>1 día</option><option value={7}>1 semana (7 días)</option><option value={30}>1 mes (30 días)</option><option value={0}>Permanente (sin vencimiento automático)</option></select></label>
-    <p>Se bloqueará el acceso de la cuenta y se cancelarán sus reservas futuras afectadas. Al ingresar, la persona verá la duración exacta del ban, el motivo y un formulario directo para apelar.</p>
+    <label>Duración del ban<select className="ia-input" disabled={busy} value={banDays} onChange={event=>setBanDays(Number(event.target.value) as 0|1|7|30)}><option value={1}>1 día</option><option value={7}>1 semana (7 días)</option><option value={30}>1 mes (30 días)</option><option value={0}>Sin vencimiento (hasta quitar el ban)</option></select></label>
+    <p>Se bloqueará el acceso de la cuenta durante el plazo elegido y se cancelarán sus reservas futuras afectadas. La persona podrá consultar la duración y solicitar una revisión.</p>
    </>:<p>Al retirar el ban, la cuenta recupera inmediatamente el acceso a la plataforma. Esta acción queda registrada en el historial.</p>}
-   <label>Motivo de la decisión ({banReason.trim().length} / 40 caracteres mínimos)<textarea className="ia-input" required minLength={40} maxLength={2000} disabled={busy} placeholder="Indica el motivo claro de la suspensión o levantamiento..." value={banReason} onChange={event=>setBanReason(event.target.value)}/></label>
-   <label><input type="checkbox" checked={banConfirmed} disabled={busy} onChange={event=>setBanConfirmed(event.target.checked)}/>Revisé la cuenta seleccionada y confirmo esta decisión.</label>
-   <div className="ia-admin-row"><button type="submit" className="ia-btn-primary" disabled={busy||!banConfirmed||banReason.trim().length<40}>{busy?'Guardando…':banAction.restriction?'Confirmar quitar ban':'Confirmar ban'}</button><button type="button" className="ia-btn-secondary" disabled={busy} onClick={()=>setBanAction(null)}>Cancelar</button></div>
+   <div className="ia-admin-row"><button type="submit" className="ia-btn-primary" disabled={busy||!data?.governanceReady}>{busy?'Guardando…':banAction.restriction?'Confirmar quitar ban':'Confirmar ban'}</button><button type="button" className="ia-btn-secondary" disabled={busy} onClick={()=>setBanAction(null)}>Cancelar</button></div>
   </form>}
   {deleting&&<form className="ia-admin-form ia-admin-account-action" onSubmit={remove}>
-   <h3 ref={actionHeading} tabIndex={-1}>Eliminar usuario · {deleting.display_name||deleting.email}</h3>
+   <h3 ref={actionHeading} tabIndex={-1}>Eliminar usuario permanentemente · {deleting.display_name||deleting.email}</h3>
    <p>Se eliminarán el acceso, el perfil y sus datos propios asociados. Esta acción es permanente. Si existen actividades compartidas, archivos o registros que deben conservarse, la eliminación se bloqueará para revisarlos primero.</p>
-   <label>Motivo de la eliminación<textarea className="ia-input" required minLength={30} maxLength={2000} disabled={busy} value={reason} onChange={event=>setReason(event.target.value)}/></label>
    <label>Escribe {deleting.email} para confirmar<input className="ia-input" type="email" required maxLength={254} autoComplete="off" disabled={busy} value={confirmationEmail} onChange={event=>setConfirmationEmail(event.target.value)}/></label>
-   <div className="ia-admin-row"><button type="submit" className="ia-btn-primary" disabled={busy||!deleteReady||reason.trim().length<30||confirmationEmail.trim().toLowerCase()!==deleting.email.toLowerCase()}>{busy?'Eliminando…':'Confirmar eliminación'}</button><button type="button" className="ia-btn-secondary" disabled={busy} onClick={()=>setDeleting(null)}>Cancelar</button></div>
+   <div className="ia-admin-row"><button type="submit" className="ia-btn-primary" disabled={busy||!deleteReady||confirmationEmail.trim().toLowerCase()!==deleting.email.toLowerCase()}>{busy?'Eliminando…':'Confirmar eliminación'}</button><button type="button" className="ia-btn-secondary" disabled={busy} onClick={()=>setDeleting(null)}>Cancelar</button></div>
   </form>}
   {data&&<><p>{data.total} cuentas encontradas. Página {data.page} de {Math.max(1,Math.ceil(data.total/data.pageSize))}.</p>
    <div className="ia-admin-list">{data.items.map(account=>{
@@ -90,7 +87,6 @@ export default function UserDirectory({refreshKey}:{refreshKey:number}){
       <div className="ia-workspace-badges"><span>{account.isAdmin?'Administrador':account.isProfessor?'Profesor':'Usuario'}</span>{!account.isAdmin&&!account.isProfessor&&account.isTutor&&<span>Tutor acreditado{account.verifiedSubjects?' · '+account.verifiedSubjects+' materias':''}</span>}{activeBan&&banInfo&&<span>Baneado · {banInfo.label}</span>}</div>
       {activeBan&&banInfo&&<div className="ia-admin-restriction">
        <p><strong>{banInfo.isPermanent?'Ban permanente':`Hasta ${banInfo.endsAtFormatted}`}</strong>{banInfo.remainingText?` · ${banInfo.remainingText}`:''}</p>
-       <p>{activeBan.reason}</p>
        {activeBan.appealed&&<p>El usuario envió una apelación. <Link to={'/admin?section=incidents&case='+encodeURIComponent(activeBan.caseId)}>Ver apelación en Reportes</Link></p>}
       </div>}
      </div>

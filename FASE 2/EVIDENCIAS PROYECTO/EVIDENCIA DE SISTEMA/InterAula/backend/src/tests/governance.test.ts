@@ -119,9 +119,9 @@ test('Gobierno HTTP: cuenta normal no administra, cuerpos estrictos y error de f
  t.mock.method(supabasePublic.auth,'getUser',async()=>({data:{user:normal},error:null}));
  assert.equal((await request(app).get('/api/admin/governance').set('Authorization','Bearer test')).status,403);
  assert.equal((await request(app).get('/api/admin/word-rules').set('Authorization','Bearer test')).status,403);
- assert.equal((await request(app).post('/api/admin/users/'+id(89002)+'/restrictions').set('Authorization','Bearer test').send({days:7,reason:'Motivo suficientemente extenso para una decisión de prueba.',confirmed:true})).status,403);
+ assert.equal((await request(app).post('/api/admin/users/'+id(89002)+'/restrictions').set('Authorization','Bearer test').send({days:7,confirmed:true})).status,403);
  assert.equal((await request(app).post('/api/admin/word-rules').set('Authorization','Bearer test').send({term:'palabra',enabled:true,reason:'Motivo de una prueba aislada.',role:'admin'})).status,400);
- await assert.rejects(governanceService.restrict(normal,id(89002),{days:7,reason:'Motivo suficientemente extenso para una decisión de prueba.',confirmed:true}),HttpError);
+ await assert.rejects(governanceService.restrict(normal,id(89002),{days:7,confirmed:true}),HttpError);
  assert.throws(()=>requireDatabaseResult({data:null,error:{code:'P0001',details:'CONTENT_FILTERED'}}),(error:any)=>error.status===422&&error.code==='CONTENT_FILTERED');
  t.mock.method(supabasePublic.auth,'getUser',async()=>({data:{user:{...normal,app_metadata:{interaula_permissions:['catalog_admin']}}},error:null}));
  assert.equal((await request(app).get('/api/verification/for-validator').set('Authorization','Bearer test')).status,403);

@@ -1,5 +1,23 @@
 # Panel de administrador completo — 13 de diciembre de 2026
 
+## Acciones sobre usuarios sin motivos manuales
+
+En Usuarios, banear muestra la duración (1, 7 o 30 días, o hasta retirar el ban)
+y un botón de confirmación. Quitar el ban requiere confirmar. La eliminación
+permanente se confirma escribiendo el correo de la cuenta seleccionada.
+Los formularios y las tarjetas de Usuarios ya no muestran campos ni textos de
+motivo. Las API de estas tres acciones tampoco requieren ese campo: el servidor
+genera un registro descriptivo de la acción confirmada para el historial.
+
+Se mantienen las restricciones sobre la cuenta propia, otras cuentas
+administradoras, las apelaciones y las dependencias del borrado. La instalación
+existente de eliminación se comprobó disponible; este ajuste no requiere SQL nuevo.
+
+El inicio público ahora redirige a las cuentas con sesión hacia su panel.
+Se verificó el caso de Profesor, Administrador y Estudiante, y la portada continúa
+disponible para visitantes sin sesión. Esto cubre una entrada que antes podía
+mostrar la portada general a una cuenta con rol docente.
+
 ## Actualización del panel de las sesiones abiertas
 
 Guardar un rol y actualizar el directorio no basta para actualizar otra sesión.

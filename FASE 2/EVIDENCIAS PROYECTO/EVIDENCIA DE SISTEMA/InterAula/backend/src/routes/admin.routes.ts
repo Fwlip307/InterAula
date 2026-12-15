@@ -7,7 +7,7 @@ import {validateRequest} from '../middlewares/validate.middleware.js';
 import {createRateLimiter} from '../middlewares/rateLimit.middleware.js';
 import type {AuthenticatedRequest} from '../types/index.js';
 import {adminService,catalogQuerySchema,catalogDocumentSchema,validatorDesignationSchema,usersQuerySchema,accountRoleSchema,accountLookupSchema,auditQuerySchema} from '../services/admin.service.js';
-import {governanceService,accountRestrictionSchema,restoreAccountSchema,wordRuleQuery,wordRuleSchema} from '../services/governance.service.js';
+import {governanceService,accountRestrictionSchema,adminRestoreAccountSchema,wordRuleQuery,wordRuleSchema} from '../services/governance.service.js';
 const router=Router();
 router.get('/forum/context',requireAuth,async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await forumModerationService.context(req.user!)});}catch(error){next(error);}});
 router.post('/forum/remove',requireAuth,createRateLimiter(20),validateRequest({body:forumRemovalSchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await forumModerationService.remove(req.user!,req.body)});}catch(error){next(error);}});
@@ -22,7 +22,7 @@ router.delete('/catalog/subjects/:id',validateRequest({params:z.object({id:z.str
 router.get('/users',validateRequest({query:usersQuerySchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await adminService.users(req.user!,usersQuerySchema.parse(req.query))});}catch(e){next(e);}});
 router.get('/governance',async(req:AuthenticatedRequest,res,next)=>{try{const state=await governanceService.state(req.user!);res.json({success:true,data:{ready:state.ready}});}catch(e){next(e);}});
 router.post('/users/:id/restrictions',validateRequest({params:z.object({id:z.string().guid()}),body:accountRestrictionSchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await governanceService.restrict(req.user!,req.params.id,req.body)});}catch(e){next(e);}});
-router.post('/restrictions/:id/revoke',validateRequest({params:z.object({id:z.string().guid()}),body:restoreAccountSchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await governanceService.restore(req.user!,req.params.id,req.body)});}catch(e){next(e);}});
+router.post('/restrictions/:id/revoke',validateRequest({params:z.object({id:z.string().guid()}),body:adminRestoreAccountSchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await governanceService.restore(req.user!,req.params.id,req.body)});}catch(e){next(e);}});
 router.get('/word-rules',validateRequest({query:wordRuleQuery}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await governanceService.rules(req.user!,wordRuleQuery.parse(req.query))});}catch(e){next(e);}});
 router.post('/word-rules',validateRequest({body:wordRuleSchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await governanceService.saveRule(req.user!,req.body)});}catch(e){next(e);}});
 router.get('/catalog',validateRequest({query:catalogQuerySchema}),async(req:AuthenticatedRequest,res,next)=>{try{res.json({success:true,data:await adminService.catalog(req.user!,catalogQuerySchema.parse(req.query))});}catch(e){next(e);}});

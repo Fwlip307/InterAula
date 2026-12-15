@@ -62,7 +62,7 @@ Object.assign(forumService,{
  reviewSolution:async(reply:any,featured:boolean,feedback:string)=>{record('solution-review',{featured,feedback});forumReplies=forumReplies.map(r=>r.id===reply.id?{...r,isFeatured:featured,reviewFeedback:feedback,reviewedBy:id(role),reviewedAt:'2026-12-04T12:00:00Z',replyVersion:r.replyVersion+1}:r);return {};},
 });
 Object.assign(supabase.auth,{
-  getSession:async()=>{authLoads++;return {data:{session:{user:user(),access_token:'isolated-token-'+tokenVersion,expires_at:9999999999}},error:null};},
+  getSession:async()=>{authLoads++;return {data:{session:options.anonymous?null:{user:user(),access_token:'isolated-token-'+tokenVersion,expires_at:9999999999}},error:null};},
   onAuthStateChange:(listener:Function)=>{listeners.push(listener);return {data:{subscription:{unsubscribe:()=>{listeners=listeners.filter(item=>item!==listener);}}}};},
   signOut:async()=>{listeners.forEach(listener=>listener('SIGNED_OUT',null));return {error:null};},
 });
@@ -79,7 +79,7 @@ Object.assign(adminService,{
   deleteAccount:async(accountId:string,document:any)=>{record('delete-account',{accountId,...document});if(options.deletionConflict)throw Error('La cuenta cambió. Actualiza y revisa antes de eliminar.');accountDeleted=true;return {deleted:true,id:accountId};},
   deleteSubject:async(subjectId:string,document:any)=>{record('delete-subject',{subjectId,...document});if(options.subjectInUse)throw Error('Esta materia está en uso. Conserva las acreditaciones y el contenido asociados.');subjectDeleted=true;return {deleted:true,id:subjectId};},
   governance:async()=>({ready:!options.governanceMissing}),
-  suspend:async(accountId:string,document:any)=>{record('suspend',{accountId,...document});restrictions=[{id:'00000000-0000-4000-8000-000000070050',caseId:'00000000-0000-4000-8000-000000070051',reason:document.reason,startsAt:'2026-11-30T12:00:00Z',endsAt:null,canRevoke:true}];return {};},
+  suspend:async(accountId:string,document:any)=>{record('suspend',{accountId,...document});if(options.banError)throw Error('No se pudo aplicar la suspensión. Inténtalo nuevamente.');const startsAt=new Date().toISOString();restrictions=[{id:'00000000-0000-4000-8000-000000070050',caseId:'00000000-0000-4000-8000-000000070051',reason:'Suspensión confirmada desde la gestión de usuarios.',startsAt,endsAt:document.days===0?null:new Date(Date.parse(startsAt)+document.days*86400000).toISOString(),canRevoke:true}];return {};},
   restore:async(restrictionId:string,document:any)=>{record('restore',{restrictionId,...document});restrictions=[];return {};},
   wordRules:async()=>({items:rules,total:rules.length,page:1,pageSize:20}),
   saveWordRule:async(document:any)=>{record('word-rule',document);const rule={...document,id:document.id||'00000000-0000-4000-8000-000000070060',version:(document.expected_version||0)+1,created_at:'2026-11-30T12:00:00Z',updated_at:'2026-11-30T12:00:00Z'};rules=[rule];return rule;},

@@ -13,7 +13,7 @@ export interface AdminHistoryQuery {search?:string;kind?:string;page?:number;fro
 export interface AdminHistoryPage {items:AdminAuditEntry[];total:number;page:number;pageSize:number}
 export const adminService={
  deletionContext:()=>apiClient.get<{ready:boolean}>('/admin/deletions/context'),
- deleteAccount:(id:string,document:{email:string;expected_role:'user'|'professor'|'admin';reason:string;confirmed:true})=>apiClient.delete<{deleted:boolean;id:string}>('/admin/users/'+encodeURIComponent(id),{body:document}),
+ deleteAccount:(id:string,document:{email:string;expected_role:'user'|'professor'|'admin';confirmed:true})=>apiClient.delete<{deleted:boolean;id:string}>('/admin/users/'+encodeURIComponent(id),{body:document}),
  deleteSubject:(id:string,document:{expected_version:number;reason:string;confirmed:true})=>apiClient.delete<{deleted:boolean;id:string}>('/admin/catalog/subjects/'+encodeURIComponent(id),{body:document}),
  forumContext:()=>apiClient.get<{ready:boolean}>('/admin/forum/context'),
  removeForumContent:(document:{kind:'post'|'reply';id:string;expected_updated_at:string;reason:string;confirmed:true})=>apiClient.post<{removed:boolean;id:string;kind:'post'|'reply';parentPostId:string;affectedReplies:number}>('/admin/forum/remove',document),
@@ -25,8 +25,8 @@ export const adminService={
  overview:()=>apiClient.get<AdminOverview>('/admin/overview'),
  users:(search='',page=1,role='all')=>apiClient.get<ManagedUserPage>('/admin/users',{params:{search,page,role}}),
  governance:()=>apiClient.get<{ready:boolean}>('/admin/governance'),
- suspend:(id:string,document:{days:number;reason:string;confirmed:true})=>apiClient.post('/admin/users/'+encodeURIComponent(id)+'/restrictions',document),
- restore:(id:string,document:{reason:string;confirmed:true})=>apiClient.post('/admin/restrictions/'+encodeURIComponent(id)+'/revoke',document),
+ suspend:(id:string,document:{days:number;confirmed:true})=>apiClient.post('/admin/users/'+encodeURIComponent(id)+'/restrictions',document),
+ restore:(id:string,document:{confirmed:true})=>apiClient.post('/admin/restrictions/'+encodeURIComponent(id)+'/revoke',document),
  wordRules:(search='',page=1)=>apiClient.get<WordRulePage>('/admin/word-rules',{params:{search,page}}),
  saveWordRule:(document:{id?:string;term:string;enabled:boolean;expected_version?:number;reason:string})=>apiClient.post<WordRule>('/admin/word-rules',document),
  catalog:(kind:'subjects'|'topics',search='',page=1)=>apiClient.get<CatalogPage>('/admin/catalog',{params:{kind,search,page}}),

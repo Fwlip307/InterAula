@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-14",
+  "scope": "Administrator user bans, ban removal and permanent deletion without manual reason fields, with explicit confirmation.",
+  "realAccountsBannedOrDeletedDuringVerification": 0,
+  "backendFocusedTests": {"passed": 14, "failed": 0},
+  "frontendTests": {"passed": 91, "failed": 0},
+  "browserChecks": {"simplifiedActions": 6, "usersAndDeletion": 9, "homeWorkspaceRouting": 4, "exceptions": 0},
+  "databaseMigrationRequired": false,
+  "liveDeletionReady": true,
+  "confirmation": {
+    "ban": "Choose duration and confirm",
+    "removeBan": "Confirm",
+    "permanentDeletion": "Type the selected account email and confirm"
+  },
+  "history": "Descriptive action text generated on the server; no client reason field.",
+  "homeRouting": "Authenticated accounts enter their workspace; anonymous visitors retain the landing page.",
+  "mobileWidths": [390, 320]
+}

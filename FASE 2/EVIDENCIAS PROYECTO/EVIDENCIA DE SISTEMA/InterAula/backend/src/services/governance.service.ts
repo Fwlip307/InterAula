@@ -4,7 +4,8 @@ import {getAdminSupabase} from '../lib/supabase.js';
 import {requireCatalogAdmin} from '../lib/administrationPermissions.js';
 import {HttpError,requireDatabaseResult} from '../lib/httpError.js';
 
-export const accountRestrictionSchema=z.object({days:z.union([z.literal(0),z.literal(1),z.literal(7),z.literal(30)]),reason:z.string().trim().min(40).max(2000),confirmed:z.literal(true)}).strict();
+export const accountRestrictionSchema=z.object({days:z.union([z.literal(0),z.literal(1),z.literal(7),z.literal(30)]),confirmed:z.literal(true)}).strict();
+export const adminRestoreAccountSchema=z.object({confirmed:z.literal(true)}).strict();
 export const professorRestrictionSchema=z.object({days:z.union([z.literal(1),z.literal(7)]),reason:z.string().trim().min(40).max(2000),confirmed:z.literal(true)}).strict();
 export const professorUsersQuerySchema=z.object({search:z.string().trim().max(120).default(''),page:z.coerce.number().int().min(1).max(10000).default(1)}).strict();
 export const restoreAccountSchema=z.object({reason:z.string().trim().min(40).max(2000),confirmed:z.literal(true)}).strict();
@@ -15,7 +16,7 @@ function result(response:any):any {
  if(missing(response.error?.code))throw new HttpError(503,'Las suspensiones y el filtro de palabras todavía no están habilitados.','GOVERNANCE_NOT_READY');
  if(response.error?.code==='40001')throw new HttpError(409,'El registro cambió o ya no está activo. Actualiza antes de continuar.');
  if(response.error?.code==='23505')throw new HttpError(409,'Esta expresión ya está registrada. Edita la regla existente.');
- if(response.error?.code==='23514')throw new HttpError(400,'Revisa el motivo, la duración y los límites de la operación.');
+ if(response.error?.code==='23514')throw new HttpError(400,'Revisa los datos y los límites de la operación.');
  if(response.error?.code==='42501')throw new HttpError(403,'No puedes realizar esta acción sobre esa cuenta o medida.');
  return requireDatabaseResult(response,'No pudimos completar la operación administrativa.');
 }
@@ -30,12 +31,14 @@ export const governanceService={
  },
  async restrict(user:AuthenticatedUser,target:string,document:z.infer<typeof accountRestrictionSchema>){
   await requireCatalogAdmin(user);
+  if(document.confirmed!==true)throw new HttpError(400,'Confirma la suspensión de la cuenta.');
   if(target===user.id)throw new HttpError(403,'No puedes suspender tu propia cuenta.');
-  return result(await getAdminSupabase().rpc('admin_restrict_account',{p_actor:user.id,p_target:target,p_days:document.days,p_reason:document.reason}));
+  return result(await getAdminSupabase().rpc('admin_restrict_account',{p_actor:user.id,p_target:target,p_days:document.days,p_reason:document.days===0?'Suspensión de cuenta sin vencimiento confirmada por un administrador desde la gestión de usuarios.':'Suspensión de cuenta por '+document.days+' días confirmada por un administrador desde la gestión de usuarios.'}));
  },
- async restore(user:AuthenticatedUser,id:string,document:z.infer<typeof restoreAccountSchema>){
+ async restore(user:AuthenticatedUser,id:string,document:z.infer<typeof adminRestoreAccountSchema>){
   await requireCatalogAdmin(user);
-  return result(await getAdminSupabase().rpc('admin_revoke_account_restriction',{p_actor:user.id,p_id:id,p_reason:document.reason}));
+  if(document.confirmed!==true)throw new HttpError(400,'Confirma la retirada de la suspensión.');
+  return result(await getAdminSupabase().rpc('admin_revoke_account_restriction',{p_actor:user.id,p_id:id,p_reason:'Retirada de suspensión confirmada por un administrador desde la gestión de usuarios.'}));
  },
  async rules(user:AuthenticatedUser,query:z.infer<typeof wordRuleQuery>){
   await requireCatalogAdmin(user);
