@@ -35,8 +35,10 @@
 .ia-messages-shell {
   display: grid;
   grid-template-columns: minmax(280px, 350px) minmax(0, 1fr);
-  min-height: 580px;
-  max-height: 74dvh;
+  grid-template-rows: minmax(0, 1fr);
+  height: clamp(540px, 74dvh, 780px);
+  min-height: 520px;
+  max-height: 78dvh;
   background: var(--ia-bg-card);
   border: 1px solid var(--ia-border);
   border-radius: 14px;
@@ -47,11 +49,14 @@
   border-right: 1px solid var(--ia-border);
   display: flex;
   flex-direction: column;
+  height: 100%;
   min-height: 0;
+  overflow: hidden;
   background: var(--ia-bg-card);
 }
 
 .ia-messages-search {
+  flex-shrink: 0;
   padding: 14px;
   border-bottom: 1px solid var(--ia-border);
   display: flex;
@@ -72,8 +77,10 @@
 }
 
 .ia-messages-list {
-  flex: 1;
+  flex: 1 1 0;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   list-style: none;
   margin: 0;
   padding: 6px;
@@ -204,11 +211,14 @@
 .ia-messages-thread {
   display: flex;
   flex-direction: column;
+  height: 100%;
   min-height: 0;
+  overflow: hidden;
   background: var(--ia-bg-body);
 }
 
 .ia-messages-thread-header {
+  flex-shrink: 0;
   padding: 14px 20px;
   background: var(--ia-bg-card);
   border-bottom: 1px solid var(--ia-border);
@@ -255,8 +265,11 @@
 }
 
 .ia-messages-feed {
-  flex: 1;
+  flex: 1 1 0;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: 20px;
   display: flex;
   flex-direction: column;
@@ -307,6 +320,7 @@
 }
 
 .ia-messages-composer {
+  flex-shrink: 0;
   padding: 14px 18px;
   background: var(--ia-bg-card);
   border-top: 1px solid var(--ia-border);
@@ -421,8 +435,10 @@
 @media (max-width: 820px) {
   .ia-messages-shell {
     grid-template-columns: 1fr;
-    max-height: none;
-    min-height: 520px;
+    grid-template-rows: minmax(0, 1fr);
+    height: clamp(480px, 76dvh, 720px);
+    max-height: 80dvh;
+    min-height: 460px;
   }
 
   .ia-messages-shell[data-mobile-view='thread'] .ia-messages-sidebar {

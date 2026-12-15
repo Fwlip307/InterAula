@@ -15,6 +15,7 @@ import {
   SearchIcon,
   XIcon,
 } from '../../components/common/Icons';
+import UserAvatar from '../../components/common/UserAvatar';
 import '../../styles/messages.css';
 
 const CONTEXT_LABELS: Record<'general' | 'tutoring' | 'project', string> = {
@@ -60,7 +61,7 @@ export default function Messages() {
   const [modalError, setModalError] = useState('');
   const [newContext, setNewContext] = useState<'general' | 'tutoring' | 'project'>('general');
 
-  const feedEndRef = useRef<HTMLDivElement>(null);
+  const feedRef = useRef<HTMLDivElement>(null);
   const activeIdRef = useRef(activeId);
   activeIdRef.current = activeId;
 
@@ -182,8 +183,10 @@ export default function Messages() {
   }, [activeId, user?.id]);
 
   useEffect(() => {
-    feedEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages.length]);
+    const feedEl = feedRef.current;
+    if (!feedEl) return;
+    feedEl.scrollTop = feedEl.scrollHeight;
+  }, [activeId, messages.length]);
 
   useEffect(() => {
     if (!newChatOpen) return;
@@ -348,13 +351,11 @@ export default function Messages() {
                       setMobileView('thread');
                     }}
                   >
-                    <span className="ia-messages-avatar" aria-hidden="true">
-                      {conv.other_participant.avatar_url ? (
-                        <img src={conv.other_participant.avatar_url} alt="" />
-                      ) : (
-                        conv.other_participant.display_name.charAt(0).toUpperCase()
-                      )}
-                    </span>
+                    <UserAvatar
+                      src={conv.other_participant.avatar_url}
+                      alt={conv.other_participant.display_name}
+                      size={40}
+                    />
 
                     <div className="ia-messages-conv-info">
                       <div className="ia-messages-conv-top">
@@ -416,13 +417,11 @@ export default function Messages() {
                   >
                     Conversaciones
                   </button>
-                  <span className="ia-messages-avatar" aria-hidden="true">
-                    {activeConversation.other_participant.avatar_url ? (
-                      <img src={activeConversation.other_participant.avatar_url} alt="" />
-                    ) : (
-                      activeConversation.other_participant.display_name.charAt(0).toUpperCase()
-                    )}
-                  </span>
+                  <UserAvatar
+                    src={activeConversation.other_participant.avatar_url}
+                    alt={activeConversation.other_participant.display_name}
+                    size={40}
+                  />
                   <div>
                     <h2>
                       <Link
@@ -446,7 +445,7 @@ export default function Messages() {
                 </span>
               </header>
 
-              <div className="ia-messages-feed">
+              <div ref={feedRef} className="ia-messages-feed">
                 {loadingThread ? (
                   <div className="ia-messages-empty">
                     <p>Cargando historial...</p>
@@ -474,7 +473,6 @@ export default function Messages() {
                     );
                   })
                 )}
-                <div ref={feedEndRef} />
               </div>
 
               <form className="ia-messages-composer" onSubmit={handleSend}>
